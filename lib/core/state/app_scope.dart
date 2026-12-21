@@ -1,7 +1,11 @@
 import 'package:flutter/widgets.dart';
 
+import '../services/notification_service.dart';
+import 'audio_download_manager.dart';
 import 'khatma_controller.dart';
 import 'prayer_controller.dart';
+import 'recitation_controller.dart';
+import 'reminder_settings.dart';
 import 'settings_controller.dart';
 
 class AppScope extends InheritedWidget {
@@ -10,15 +14,27 @@ class AppScope extends InheritedWidget {
     required this.settings,
     required this.khatma,
     required this.prayer,
+    required this.recitation,
+    required this.downloads,
+    required this.reminders,
+    required this.notifications,
     required super.child,
   });
 
   final SettingsController settings;
   final KhatmaController khatma;
   final PrayerController prayer;
+  final RecitationController recitation;
+  final AudioDownloadManager downloads;
+  final ReminderSettings reminders;
+  final NotificationService notifications;
 
   static AppScope of(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<AppScope>()!;
+  }
+
+  static AppScope read(BuildContext context) {
+    return context.getInheritedWidgetOfExactType<AppScope>()!;
   }
 
   @override

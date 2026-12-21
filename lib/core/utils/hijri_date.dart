@@ -3,9 +3,11 @@ import 'package:hijri/hijri_calendar.dart';
 import 'arabic.dart';
 
 class HijriDate {
-  HijriDate(int offset) {
+  HijriDate(int offset) : this.forDate(DateTime.now(), offset);
+
+  HijriDate.forDate(DateTime date, int offset) {
     HijriCalendar.setLocal('ar');
-    _h = HijriCalendar.fromDate(DateTime.now().add(Duration(days: offset)));
+    _h = HijriCalendar.fromDate(date.add(Duration(days: offset)));
   }
 
   late final HijriCalendar _h;

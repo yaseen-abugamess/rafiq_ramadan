@@ -35,8 +35,10 @@ class PrayerController extends ChangeNotifier {
     );
   }
 
-  List<PrayerTime> today() {
-    final t = _timesFor(DateTime.now());
+  List<PrayerTime> today() => timesFor(DateTime.now());
+
+  List<PrayerTime> timesFor(DateTime day) {
+    final t = _timesFor(day);
     return [
       PrayerTime('الفجر', t.fajr.toLocal()),
       PrayerTime('الشروق', t.sunrise.toLocal()),
@@ -49,6 +51,7 @@ class PrayerController extends ChangeNotifier {
 
   DateTime fajr(DateTime day) => _timesFor(day).fajr.toLocal();
   DateTime maghrib(DateTime day) => _timesFor(day).maghrib.toLocal();
+  DateTime asr(DateTime day) => _timesFor(day).asr.toLocal();
 
   PrayerTime nextPrayer() {
     final now = DateTime.now();

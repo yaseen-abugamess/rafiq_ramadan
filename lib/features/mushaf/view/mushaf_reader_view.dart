@@ -1,12 +1,16 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/data/quran_repository.dart';
 import '../../../core/state/app_scope.dart';
+import '../../../core/state/recitation_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/arabic.dart';
+import '../../downloads/view/downloads_view.dart';
+import 'recitation_widgets.dart';
 
 class MushafReaderView extends StatefulWidget {
   const MushafReaderView({super.key, required this.initialPage});
@@ -19,27 +23,54 @@ class MushafReaderView extends StatefulWidget {
 
 class _MushafReaderViewState extends State<MushafReaderView> {
   late final PageController _controller = PageController(initialPage: widget.initialPage - 1);
+  late final RecitationController _recitation;
   late int _page = widget.initialPage;
   bool _chrome = true;
+  AyahRef? _followed;
 
   @override
   void initState() {
     super.initState();
-    WakelockPlus.enable();
+    WakelockPlus.enable().catchError((_) {});
+    _recitation = AppScope.read(context).recitation;
+    _followed = _recitation.current;
+    _recitation.addListener(_onRecitation);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onPage(_page));
   }
 
   @override
   void dispose() {
-    WakelockPlus.disable();
+    _recitation.removeListener(_onRecitation);
+    WakelockPlus.disable().catchError((_) {});
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _controller.dispose();
     super.dispose();
   }
 
+  void _onRecitation() {
+    if (!mounted) return;
+    final error = _recitation.error;
+    if (error != null) {
+      _recitation.clearError();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+    }
+    final current = _recitation.current;
+    if (current == null || current == _followed) return;
+    _followed = current;
+    final page = current.page;
+    if (page != _page && _controller.hasClients) {
+      _controller.animateToPage(
+        page - 1,
+        duration: const Duration(milliseconds: 450),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
   void _onPage(int page) {
+    if (!mounted) return;
     setState(() => _page = page);
-    final scope = AppScope.of(context);
+    final scope = AppScope.read(context);
     scope.settings.setLastPage(page);
     scope.khatma.onPageRead(page);
   }
@@ -51,16 +82,70 @@ class _MushafReaderViewState extends State<MushafReaderView> {
     );
   }
 
+  void _playPage() {
+    final first = QuranRepository.segments(_page).first;
+    _recitation.playFrom(first.surah, first.start);
+  }
+
+  void _onVerseTap(AyahRef ayah) {
+    final settings = AppScope.read(context).settings;
+    final text = QuranRepository.verse(ayah.surah, ayah.verse);
+    final title = 'سورة ${QuranRepository.surahName(ayah.surah)} — آية ${arNum(ayah.verse)}';
+    final bookmarked = settings.bookmarks.contains(ayah.page);
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            ListTile(
+              leading: const Icon(Icons.play_circle_outline, color: AppColors.gold),
+              title: const Text('استمع من هذه الآية'),
+              subtitle: Text(_recitation.reciter.name),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _recitation.playFrom(ayah.surah, ayah.verse);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.copy_outlined),
+              title: const Text('نسخ الآية'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                Clipboard.setData(ClipboardData(text: '$text\n[$title]'));
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم النسخ')));
+              },
+            ),
+            ListTile(
+              leading: Icon(bookmarked ? Icons.bookmark : Icons.bookmark_border),
+              title: Text(bookmarked ? 'إزالة علامة الصفحة' : 'حفظ علامة على الصفحة'),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                settings.toggleBookmark(ayah.page);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final scope = AppScope.of(context);
-    final settings = scope.settings;
+    final settings = AppScope.of(context).settings;
     final theme = Theme.of(context);
 
     return ListenableBuilder(
-      listenable: settings,
+      listenable: Listenable.merge([settings, _recitation]),
       builder: (context, _) {
         final bookmarked = settings.bookmarks.contains(_page);
+        final playing = _recitation.isActive;
         return Scaffold(
           backgroundColor: theme.brightness == Brightness.dark ? AppColors.night : AppColors.paper,
           body: Stack(
@@ -71,7 +156,13 @@ class _MushafReaderViewState extends State<MushafReaderView> {
                   controller: _controller,
                   itemCount: QuranRepository.totalPages,
                   onPageChanged: (i) => _onPage(i + 1),
-                  itemBuilder: (context, i) => _MushafPage(page: i + 1, fontSize: settings.fontSize),
+                  itemBuilder: (context, i) => _MushafPage(
+                    page: i + 1,
+                    fontSize: settings.fontSize,
+                    highlight: _recitation.current,
+                    bottomPadding: playing ? 160 : 80,
+                    onVerseTap: _onVerseTap,
+                  ),
                 ),
               ),
               AnimatedPositioned(
@@ -82,16 +173,28 @@ class _MushafReaderViewState extends State<MushafReaderView> {
                 child: _TopBar(
                   page: _page,
                   bookmarked: bookmarked,
+                  playing: playing,
+                  onPlay: _playPage,
                   onBookmark: () => settings.toggleBookmark(_page),
                   onSettings: () => _showReaderSettings(context),
                 ),
               ),
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 200),
-                bottom: _chrome ? 0 : -100,
+              Positioned(
+                bottom: 0,
                 left: 0,
                 right: 0,
-                child: _BottomBar(page: _page),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (playing) RecitationPlayerBar(controller: _recitation),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 200),
+                      child: _chrome
+                          ? _BottomBar(page: _page)
+                          : SizedBox(width: double.infinity, height: playing ? MediaQuery.paddingOf(context).bottom : 0),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -101,12 +204,12 @@ class _MushafReaderViewState extends State<MushafReaderView> {
   }
 
   void _showReaderSettings(BuildContext context) {
-    final settings = AppScope.of(context).settings;
+    final settings = AppScope.read(context).settings;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (context) => ListenableBuilder(
-        listenable: settings,
+        listenable: Listenable.merge([settings, _recitation]),
         builder: (context, _) => Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
           child: Column(
@@ -138,6 +241,22 @@ class _MushafReaderViewState extends State<MushafReaderView> {
                 value: settings.themeMode == ThemeMode.dark,
                 onChanged: (v) => settings.setThemeMode(v ? ThemeMode.dark : ThemeMode.light),
               ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.record_voice_over_outlined),
+                title: const Text('القارئ'),
+                subtitle: Text(_recitation.reciter.name),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => showReciterPicker(context, _recitation),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.download_for_offline_outlined),
+                title: const Text('التلاوات المحمّلة'),
+                subtitle: const Text('استمع بدون إنترنت'),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => openDownloads(context),
+              ),
             ],
           ),
         ),
@@ -146,25 +265,57 @@ class _MushafReaderViewState extends State<MushafReaderView> {
   }
 }
 
-class _MushafPage extends StatelessWidget {
-  const _MushafPage({required this.page, required this.fontSize});
+class _MushafPage extends StatefulWidget {
+  const _MushafPage({
+    required this.page,
+    required this.fontSize,
+    required this.highlight,
+    required this.bottomPadding,
+    required this.onVerseTap,
+  });
 
   final int page;
   final double fontSize;
+  final AyahRef? highlight;
+  final double bottomPadding;
+  final ValueChanged<AyahRef> onVerseTap;
+
+  @override
+  State<_MushafPage> createState() => _MushafPageState();
+}
+
+class _MushafPageState extends State<_MushafPage> {
+  late final List<PageSegment> _segments = QuranRepository.segments(widget.page);
+  final Map<AyahRef, TapGestureRecognizer> _recognizers = {};
+
+  TapGestureRecognizer _recognizer(AyahRef ayah) {
+    return _recognizers.putIfAbsent(
+      ayah,
+      () => TapGestureRecognizer()..onTap = () => widget.onVerseTap(ayah),
+    );
+  }
+
+  @override
+  void dispose() {
+    for (final r in _recognizers.values) {
+      r.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final segments = QuranRepository.segments(page);
-    final base = AppTheme.quran(context, size: fontSize);
-    final short = page <= 2;
+    final base = AppTheme.quran(context, size: widget.fontSize);
+    final highlightColor = AppColors.gold.withValues(alpha: 0.28);
+    final short = widget.page <= 2;
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 72, 20, 80),
+        padding: EdgeInsets.fromLTRB(20, 72, 20, widget.bottomPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final s in segments) ...[
+            for (final s in _segments) ...[
               if (s.startsSurah) _SurahHeader(surah: s.surah),
               if (s.startsSurah && QuranRepository.showBasmala(s.surah))
                 Padding(
@@ -174,13 +325,8 @@ class _MushafPage extends StatelessWidget {
               Text.rich(
                 TextSpan(
                   children: [
-                    for (var v = s.start; v <= s.end; v++) ...[
-                      TextSpan(text: '${QuranRepository.verse(s.surah, v)} '),
-                      TextSpan(
-                        text: '${QuranRepository.verseEnd(v)} ',
-                        style: base.copyWith(color: AppColors.gold),
-                      ),
-                    ],
+                    for (var v = s.start; v <= s.end; v++)
+                      _verseSpan(AyahRef(s.surah, v), base, highlightColor),
                   ],
                 ),
                 textAlign: short ? TextAlign.center : TextAlign.justify,
@@ -190,6 +336,25 @@ class _MushafPage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  TextSpan _verseSpan(AyahRef ayah, TextStyle base, Color highlightColor) {
+    final background = widget.highlight == ayah ? (Paint()..color = highlightColor) : null;
+    final recognizer = _recognizer(ayah);
+    return TextSpan(
+      children: [
+        TextSpan(
+          text: '${QuranRepository.verse(ayah.surah, ayah.verse)} ',
+          recognizer: recognizer,
+          style: background == null ? null : base.copyWith(background: background),
+        ),
+        TextSpan(
+          text: '${QuranRepository.verseEnd(ayah.verse)} ',
+          recognizer: recognizer,
+          style: base.copyWith(color: AppColors.gold, background: background),
+        ),
+      ],
     );
   }
 }
@@ -231,12 +396,16 @@ class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.page,
     required this.bookmarked,
+    required this.playing,
+    required this.onPlay,
     required this.onBookmark,
     required this.onSettings,
   });
 
   final int page;
   final bool bookmarked;
+  final bool playing;
+  final VoidCallback onPlay;
   final VoidCallback onBookmark;
   final VoidCallback onSettings;
 
@@ -260,6 +429,12 @@ class _TopBar extends StatelessWidget {
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
+              if (!playing)
+                IconButton(
+                  tooltip: 'استمع للصفحة',
+                  onPressed: onPlay,
+                  icon: const Icon(Icons.headphones_outlined),
+                ),
               IconButton(
                 tooltip: 'علامة',
                 onPressed: onBookmark,

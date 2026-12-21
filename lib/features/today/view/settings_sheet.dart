@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../core/state/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/arabic.dart';
+import '../../downloads/view/downloads_view.dart';
+import '../../mushaf/view/recitation_widgets.dart';
+import '../../reminders/view/reminders_view.dart';
 
 void showSettingsSheet(BuildContext context) {
   showModalBottomSheet<void>(
@@ -21,10 +24,11 @@ class _SettingsSheet extends StatelessWidget {
     final scope = AppScope.of(context);
     final settings = scope.settings;
     final prayer = scope.prayer;
+    final recitation = scope.recitation;
     final theme = Theme.of(context);
 
     return ListenableBuilder(
-      listenable: Listenable.merge([settings, prayer]),
+      listenable: Listenable.merge([settings, prayer, recitation]),
       builder: (context, _) => SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -84,6 +88,31 @@ class _SettingsSheet extends StatelessWidget {
                       },
                 icon: const Icon(Icons.my_location),
                 label: Text(prayer.hasLocation ? 'تحديث الموقع' : 'تحديد الموقع'),
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.record_voice_over_outlined),
+                title: const Text('القارئ'),
+                subtitle: Text(recitation.reciter.name),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => showReciterPicker(context, recitation),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.download_for_offline_outlined),
+                title: const Text('التلاوات المحمّلة'),
+                subtitle: const Text('استمع بدون إنترنت'),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => openDownloads(context),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.notifications_outlined),
+                title: const Text('التذكيرات'),
+                subtitle: const Text('السحور، الإفطار، الورد، والأذكار'),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => openReminders(context),
               ),
               const SizedBox(height: 24),
               Container(

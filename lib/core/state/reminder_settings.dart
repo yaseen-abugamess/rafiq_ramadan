@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+enum Reminder { suhoor, iftar, wird, morning, evening }
+
+class ReminderSettings extends ChangeNotifier {
+  ReminderSettings(this._prefs) {
+    _enabled = _prefs.getBool('n.enabled') ?? false;
+    _suhoorMinutes = _prefs.getInt('n.suhoorMinutes') ?? 45;
+    final wird = _prefs.getInt('n.wirdTime') ?? 21 * 60;
+    _wirdTime = TimeOfDay(hour: wird ~/ 60, minute: wird % 60);
+  }
+
+  static const suhoorOptions = [30, 45, 60, 90];
+
+  final SharedPreferences _prefs;
+
+  late bool _enabled;
+  late int _suhoorMinutes;
+  late TimeOfDay _wirdTime;
+  bool _exactAllowed = true;
+
+  bool get enabled => _enabled;
+  int get suhoorMinutes => _suhoorMinutes;
+  TimeOfDay get wirdTime => _wirdTime;
+  bool get exactAllowed => _exactAllowed;
+
+  bool isOn(Reminder r) => _prefs.getBool('n.${r.name}') ?? true;
+
+  void setEnabled(bool value) {
+    _enabled = value;
+    _prefs.setBool('n.enabled', value);
+    notifyListeners();
+  }
+
+  void toggle(Reminder r, bool value) {
+    _prefs.setBool('n.${r.name}', value);
+    notifyListeners();
+  }
+
+  void setSuhoorMinutes(int minutes) {
+    _suhoorMinutes = minutes;
+    _prefs.setInt('n.suhoorMinutes', minutes);
+    notifyListeners();
+  }
+
+  void setWirdTime(TimeOfDay time) {
+    _wirdTime = time;
+    _prefs.setInt('n.wirdTime', time.hour * 60 + time.minute);
+    notifyListeners();
+  }
+
+  void setExactAllowed(bool value) {
+    if (value == _exactAllowed) return;
+    _exactAllowed = value;
+    notifyListeners();
+  }
+}

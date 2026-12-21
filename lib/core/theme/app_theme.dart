@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
@@ -41,7 +40,7 @@ class AppTheme {
       onSurfaceVariant: muted,
       outlineVariant: isDark ? const Color(0xFF263345) : AppColors.divider,
     );
-    final fontFamily = GoogleFonts.ibmPlexSansArabic().fontFamily;
+    const fontFamily = 'IBMPlexSansArabic';
     final textTheme = ThemeData(brightness: brightness, fontFamily: fontFamily)
         .textTheme
         .apply(bodyColor: onSurface, displayColor: onSurface);
@@ -88,7 +87,8 @@ class AppTheme {
   }
 
   static TextStyle quran(BuildContext context, {double size = 24}) {
-    return GoogleFonts.amiriQuran(
+    return TextStyle(
+      fontFamily: 'AmiriQuran',
       fontSize: size,
       height: 2.1,
       color: Theme.of(context).colorScheme.onSurface,

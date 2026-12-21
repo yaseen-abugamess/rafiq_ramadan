@@ -10,6 +10,7 @@ import '../../../core/utils/hijri_date.dart';
 import '../../adhkar/data/adhkar_data.dart';
 import '../../adhkar/view/dhikr_list_view.dart';
 import '../../mushaf/view/surah_list_view.dart';
+import '../../reminders/view/reminders_view.dart';
 import 'settings_sheet.dart';
 
 class TodayView extends StatelessWidget {
@@ -21,7 +22,7 @@ class TodayView extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([scope.settings, scope.prayer, scope.khatma]),
+      listenable: Listenable.merge([scope.settings, scope.prayer, scope.khatma, scope.reminders]),
       builder: (context, _) {
         final hijri = HijriDate(scope.settings.hijriOffset);
         return SafeArea(
@@ -45,6 +46,19 @@ class TodayView extends StatelessWidget {
               const SizedBox(height: 12),
               const _AdhkarShortcut(),
               const SizedBox(height: 12),
+              if (!scope.reminders.enabled) ...[
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    leading: const Icon(Icons.notifications_active_outlined, color: AppColors.gold, size: 30),
+                    title: const Text('فعّل التذكيرات', style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: const Text('تنبيه السحور والإفطار والورد اليومي'),
+                    trailing: const Icon(Icons.chevron_left),
+                    onTap: () => openReminders(context),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               _DuaCard(seed: hijri.isRamadan ? hijri.day : DateTime.now().day + DateTime.now().month * 31),
             ],
           ),

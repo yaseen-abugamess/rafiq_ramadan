@@ -4,6 +4,7 @@ import '../../../core/data/quran_repository.dart';
 import '../../../core/state/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/arabic.dart';
+import '../../downloads/view/downloads_view.dart';
 import 'mushaf_reader_view.dart';
 
 void openMushaf(BuildContext context, int page) {
@@ -42,6 +43,13 @@ class _SurahListViewState extends State<SurahListView> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('المصحف'),
+          actions: [
+            IconButton(
+              tooltip: 'التلاوات المحمّلة',
+              onPressed: () => openDownloads(context),
+              icon: const Icon(Icons.download_for_offline_outlined),
+            ),
+          ],
           bottom: const TabBar(
             indicatorColor: AppColors.gold,
             tabs: [Tab(text: 'السور'), Tab(text: 'الأجزاء'), Tab(text: 'العلامات')],

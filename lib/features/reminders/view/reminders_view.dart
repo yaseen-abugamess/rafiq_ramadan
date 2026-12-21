@@ -1,0 +1,195 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+
+import '../../../core/state/app_scope.dart';
+import '../../../core/state/reminder_settings.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/arabic.dart';
+
+void openReminders(BuildContext context) {
+  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RemindersView()));
+}
+
+class RemindersView extends StatelessWidget {
+  const RemindersView({super.key});
+
+  Future<void> _setEnabled(BuildContext context, bool value) async {
+    final scope = AppScope.read(context);
+    if (value) {
+      final granted = await scope.notifications.requestPermission();
+      if (!granted) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('فعّل الإشعارات للتطبيق من إعدادات الجهاز')),
+          );
+        }
+        return;
+      }
+    }
+    scope.reminders.setEnabled(value);
+  }
+
+  Future<void> _pickWirdTime(BuildContext context, ReminderSettings reminders) async {
+    final picked = await showTimePicker(context: context, initialTime: reminders.wirdTime);
+    if (picked != null) reminders.setWirdTime(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = AppScope.of(context);
+    final reminders = scope.reminders;
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('التذكيرات')),
+      body: ListenableBuilder(
+        listenable: reminders,
+        builder: (context, _) {
+          final on = reminders.enabled;
+          final wird = reminders.wirdTime;
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            children: [
+              Card(
+                child: SwitchListTile(
+                  secondary: const Icon(Icons.notifications_active_outlined, color: AppColors.gold),
+                  title: const Text('تفعيل التذكيرات', style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text('تُحسب المواعيد على جهازك حسب موقعك'),
+                  value: on,
+                  onChanged: (v) => _setEnabled(context, v),
+                ),
+              ),
+              if (on && Platform.isAndroid && !reminders.exactAllowed) ...[
+                const SizedBox(height: 12),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.timer_outlined, color: AppColors.gold),
+                    title: const Text('قد تتأخر التذكيرات بضع دقائق'),
+                    subtitle: const Text('اسمح بالتوقيت الدقيق ليصلك تذكير الإفطار في وقته'),
+                    trailing: const Icon(Icons.chevron_left),
+                    onTap: scope.notifications.requestExact,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 20),
+              _Section('رمضان'),
+              _ReminderTile(
+                enabled: on,
+                icon: Icons.nightlight_outlined,
+                title: 'تذكير السحور',
+                subtitle: 'قبل الإمساك بـ ${arNum(reminders.suhoorMinutes)} دقيقة',
+                value: reminders.isOn(Reminder.suhoor),
+                onChanged: (v) => reminders.toggle(Reminder.suhoor, v),
+              ),
+              if (on && reminders.isOn(Reminder.suhoor))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final m in ReminderSettings.suhoorOptions)
+                        ChoiceChip(
+                          label: Text('${arNum(m)} د'),
+                          selected: reminders.suhoorMinutes == m,
+                          onSelected: (_) => reminders.setSuhoorMinutes(m),
+                        ),
+                    ],
+                  ),
+                ),
+              _ReminderTile(
+                enabled: on,
+                icon: Icons.restaurant_outlined,
+                title: 'تذكير الإفطار',
+                subtitle: 'عند أذان المغرب مع دعاء الإفطار',
+                value: reminders.isOn(Reminder.iftar),
+                onChanged: (v) => reminders.toggle(Reminder.iftar, v),
+              ),
+              const SizedBox(height: 16),
+              _Section('القرآن والأذكار'),
+              _ReminderTile(
+                enabled: on,
+                icon: Icons.menu_book_outlined,
+                title: 'تذكير ورد اليوم',
+                subtitle: 'يومياً الساعة ${formatTime(DateTime(2000, 1, 1, wird.hour, wird.minute))} إن لم تُتمّه',
+                value: reminders.isOn(Reminder.wird),
+                onChanged: (v) => reminders.toggle(Reminder.wird, v),
+                onTap: on ? () => _pickWirdTime(context, reminders) : null,
+              ),
+              _ReminderTile(
+                enabled: on,
+                icon: Icons.wb_sunny_outlined,
+                title: 'أذكار الصباح',
+                subtitle: 'بعد الفجر بـ ${arNum(20)} دقيقة',
+                value: reminders.isOn(Reminder.morning),
+                onChanged: (v) => reminders.toggle(Reminder.morning, v),
+              ),
+              _ReminderTile(
+                enabled: on,
+                icon: Icons.nights_stay_outlined,
+                title: 'أذكار المساء',
+                subtitle: 'بعد العصر بـ ${arNum(30)} دقيقة',
+                value: reminders.isOn(Reminder.evening),
+                onChanged: (v) => reminders.toggle(Reminder.evening, v),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'تذكيرات السحور والإفطار تعمل في أيام رمضان فقط. يُعاد جدولة التذكيرات لعشرة أيام قادمة في كل مرة تفتح فيها التطبيق.',
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, height: 1.7),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+      child: Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+    );
+  }
+}
+
+class _ReminderTile extends StatelessWidget {
+  const _ReminderTile({
+    required this.enabled,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+    this.onTap,
+  });
+
+  final bool enabled;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: enabled ? 1 : 0.5,
+      child: ListTile(
+        enabled: enabled,
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        onTap: onTap,
+        trailing: Switch(value: value, onChanged: enabled ? onChanged : null),
+      ),
+    );
+  }
+}

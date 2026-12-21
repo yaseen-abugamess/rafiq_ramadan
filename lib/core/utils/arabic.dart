@@ -17,7 +17,8 @@ String formatTime(DateTime t) {
 
 String formatCountdown(Duration d) {
   if (d.isNegative) d = Duration.zero;
-  return '${twoDigits(d.inHours)} : ${twoDigits(d.inMinutes % 60)} : ${twoDigits(d.inSeconds % 60)}';
+  const sep = '‎ : ‎';
+  return '${twoDigits(d.inHours)}$sep${twoDigits(d.inMinutes % 60)}$sep${twoDigits(d.inSeconds % 60)}';
 }
 
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
