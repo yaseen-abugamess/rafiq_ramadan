@@ -146,7 +146,7 @@ class _ContinueCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_left, color: Colors.white),
+              const Icon(Icons.chevron_right, color: Colors.white),
             ],
           ),
         ),

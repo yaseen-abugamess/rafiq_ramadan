@@ -80,7 +80,7 @@ class _CategoryTile extends StatelessWidget {
         ),
         title: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         subtitle: Text(subtitle),
-        trailing: const Icon(Icons.chevron_left),
+        trailing: const Icon(Icons.chevron_right),
       ),
     );
   }

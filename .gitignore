@@ -54,3 +54,8 @@ android/key.properties
 *.keystore
 *.p12
 *.mobileprovision
+
+# Private release material
+docs/*
+!docs/index.html
+store_assets/

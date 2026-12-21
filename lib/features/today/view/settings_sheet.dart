@@ -95,7 +95,7 @@ class _SettingsSheet extends StatelessWidget {
                 leading: const Icon(Icons.record_voice_over_outlined),
                 title: const Text('القارئ'),
                 subtitle: Text(recitation.reciter.name),
-                trailing: const Icon(Icons.chevron_left),
+                trailing: const Icon(Icons.chevron_right),
                 onTap: () => showReciterPicker(context, recitation),
               ),
               ListTile(
@@ -103,7 +103,7 @@ class _SettingsSheet extends StatelessWidget {
                 leading: const Icon(Icons.download_for_offline_outlined),
                 title: const Text('التلاوات المحمّلة'),
                 subtitle: const Text('استمع بدون إنترنت'),
-                trailing: const Icon(Icons.chevron_left),
+                trailing: const Icon(Icons.chevron_right),
                 onTap: () => openDownloads(context),
               ),
               ListTile(
@@ -111,7 +111,7 @@ class _SettingsSheet extends StatelessWidget {
                 leading: const Icon(Icons.notifications_outlined),
                 title: const Text('التذكيرات'),
                 subtitle: const Text('السحور، الإفطار، الورد، والأذكار'),
-                trailing: const Icon(Icons.chevron_left),
+                trailing: const Icon(Icons.chevron_right),
                 onTap: () => openReminders(context),
               ),
               const SizedBox(height: 24),

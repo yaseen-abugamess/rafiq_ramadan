@@ -67,7 +67,7 @@ class RecitationPlayerBar extends StatelessWidget {
           IconButton(
             tooltip: 'الآية السابقة',
             onPressed: controller.previous,
-            icon: const Icon(Icons.skip_previous, color: Colors.white),
+            icon: const Icon(Icons.skip_next, color: Colors.white),
           ),
           SizedBox(
             width: 44,
@@ -90,7 +90,7 @@ class RecitationPlayerBar extends StatelessWidget {
           IconButton(
             tooltip: 'الآية التالية',
             onPressed: controller.next,
-            icon: const Icon(Icons.skip_next, color: Colors.white),
+            icon: const Icon(Icons.skip_previous, color: Colors.white),
           ),
         ],
       ),

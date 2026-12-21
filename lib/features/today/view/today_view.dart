@@ -53,7 +53,7 @@ class TodayView extends StatelessWidget {
                     leading: const Icon(Icons.notifications_active_outlined, color: AppColors.gold, size: 30),
                     title: const Text('فعّل التذكيرات', style: TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: const Text('تنبيه السحور والإفطار والورد اليومي'),
-                    trailing: const Icon(Icons.chevron_left),
+                    trailing: const Icon(Icons.chevron_right),
                     onTap: () => openReminders(context),
                   ),
                 ),
@@ -231,7 +231,7 @@ class _LocationPrompt extends StatelessWidget {
         subtitle: const Text('حدّد موقعك لمواقيت دقيقة'),
         trailing: prayer.locating
             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.chevron_left),
+            : const Icon(Icons.chevron_right),
         onTap: prayer.locating
             ? null
             : () async {
@@ -290,7 +290,7 @@ class _WirdCard extends StatelessWidget {
           leading: const Icon(Icons.track_changes, color: AppColors.gold, size: 32),
           title: const Text('خطّط ختمتك', style: TextStyle(fontWeight: FontWeight.w700)),
           subtitle: const Text('حدّد عدد الختمات ونقسّم لك الورد يومياً'),
-          trailing: const Icon(Icons.chevron_left),
+          trailing: const Icon(Icons.chevron_right),
           onTap: onOpenKhatma,
         ),
       );
@@ -366,7 +366,7 @@ class _AdhkarShortcut extends StatelessWidget {
         leading: Icon(category.icon, color: AppColors.gold, size: 30),
         title: const Text('ذكر الوقت'),
         subtitle: Text(category.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-        trailing: const Icon(Icons.chevron_left),
+        trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => DhikrListView(category: category)),
         ),

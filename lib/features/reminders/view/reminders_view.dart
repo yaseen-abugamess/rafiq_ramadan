@@ -67,7 +67,7 @@ class RemindersView extends StatelessWidget {
                     leading: const Icon(Icons.timer_outlined, color: AppColors.gold),
                     title: const Text('قد تتأخر التذكيرات بضع دقائق'),
                     subtitle: const Text('اسمح بالتوقيت الدقيق ليصلك تذكير الإفطار في وقته'),
-                    trailing: const Icon(Icons.chevron_left),
+                    trailing: const Icon(Icons.chevron_right),
                     onTap: scope.notifications.requestExact,
                   ),
                 ),
