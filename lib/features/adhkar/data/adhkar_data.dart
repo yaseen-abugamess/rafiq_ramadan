@@ -38,7 +38,7 @@ String _surah(int surah) {
 }
 
 String _ref(int surah, int from, [int? to]) {
-  final name = QuranRepository.surahName(surah);
+  final name = QuranRepository.surahNameArabic(surah);
   return to == null ? 'سورة $name: $from' : 'سورة $name: $from-$to';
 }
 

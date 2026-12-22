@@ -12,6 +12,7 @@ class PlannedReminder {
     required this.title,
     required this.body,
     required this.payload,
+    this.adhan = false,
   });
 
   final int id;
@@ -20,7 +21,13 @@ class PlannedReminder {
   final String title;
   final String body;
   final String payload;
+
+  /// Plays the adhan instead of the default notification sound.
+  final bool adhan;
 }
+
+/// iOS keeps at most 64 pending notifications per app.
+const maxPlannedReminders = 60;
 
 List<PlannedReminder> planReminders({
   required DateTime now,
@@ -31,6 +38,7 @@ List<PlannedReminder> planReminders({
   int days = 10,
 }) {
   if (!settings.enabled) return const [];
+  final t = AppLang.tr;
   final result = <PlannedReminder>[];
   final today = dateOnly(now);
 
@@ -39,37 +47,65 @@ List<PlannedReminder> planReminders({
     final ramadan = HijriDate.forDate(day, hijriOffset).isRamadan;
     final fajr = prayer.fajr(day);
 
-    void add(Reminder type, DateTime at, String title, String body, String payload) {
+    final adhanOn = settings.isOn(Reminder.adhan);
+    final sound = settings.adhanSound;
+
+    void add(
+      Reminder type,
+      DateTime at,
+      String title,
+      String body,
+      String payload, {
+      int slot = 0,
+      bool adhan = false,
+    }) {
       if (!settings.isOn(type) || !at.isAfter(now)) return;
-      result.add(PlannedReminder(
-        id: d * 10 + type.index,
-        type: type,
-        at: at,
-        title: title,
-        body: body,
-        payload: payload,
-      ));
+      result.add(
+        PlannedReminder(
+          id: d * 20 + type.index + slot,
+          type: type,
+          at: at,
+          title: title,
+          body: body,
+          payload: payload,
+          adhan: adhan,
+        ),
+      );
+    }
+
+    // The iftar notification replaces the maghrib adhan on Ramadan days.
+    final iftarReplacesMaghrib = ramadan && settings.isOn(Reminder.iftar);
+    const maghribIndex = 3;
+
+    if (adhanOn) {
+      final times = prayer.timesFor(day).where((p) => p.prayer != Prayer.sunrise).toList();
+      for (var i = 0; i < times.length; i++) {
+        if (!settings.isAdhanOn(i) || (i == maghribIndex && iftarReplacesMaghrib)) continue;
+        final p = times[i];
+        add(Reminder.adhan, p.time, t.adhanTitle(p.name), t.adhanBody(p.name), 'prayer', slot: i, adhan: sound);
+      }
     }
 
     if (ramadan) {
       add(
         Reminder.suhoor,
         fajr.subtract(Duration(minutes: settings.suhoorMinutes)),
-        'السحور',
-        'بقي ${arNum(settings.suhoorMinutes)} دقيقة على الإمساك. «تسحّروا فإن في السحور بركة»',
+        t.suhoorTitle,
+        t.suhoorBody(arNum(settings.suhoorMinutes)),
         'fasting',
       );
       add(
         Reminder.iftar,
         prayer.maghrib(day),
-        'حان وقت الإفطار',
-        'ذَهَبَ الظَّمَأُ، وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ',
+        t.iftarTitle,
+        t.iftarBody,
         'fasting',
+        adhan: sound && adhanOn && settings.isAdhanOn(maghribIndex),
       );
     }
 
-    add(Reminder.morning, fajr.add(const Duration(minutes: 20)), 'أذكار الصباح', 'ابدأ يومك بذكر الله', 'morning');
-    add(Reminder.evening, prayer.asr(day).add(const Duration(minutes: 30)), 'أذكار المساء', 'حصّن مساءك بذكر الله', 'evening');
+    add(Reminder.morning, fajr.add(const Duration(minutes: 20)), t.morningTitle, t.morningBody, 'morning');
+    add(Reminder.evening, prayer.asr(day).add(const Duration(minutes: 30)), t.eveningTitle, t.eveningBody, 'evening');
 
     final plan = khatma.plan;
     if (plan != null && !khatma.isFinished) {
@@ -78,12 +114,12 @@ List<PlannedReminder> planReminders({
       final doneToday = d == 0 && !khatma.notStartedYet && khatma.todayRatio >= 1;
       if (inPlan && !doneToday) {
         final body = d == 0 && !khatma.notStartedYet
-            ? 'وِردك اليوم من صفحة ${arNum(khatma.todayFromPage)} إلى صفحة ${arNum(khatma.todayToPage)}'
-            : 'لا تنسَ وِردك من القرآن اليوم';
+            ? t.wirdBodyPages(arNum(khatma.todayFromPage), arNum(khatma.todayToPage))
+            : t.wirdBodyGeneric;
         add(
           Reminder.wird,
           DateTime(day.year, day.month, day.day, settings.wirdTime.hour, settings.wirdTime.minute),
-          'وِرد اليوم',
+          t.wirdTitle,
           body,
           'mushaf',
         );
@@ -91,5 +127,6 @@ List<PlannedReminder> planReminders({
     }
   }
 
-  return result;
+  result.sort((a, b) => a.at.compareTo(b.at));
+  return result.length > maxPlannedReminders ? result.sublist(0, maxPlannedReminders) : result;
 }

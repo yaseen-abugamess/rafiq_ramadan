@@ -1,0 +1,547 @@
+{
+  "@@locale": "en",
+  "appName": "Rafiq Ramadan",
+  "tabToday": "Today",
+  "tabMushaf": "Quran",
+  "tabAdhkar": "Adhkar",
+  "tabKhatma": "My Khatma",
+  "copied": "Copied",
+  "dialogCancel": "Cancel",
+  "continueReading": "Continue reading",
+  "reciter": "Reciter",
+  "downloadedRecitations": "Downloaded recitations",
+  "listenOffline": "Listen offline",
+  "reminders": "Reminders",
+  "todaysWird": "Today's wird",
+  "pageRange": "Pages {from} to {to}",
+  "@pageRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "percent": "{n}%",
+  "@percent": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "timeAm": "AM",
+  "timePm": "PM",
+  "hijriSuffix": "AH",
+  "prayerFajr": "Fajr",
+  "prayerSunrise": "Sunrise",
+  "prayerDhuhr": "Dhuhr",
+  "prayerAsr": "Asr",
+  "prayerMaghrib": "Maghrib",
+  "prayerIsha": "Isha",
+  "locationServiceOff": "Location services are turned off",
+  "locationDenied": "Location access was not allowed",
+  "locationFailed": "Could not determine your location",
+  "enableReminders": "Turn on reminders",
+  "enableRemindersHint": "Adhan, suhoor, iftar and daily wird alerts",
+  "greetingRamadan": "Ramadan Kareem",
+  "greeting": "Assalamu alaikum",
+  "settings": "Settings",
+  "untilImsak": "Time left until imsak",
+  "untilIftar": "Time left until iftar",
+  "nextPrayer": "Next prayer: {name}",
+  "@nextPrayer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locationMeccaTitle": "Times are set for Makkah",
+  "locationMeccaHint": "Set your location for accurate times",
+  "lastTenTitle": "The last ten nights: seek Laylat al-Qadr",
+  "planKhatma": "Plan your khatma",
+  "planKhatmaHint": "Choose how many khatmas and we'll split the daily wird for you",
+  "planFinished": "You completed your plan. May Allah accept it from you.",
+  "planStartsIn": "{count, plural, =1{Your plan starts in {n} day} other{Your plan starts in {n} days}}",
+  "@planStartsIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "adhkarForNow": "Adhkar for now",
+  "duaOfTheDay": "Dua of the day",
+  "appearance": "Appearance",
+  "themeSystem": "Auto",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "language": "Language",
+  "languageSystem": "Device",
+  "languageArabic": "العربية",
+  "languageEnglish": "English",
+  "languageUrdu": "اردو",
+  "hijriAdjust": "Hijri date adjustment",
+  "hijriAdjustHint": "If the date differs from your country's announcement of the new month",
+  "locationUpdated": "Location updated",
+  "updateLocation": "Update location",
+  "setLocation": "Set location",
+  "remindersSubtitle": "Adhan, suhoor, iftar, wird and adhkar",
+  "aboutSadaqah": "Rafiq Ramadan, a sadaqah jariyah\nCompletely free, no ads, and no data collected.\nPlease remember us in your duas.",
+  "khatmaSetupTitle": "Plan your Ramadan khatma",
+  "khatmaSetupHint": "We split the Quran across the days of the month. Miss a day and the rest is redistributed automatically.",
+  "khatmaCount": "Number of khatmas",
+  "planDuration": "Plan length",
+  "daysN": "{n} days",
+  "@daysN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "startsOn": "Start",
+  "firstOfRamadan": "1st of Ramadan",
+  "fromToday": "From today",
+  "startDate": "Start date: {date}",
+  "@startDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dedicateLabel": "Dedicate the reward (optional)",
+  "dedicateHint": "e.g. my late father",
+  "dailyWirdEstimate": "Your daily wird: about {pages} pages ({juz} juz)",
+  "@dailyWirdEstimate": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      },
+      "juz": {
+        "type": "String"
+      }
+    }
+  },
+  "startPlan": "Start plan",
+  "cancelPlanQuestion": "Cancel the plan?",
+  "cancelPlanBody": "Your progress in this khatma will be deleted.",
+  "cancelPlan": "Cancel plan",
+  "dedicatedTo": "Khatma dedicated to: {name}\nO Allah, place its reward in their scale of good deeds",
+  "@dedicatedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesProgress": "{done} of {total} pages",
+  "@pagesProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "daysLeft": "Days left",
+  "khatmasDone": "Khatmas completed",
+  "pagesShort": "{n} p.",
+  "@pagesShort": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaFinishedMessage": "May Allah accept it from you! You completed your plan.\nThe dua upon completing the Quran is a time when prayers are answered, so make plenty of dua.",
+  "planStartsInRead": "{count, plural, =1{The plan starts in {n} day. You can read whenever you like.} other{The plan starts in {n} days. You can read whenever you like.}}",
+  "@planStartsInRead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "readElsewhere": "I read today's wird from another mushaf",
+  "surahName": "Surah {name}",
+  "@surahName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "verseTitle": "Surah {surah}, verse {n}",
+  "@verseTitle": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "listenFromVerse": "Listen from this verse",
+  "copyVerse": "Copy verse",
+  "removeBookmark": "Remove page bookmark",
+  "addBookmark": "Bookmark this page",
+  "fontSize": "Font size",
+  "nightMode": "Night mode",
+  "nightModeHint": "Easy on the eyes for taraweeh and night reading",
+  "makki": "Meccan",
+  "madani": "Medinan",
+  "versesCount": "{n} verses",
+  "@versesCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "listenToPage": "Listen to this page",
+  "bookmark": "Bookmark",
+  "readingSettings": "Reading settings",
+  "juzN": "Juz {n}",
+  "@juzN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "pageN": "Page {n}",
+  "@pageN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "wirdProgress": "Today's wird {done}/{target}",
+  "@wirdProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "verseN": "Verse {n}",
+  "@verseN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "stop": "Stop",
+  "previousVerse": "Previous verse",
+  "nextVerse": "Next verse",
+  "pause": "Pause",
+  "play": "Play",
+  "repeatVerse": "Repeat verse for memorization",
+  "chooseReciter": "Choose a reciter",
+  "searchSurah": "Search for a surah",
+  "tabSurahs": "Surahs",
+  "tabJuz": "Juz",
+  "tabBookmarks": "Bookmarks",
+  "continueWhereLeft": "Continue where you left off",
+  "pageShort": "p. {n}",
+  "@pageShort": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "noBookmarks": "No bookmarks yet\nTap the bookmark icon while reading to save a page",
+  "change": "Change",
+  "surahsDownloaded": "{done} of {total} surahs",
+  "@surahsDownloaded": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "megabytes": "{n} MB",
+  "@megabytes": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "stopDownloads": "Stop downloading ({n} queued)",
+  "@stopDownloads": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadAllQuestion": "Download the whole Quran?",
+  "downloadAllBody": "{reciter} will be downloaded for every surah. This can take several hundred megabytes, so Wi-Fi is recommended.",
+  "@downloadAllBody": {
+    "placeholders": {
+      "reciter": {
+        "type": "String"
+      }
+    }
+  },
+  "download": "Download",
+  "downloadAll": "Download the whole Quran",
+  "deleteDownloadsQuestion": "Delete downloads?",
+  "deleteDownloadsBody": "All of {reciter}'s downloaded surahs will be deleted from this device.",
+  "@deleteDownloadsBody": {
+    "placeholders": {
+      "reciter": {
+        "type": "String"
+      }
+    }
+  },
+  "delete": "Delete",
+  "deleteReciterDownloads": "Delete this reciter's downloads",
+  "downloaded": "Downloaded",
+  "deleteFromDevice": "Delete from device",
+  "cancel": "Cancel",
+  "downloadFailed": "Download failed, try again",
+  "adhkarTitle": "Adhkar & Duas",
+  "adhkarCount": "{count, plural, =1{{n} dhikr} other{{n} adhkar}}",
+  "@adhkarCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "tasbeeh": "Tasbeeh",
+  "tasbeehHint": "Dhikr counter",
+  "adhkarFooter": "All adhkar and duas are from the Quran or authentic Sunnah, with their sources.",
+  "once": "Once",
+  "catMorning": "Morning adhkar",
+  "catEvening": "Evening adhkar",
+  "catFasting": "Fasting & iftar",
+  "catQuranic": "Duas from the Quran",
+  "catProphetic": "Comprehensive prophetic duas",
+  "catDeceased": "Dua for the deceased",
+  "vibrationOff": "Turn off vibration",
+  "vibrationOn": "Turn on vibration",
+  "soundOff": "Turn off sound",
+  "soundOn": "Turn on sound",
+  "reset": "Reset",
+  "afterPrayer": "After prayer",
+  "openTarget": "Open",
+  "stepOf": "Step {step} of {total}",
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "reachedN": "Reached {n}",
+  "@reachedN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "movedTo": "Next: {text}",
+  "@movedTo": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "roundDone": "Round {n} complete",
+  "@roundDone": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mayAllahAccept": "May Allah accept it from you",
+  "ofN": "of {n}",
+  "@ofN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "openCount": "Open count",
+  "tapAnywhere": "Tap anywhere to count",
+  "completions": "Completions",
+  "rounds": "Rounds",
+  "total": "Total",
+  "today": "Today",
+  "undo": "Undo",
+  "enableRemindersSwitch": "Enable reminders",
+  "remindersOnDevice": "Times are calculated on your device from your location",
+  "allowNotifications": "Allow notifications for the app in your device settings",
+  "exactLateTitle": "Reminders may arrive a few minutes late",
+  "exactLateHint": "Allow exact timing so the iftar reminder arrives on time",
+  "sectionAdhan": "Adhan",
+  "adhanAlert": "Adhan alert",
+  "adhanAlertHint": "When each prayer time begins, based on your location",
+  "adhanSound": "Adhan sound",
+  "adhanSoundOn": "The adhan plays with the notification",
+  "adhanSoundOff": "Regular notification sound",
+  "sectionRamadan": "Ramadan",
+  "suhoorReminder": "Suhoor reminder",
+  "suhoorReminderHint": "{n} minutes before imsak",
+  "@suhoorReminderHint": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesShort": "{n} min",
+  "@minutesShort": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "iftarReminder": "Iftar reminder",
+  "iftarReminderHint": "At the maghrib adhan, with the iftar dua",
+  "sectionQuranAdhkar": "Quran & adhkar",
+  "wirdReminder": "Today's wird reminder",
+  "wirdReminderHint": "Daily at {time} if you haven't finished it",
+  "@wirdReminderHint": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "morningAdhkarHint": "{n} minutes after fajr",
+  "@morningAdhkarHint": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "eveningAdhkarHint": "{n} minutes after asr",
+  "@eveningAdhkarHint": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersFooter": "Suhoor and iftar reminders only run on Ramadan days, and in Ramadan the maghrib adhan comes with the iftar reminder. Reminders are scheduled for the coming days and refreshed every time you open the app.",
+  "channelReminders": "Reminders",
+  "channelRemindersDesc": "Suhoor, iftar, wird and adhkar reminders",
+  "channelAdhan": "Adhan",
+  "channelAdhanDesc": "Prayer time alerts with the adhan",
+  "channelRecitation": "Recitation",
+  "suhoorTitle": "Suhoor",
+  "suhoorBody": "{n} minutes left until imsak. \"Take suhoor, for in suhoor there is blessing.\"",
+  "@suhoorBody": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "iftarTitle": "It's time for iftar",
+  "iftarBody": "The thirst is gone, the veins are moistened, and the reward is assured, if Allah wills.",
+  "morningTitle": "Morning adhkar",
+  "morningBody": "Start your day with the remembrance of Allah",
+  "eveningTitle": "Evening adhkar",
+  "eveningBody": "Protect your evening with the remembrance of Allah",
+  "wirdTitle": "Today's wird",
+  "wirdBodyPages": "Today's wird: pages {from} to {to}",
+  "@wirdBodyPages": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "wirdBodyGeneric": "Don't forget your Quran wird today",
+  "adhanTitle": "Adhan: {name}",
+  "@adhanTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adhanBody": "It is now time for {name} prayer",
+  "@adhanBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetKhatmaDone": "You completed your khatma. May Allah accept it.",
+  "widgetStartsIn": "{count, plural, =1{Your khatma starts in {n} day} other{Your khatma starts in {n} days}}",
+  "@widgetStartsIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetWird": "Today's wird: p. {from}-{to}",
+  "@widgetWird": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaBasmala": "Surah {surah}: Basmala",
+  "@mediaBasmala": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackError": "Couldn't play the recitation. Check your internet connection."
+}

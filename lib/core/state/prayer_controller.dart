@@ -3,11 +3,39 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class PrayerTime {
-  const PrayerTime(this.name, this.time);
+import '../utils/arabic.dart';
 
-  final String name;
+enum Prayer {
+  fajr,
+  sunrise,
+  dhuhr,
+  asr,
+  maghrib,
+  isha;
+
+  String get label {
+    final t = AppLang.tr;
+    return switch (this) {
+      fajr => t.prayerFajr,
+      sunrise => t.prayerSunrise,
+      dhuhr => t.prayerDhuhr,
+      asr => t.prayerAsr,
+      maghrib => t.prayerMaghrib,
+      isha => t.prayerIsha,
+    };
+  }
+
+  /// The five obligatory prayers, in order (no sunrise).
+  static const obligatory = [fajr, dhuhr, asr, maghrib, isha];
+}
+
+class PrayerTime {
+  const PrayerTime(this.prayer, this.time);
+
+  final Prayer prayer;
   final DateTime time;
+
+  String get name => prayer.label;
 }
 
 class PrayerController extends ChangeNotifier {
@@ -40,12 +68,12 @@ class PrayerController extends ChangeNotifier {
   List<PrayerTime> timesFor(DateTime day) {
     final t = _timesFor(day);
     return [
-      PrayerTime('الفجر', t.fajr.toLocal()),
-      PrayerTime('الشروق', t.sunrise.toLocal()),
-      PrayerTime('الظهر', t.dhuhr.toLocal()),
-      PrayerTime('العصر', t.asr.toLocal()),
-      PrayerTime('المغرب', t.maghrib.toLocal()),
-      PrayerTime('العشاء', t.isha.toLocal()),
+      PrayerTime(Prayer.fajr, t.fajr.toLocal()),
+      PrayerTime(Prayer.sunrise, t.sunrise.toLocal()),
+      PrayerTime(Prayer.dhuhr, t.dhuhr.toLocal()),
+      PrayerTime(Prayer.asr, t.asr.toLocal()),
+      PrayerTime(Prayer.maghrib, t.maghrib.toLocal()),
+      PrayerTime(Prayer.isha, t.isha.toLocal()),
     ];
   }
 
@@ -56,9 +84,9 @@ class PrayerController extends ChangeNotifier {
   PrayerTime nextPrayer() {
     final now = DateTime.now();
     for (final p in today()) {
-      if (p.name != 'الشروق' && p.time.isAfter(now)) return p;
+      if (p.prayer != Prayer.sunrise && p.time.isAfter(now)) return p;
     }
-    return PrayerTime('الفجر', fajr(now.add(const Duration(days: 1))));
+    return PrayerTime(Prayer.fajr, fajr(now.add(const Duration(days: 1))));
   }
 
   Future<String?> locate() async {
@@ -66,15 +94,14 @@ class PrayerController extends ChangeNotifier {
     notifyListeners();
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        return 'خدمة الموقع غير مفعّلة';
+        return AppLang.tr.locationServiceOff;
       }
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        return 'لم يتم السماح بالوصول للموقع';
+      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+        return AppLang.tr.locationDenied;
       }
       final pos = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(accuracy: LocationAccuracy.low),
@@ -86,7 +113,7 @@ class PrayerController extends ChangeNotifier {
       await _prefs.setDouble('p.lng', _lng);
       return null;
     } catch (_) {
-      return 'تعذّر تحديد الموقع';
+      return AppLang.tr.locationFailed;
     } finally {
       _locating = false;
       notifyListeners();

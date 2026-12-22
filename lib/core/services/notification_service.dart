@@ -6,6 +6,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../utils/arabic.dart';
 import 'reminder_planner.dart';
 
 class NotificationService {
@@ -14,15 +15,29 @@ class NotificationService {
   final ValueChanged<String> onTap;
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
 
-  static const _details = NotificationDetails(
+  NotificationDetails get _details => NotificationDetails(
     android: AndroidNotificationDetails(
       'reminders',
-      'التذكيرات',
-      channelDescription: 'تذكير السحور والإفطار والورد والأذكار',
+      AppLang.tr.channelReminders,
+      channelDescription: AppLang.tr.channelRemindersDesc,
       importance: Importance.high,
       priority: Priority.high,
     ),
-    iOS: DarwinNotificationDetails(),
+    iOS: const DarwinNotificationDetails(),
+  );
+
+  // Android fixes a channel's sound once it is created: rename the channel if adhan.mp3 changes.
+  NotificationDetails get _adhanDetails => NotificationDetails(
+    android: AndroidNotificationDetails(
+      'adhan',
+      AppLang.tr.channelAdhan,
+      channelDescription: AppLang.tr.channelAdhanDesc,
+      importance: Importance.max,
+      priority: Priority.max,
+      category: AndroidNotificationCategory.reminder,
+      sound: const RawResourceAndroidNotificationSound('adhan'),
+    ),
+    iOS: const DarwinNotificationDetails(sound: 'adhan.caf'),
   );
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>
@@ -81,6 +96,8 @@ class NotificationService {
     await _plugin.cancelAll();
     if (reminders.isEmpty) return;
     final exact = await canScheduleExact();
+    final details = _details;
+    final adhanDetails = _adhanDetails;
     for (final r in reminders) {
       await _plugin.zonedSchedule(
         id: r.id,
@@ -88,9 +105,10 @@ class NotificationService {
         body: r.body,
         payload: r.payload,
         scheduledDate: tz.TZDateTime.from(r.at, tz.local),
-        notificationDetails: _details,
-        androidScheduleMode:
-            exact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
+        notificationDetails: r.adhan ? adhanDetails : details,
+        androidScheduleMode: exact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }
   }

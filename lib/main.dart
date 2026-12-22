@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,11 +14,14 @@ import 'core/state/prayer_controller.dart';
 import 'core/state/recitation_controller.dart';
 import 'core/state/reminder_settings.dart';
 import 'core/state/settings_controller.dart';
+import 'core/state/tasbeeh_controller.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/arabic.dart';
 import 'features/adhkar/data/adhkar_data.dart';
 import 'features/adhkar/view/dhikr_list_view.dart';
 import 'features/mushaf/view/mushaf_reader_view.dart';
 import 'features/shell/home_shell.dart';
+import 'l10n/app_localizations.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
@@ -29,37 +31,44 @@ Future<void> main() async {
     for (final (name, file) in [('Amiri Quran', 'amiriquran'), ('IBM Plex Sans Arabic', 'ibmplexsansarabic')]) {
       yield LicenseEntryWithLineBreaks([name], await rootBundle.loadString('assets/fonts/OFL-$file.txt'));
     }
+    yield LicenseEntryWithLineBreaks(
+      [AppLang.isArabic ? 'صوت الأذان' : 'Adhan audio'],
+      '${AppLang.isArabic ? 'الأذان بصوت عاقب عزيز (Aaqib Azeez)، من ويكيميديا كومنز' : 'Adhan recited by Aaqib Azeez, from Wikimedia Commons'}:\n'
+      'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3\n\n'
+      'Released into the public domain under CC0 1.0 Universal.',
+    );
   });
+  final prefs = await SharedPreferences.getInstance();
+  final settings = SettingsController(prefs);
   await JustAudioBackground.init(
     androidNotificationChannelId: 'com.sadaqah.rafiq_ramadan.recitation',
-    androidNotificationChannelName: 'التلاوة',
+    androidNotificationChannelName: AppLang.tr.channelRecitation,
     androidNotificationOngoing: true,
     androidNotificationIcon: 'drawable/ic_stat_notify',
   );
-  final prefs = await SharedPreferences.getInstance();
   final downloads = AudioDownloadManager(prefs);
   await downloads.init();
 
-  final settings = SettingsController(prefs);
   final khatma = KhatmaController(prefs);
   final prayer = PrayerController(prefs);
   final reminders = ReminderSettings(prefs);
-  final notifications = NotificationService(
-    onTap: (payload) => _openFromNotification(payload, settings, khatma),
-  );
+  final notifications = NotificationService(onTap: (payload) => _openFromNotification(payload, settings, khatma));
   await notifications.init();
   final widget = HomeWidgetService();
   await widget.init();
 
-  runApp(RafiqRamadanApp(
-    settings: settings,
-    khatma: khatma,
-    prayer: prayer,
-    recitation: RecitationController(prefs, downloads),
-    downloads: downloads,
-    reminders: reminders,
-    notifications: notifications,
-  ));
+  runApp(
+    RafiqRamadanApp(
+      settings: settings,
+      khatma: khatma,
+      prayer: prayer,
+      recitation: RecitationController(prefs, downloads),
+      downloads: downloads,
+      reminders: reminders,
+      notifications: notifications,
+      tasbeeh: TasbeehController(prefs),
+    ),
+  );
 
   AppSync(
     settings: settings,
@@ -100,6 +109,7 @@ class RafiqRamadanApp extends StatelessWidget {
     required this.downloads,
     required this.reminders,
     required this.notifications,
+    required this.tasbeeh,
   });
 
   final SettingsController settings;
@@ -109,6 +119,7 @@ class RafiqRamadanApp extends StatelessWidget {
   final AudioDownloadManager downloads;
   final ReminderSettings reminders;
   final NotificationService notifications;
+  final TasbeehController tasbeeh;
 
   @override
   Widget build(BuildContext context) {
@@ -120,18 +131,19 @@ class RafiqRamadanApp extends StatelessWidget {
       downloads: downloads,
       reminders: reminders,
       notifications: notifications,
+      tasbeeh: tasbeeh,
       child: ListenableBuilder(
         listenable: settings,
         builder: (context, _) => MaterialApp(
           navigatorKey: navigatorKey,
-          title: 'رفيق رمضان',
+          onGenerateTitle: (context) => context.l10n.appName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: settings.themeMode,
-          locale: const Locale('ar'),
-          supportedLocales: const [Locale('ar')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          locale: settings.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: const HomeShell(),
         ),
       ),

@@ -90,7 +90,8 @@ class _MushafReaderViewState extends State<MushafReaderView> {
   void _onVerseTap(AyahRef ayah) {
     final settings = AppScope.read(context).settings;
     final text = QuranRepository.verse(ayah.surah, ayah.verse);
-    final title = 'سورة ${QuranRepository.surahName(ayah.surah)} — آية ${arNum(ayah.verse)}';
+    final t = context.l10n;
+    final title = t.verseTitle(QuranRepository.surahName(ayah.surah), arNum(ayah.verse));
     final bookmarked = settings.bookmarks.contains(ayah.page);
     showModalBottomSheet<void>(
       context: context,
@@ -106,7 +107,7 @@ class _MushafReaderViewState extends State<MushafReaderView> {
             const SizedBox(height: 8),
             ListTile(
               leading: const Icon(Icons.play_circle_outline, color: AppColors.gold),
-              title: const Text('استمع من هذه الآية'),
+              title: Text(t.listenFromVerse),
               subtitle: Text(_recitation.reciter.name),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -115,16 +116,16 @@ class _MushafReaderViewState extends State<MushafReaderView> {
             ),
             ListTile(
               leading: const Icon(Icons.copy_outlined),
-              title: const Text('نسخ الآية'),
+              title: Text(t.copyVerse),
               onTap: () {
                 Navigator.pop(sheetContext);
                 Clipboard.setData(ClipboardData(text: '$text\n[$title]'));
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم النسخ')));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.copied)));
               },
             ),
             ListTile(
               leading: Icon(bookmarked ? Icons.bookmark : Icons.bookmark_border),
-              title: Text(bookmarked ? 'إزالة علامة الصفحة' : 'حفظ علامة على الصفحة'),
+              title: Text(bookmarked ? t.removeBookmark : t.addBookmark),
               onTap: () {
                 Navigator.pop(sheetContext);
                 settings.toggleBookmark(ayah.page);
@@ -152,16 +153,20 @@ class _MushafReaderViewState extends State<MushafReaderView> {
             children: [
               GestureDetector(
                 onTap: _toggleChrome,
-                child: PageView.builder(
-                  controller: _controller,
-                  itemCount: QuranRepository.totalPages,
-                  onPageChanged: (i) => _onPage(i + 1),
-                  itemBuilder: (context, i) => _MushafPage(
-                    page: i + 1,
-                    fontSize: settings.fontSize,
-                    highlight: _recitation.current,
-                    bottomPadding: playing ? 160 : 80,
-                    onVerseTap: _onVerseTap,
+                // The mushaf turns pages right to left in every app language.
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: PageView.builder(
+                    controller: _controller,
+                    itemCount: QuranRepository.totalPages,
+                    onPageChanged: (i) => _onPage(i + 1),
+                    itemBuilder: (context, i) => _MushafPage(
+                      page: i + 1,
+                      fontSize: settings.fontSize,
+                      highlight: _recitation.current,
+                      bottomPadding: playing ? 160 : 80,
+                      onVerseTap: _onVerseTap,
+                    ),
                   ),
                 ),
               ),
@@ -216,7 +221,7 @@ class _MushafReaderViewState extends State<MushafReaderView> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('حجم الخط', style: Theme.of(context).textTheme.titleMedium),
+              Text(context.l10n.fontSize, style: Theme.of(context).textTheme.titleMedium),
               Row(
                 children: [
                   const Icon(Icons.text_decrease),
@@ -236,15 +241,15 @@ class _MushafReaderViewState extends State<MushafReaderView> {
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('الوضع الليلي'),
-                subtitle: const Text('مريح للقراءة في التراويح والليل'),
+                title: Text(context.l10n.nightMode),
+                subtitle: Text(context.l10n.nightModeHint),
                 value: settings.themeMode == ThemeMode.dark,
                 onChanged: (v) => settings.setThemeMode(v ? ThemeMode.dark : ThemeMode.light),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.record_voice_over_outlined),
-                title: const Text('القارئ'),
+                title: Text(context.l10n.reciter),
                 subtitle: Text(_recitation.reciter.name),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => showReciterPicker(context, _recitation),
@@ -252,8 +257,8 @@ class _MushafReaderViewState extends State<MushafReaderView> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.download_for_offline_outlined),
-                title: const Text('التلاوات المحمّلة'),
-                subtitle: const Text('استمع بدون إنترنت'),
+                title: Text(context.l10n.downloadedRecitations),
+                subtitle: Text(context.l10n.listenOffline),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => openDownloads(context),
               ),
@@ -367,7 +372,10 @@ class _SurahHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final info = QuranRepository.surahs[surah - 1];
-    return Container(
+    // The page is right to left; the labels follow the app's language.
+    return Directionality(
+      textDirection: AppLang.isRtl ? TextDirection.rtl : TextDirection.ltr,
+      child: Container(
       margin: const EdgeInsets.symmetric(vertical: 12),
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
       decoration: BoxDecoration(
@@ -377,16 +385,17 @@ class _SurahHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text(info.isMakki ? 'مكية' : 'مدنية', style: Theme.of(context).textTheme.bodySmall),
+          Text(info.isMakki ? context.l10n.makki : context.l10n.madani, style: Theme.of(context).textTheme.bodySmall),
           Expanded(
             child: Text(
-              'سورة ${info.name}',
+              'سورة ${QuranRepository.surahNameArabic(surah)}',
               textAlign: TextAlign.center,
               style: AppTheme.quran(context, size: 22).copyWith(height: 1.4),
             ),
           ),
-          Text('${arNum(info.versesCount)} آية', style: Theme.of(context).textTheme.bodySmall),
+          Text(context.l10n.versesCount(arNum(info.versesCount)), style: Theme.of(context).textTheme.bodySmall),
         ],
+      ),
       ),
     );
   }
@@ -424,24 +433,24 @@ class _TopBar extends StatelessWidget {
               const BackButton(),
               Expanded(
                 child: Text(
-                  'سورة ${QuranRepository.pageTitle(page)}',
+                  context.l10n.surahName(QuranRepository.pageTitle(page)),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               if (!playing)
                 IconButton(
-                  tooltip: 'استمع للصفحة',
+                  tooltip: context.l10n.listenToPage,
                   onPressed: onPlay,
                   icon: const Icon(Icons.headphones_outlined),
                 ),
               IconButton(
-                tooltip: 'علامة',
+                tooltip: context.l10n.bookmark,
                 onPressed: onBookmark,
                 icon: Icon(bookmarked ? Icons.bookmark : Icons.bookmark_border, color: AppColors.gold),
               ),
               IconButton(
-                tooltip: 'إعدادات القراءة',
+                tooltip: context.l10n.readingSettings,
                 onPressed: onSettings,
                 icon: const Icon(Icons.text_fields),
               ),
@@ -473,15 +482,15 @@ class _BottomBar extends StatelessWidget {
             listenable: khatma,
             builder: (context, _) => Row(
               children: [
-                Text('الجزء ${arNum(QuranRepository.juzOfPage(page))}'),
+                Text(context.l10n.juzN(arNum(QuranRepository.juzOfPage(page)))),
                 const Spacer(),
                 if (khatma.isActive && !khatma.notStartedYet)
                   Text(
-                    'ورد اليوم ${arNum(khatma.todayDone)}/${arNum(khatma.todayTarget)}',
+                    context.l10n.wirdProgress(arNum(khatma.todayDone), arNum(khatma.todayTarget)),
                     style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w700),
                   ),
                 const Spacer(),
-                Text('صفحة ${arNum(page)}'),
+                Text(context.l10n.pageN(arNum(page))),
               ],
             ),
           ),

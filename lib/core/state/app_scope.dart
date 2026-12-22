@@ -7,6 +7,7 @@ import 'prayer_controller.dart';
 import 'recitation_controller.dart';
 import 'reminder_settings.dart';
 import 'settings_controller.dart';
+import 'tasbeeh_controller.dart';
 
 class AppScope extends InheritedWidget {
   const AppScope({
@@ -18,6 +19,7 @@ class AppScope extends InheritedWidget {
     required this.downloads,
     required this.reminders,
     required this.notifications,
+    required this.tasbeeh,
     required super.child,
   });
 
@@ -28,6 +30,7 @@ class AppScope extends InheritedWidget {
   final AudioDownloadManager downloads;
   final ReminderSettings reminders;
   final NotificationService notifications;
+  final TasbeehController tasbeeh;
 
   static AppScope of(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<AppScope>()!;

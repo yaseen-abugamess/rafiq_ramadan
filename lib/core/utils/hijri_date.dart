@@ -6,7 +6,7 @@ class HijriDate {
   HijriDate(int offset) : this.forDate(DateTime.now(), offset);
 
   HijriDate.forDate(DateTime date, int offset) {
-    HijriCalendar.setLocal('ar');
+    HijriCalendar.setLocal(AppLang.isEnglish ? 'en' : 'ar');
     _h = HijriCalendar.fromDate(date.add(Duration(days: offset)));
   }
 
@@ -18,7 +18,7 @@ class HijriDate {
   bool get isRamadan => month == 9;
   bool get isLastTen => isRamadan && day >= 21;
 
-  String get label => '${arNum(day)} ${_h.getLongMonthName()} ${arNum(year)} هـ';
+  String get label => '${arNum(day)} ${_h.getLongMonthName()} ${arNum(year)} ${AppLang.tr.hijriSuffix}';
 
   static DateTime nextRamadanStart(int offset) {
     final h = HijriDate(offset);

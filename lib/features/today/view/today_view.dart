@@ -12,6 +12,7 @@ import '../../adhkar/view/dhikr_list_view.dart';
 import '../../mushaf/view/surah_list_view.dart';
 import '../../reminders/view/reminders_view.dart';
 import 'settings_sheet.dart';
+import '../../adhkar/data/adhkar_l10n.dart';
 
 class TodayView extends StatelessWidget {
   const TodayView({super.key, required this.onOpenKhatma});
@@ -51,8 +52,8 @@ class TodayView extends StatelessWidget {
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     leading: const Icon(Icons.notifications_active_outlined, color: AppColors.gold, size: 30),
-                    title: const Text('فعّل التذكيرات', style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: const Text('تنبيه السحور والإفطار والورد اليومي'),
+                    title: Text(context.l10n.enableReminders, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text(context.l10n.enableRemindersHint),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => openReminders(context),
                   ),
@@ -83,7 +84,7 @@ class _Header extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                hijri.isRamadan ? 'رمضان كريم' : 'السلام عليكم',
+                hijri.isRamadan ? context.l10n.greetingRamadan : context.l10n.greeting,
                 style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 2),
@@ -95,7 +96,7 @@ class _Header extends StatelessWidget {
           ),
         ),
         IconButton.filledTonal(
-          tooltip: 'الإعدادات',
+          tooltip: context.l10n.settings,
           onPressed: () => showSettingsSheet(context),
           icon: const Icon(Icons.tune),
         ),
@@ -130,21 +131,22 @@ class _CountdownCardState extends State<_CountdownCard> {
 
   ({String label, DateTime target, String caption}) _event() {
     final prayer = AppScope.of(context).prayer;
+    final t = context.l10n;
     final now = DateTime.now();
     if (widget.isRamadan) {
       final fajr = prayer.fajr(now);
       final maghrib = prayer.maghrib(now);
       if (now.isBefore(fajr)) {
-        return (label: 'متبقي على الإمساك', target: fajr, caption: 'الفجر ${formatTime(fajr)}');
+        return (label: t.untilImsak, target: fajr, caption: '${t.prayerFajr} ${formatTime(fajr)}');
       }
       if (now.isBefore(maghrib)) {
-        return (label: 'متبقي على الإفطار', target: maghrib, caption: 'المغرب ${formatTime(maghrib)}');
+        return (label: t.untilIftar, target: maghrib, caption: '${t.prayerMaghrib} ${formatTime(maghrib)}');
       }
       final next = prayer.fajr(now.add(const Duration(days: 1)));
-      return (label: 'متبقي على الإمساك', target: next, caption: 'الفجر ${formatTime(next)}');
+      return (label: t.untilImsak, target: next, caption: '${t.prayerFajr} ${formatTime(next)}');
     }
     final next = prayer.nextPrayer();
-    return (label: 'الصلاة القادمة: ${next.name}', target: next.time, caption: formatTime(next.time));
+    return (label: t.nextPrayer(next.name), target: next.time, caption: formatTime(next.time));
   }
 
   @override
@@ -191,7 +193,7 @@ class _CountdownCardState extends State<_CountdownCard> {
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     decoration: BoxDecoration(
-                      color: p.name == next.name && p.time == next.time
+                      color: p.prayer == next.prayer && p.time == next.time
                           ? Colors.white.withValues(alpha: 0.14)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(12),
@@ -227,8 +229,8 @@ class _LocationPrompt extends StatelessWidget {
     return Card(
       child: ListTile(
         leading: const Icon(Icons.location_on_outlined, color: AppColors.gold),
-        title: const Text('المواقيت محسوبة لمكة المكرمة'),
-        subtitle: const Text('حدّد موقعك لمواقيت دقيقة'),
+        title: Text(context.l10n.locationMeccaTitle),
+        subtitle: Text(context.l10n.locationMeccaHint),
         trailing: prayer.locating
             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.chevron_right),
@@ -259,11 +261,16 @@ class _LastTenBanner extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Text('العشر الأواخر — تحرَّ ليلة القدر', style: TextStyle(fontWeight: FontWeight.w800)),
+          Text(
+            context.l10n.lastTenTitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: 8),
           Text(
             'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
             textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
             style: AppTheme.quran(context, size: 20).copyWith(height: 1.8),
           ),
         ],
@@ -288,8 +295,8 @@ class _WirdCard extends StatelessWidget {
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           leading: const Icon(Icons.track_changes, color: AppColors.gold, size: 32),
-          title: const Text('خطّط ختمتك', style: TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: const Text('حدّد عدد الختمات ونقسّم لك الورد يومياً'),
+          title: Text(context.l10n.planKhatma, style: const TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: Text(context.l10n.planKhatmaHint),
           trailing: const Icon(Icons.chevron_right),
           onTap: onOpenKhatma,
         ),
@@ -309,20 +316,25 @@ class _WirdCard extends StatelessWidget {
               children: [
                 const Icon(Icons.menu_book, color: AppColors.gold),
                 const SizedBox(width: 8),
-                Text('وِرد اليوم', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  context.l10n.todaysWird,
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
                 const Spacer(),
                 if (active)
-                  Text('${arNum((khatma.todayRatio * 100).floor())}٪',
-                      style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w800)),
+                  Text(
+                    context.l10n.percent(arNum((khatma.todayRatio * 100).floor())),
+                    style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w800),
+                  ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
               khatma.isFinished
-                  ? 'أتممت خطتك، تقبّل الله منك'
+                  ? context.l10n.planFinished
                   : khatma.notStartedYet
-                      ? 'تبدأ خطتك بعد ${arNum(-khatma.dayIndex)} يوم'
-                      : 'من صفحة ${arNum(khatma.todayFromPage)} إلى صفحة ${arNum(khatma.todayToPage)}',
+                  ? context.l10n.planStartsIn(-khatma.dayIndex, arNum(-khatma.dayIndex))
+                  : context.l10n.pageRange(arNum(khatma.todayFromPage), arNum(khatma.todayToPage)),
             ),
             if (active) ...[
               const SizedBox(height: 12),
@@ -337,10 +349,7 @@ class _WirdCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 14),
-            FilledButton(
-              onPressed: () => openMushaf(context, page),
-              child: const Text('تابع القراءة'),
-            ),
+            FilledButton(onPressed: () => openMushaf(context, page), child: Text(context.l10n.continueReading)),
           ],
         ),
       ),
@@ -364,8 +373,8 @@ class _AdhkarShortcut extends StatelessWidget {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: Icon(category.icon, color: AppColors.gold, size: 30),
-        title: const Text('ذكر الوقت'),
-        subtitle: Text(category.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(context.l10n.adhkarForNow),
+        subtitle: Text(category.localizedTitle(context.l10n), style: const TextStyle(fontWeight: FontWeight.w700)),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => DhikrListView(category: category)),
@@ -394,14 +403,22 @@ class _DuaCard extends StatelessWidget {
               children: [
                 const Icon(Icons.volunteer_activism, color: AppColors.gold),
                 const SizedBox(width: 8),
-                Text('دعاء اليوم', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  context.l10n.duaOfTheDay,
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
               ],
             ),
             const SizedBox(height: 10),
-            Text(dua.text, textAlign: TextAlign.center, style: AppTheme.quran(context, size: 20).copyWith(height: 1.9)),
+            Text(
+              dua.text,
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: AppTheme.quran(context, size: 20).copyWith(height: 1.9),
+            ),
             const SizedBox(height: 8),
             Text(
-              dua.source,
+              dua.localizedSource,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),

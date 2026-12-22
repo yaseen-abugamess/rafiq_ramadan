@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/arabic.dart';
 import '../data/adhkar_data.dart';
+import '../data/adhkar_l10n.dart';
 
 class DhikrListView extends StatefulWidget {
   const DhikrListView({super.key, required this.category});
@@ -27,8 +28,8 @@ class _DhikrListViewState extends State<DhikrListView> {
   }
 
   void _copy(Dhikr d) {
-    Clipboard.setData(ClipboardData(text: '${d.text}\n\n${d.source}'));
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم النسخ')));
+    Clipboard.setData(ClipboardData(text: '${d.text}\n\n${d.localizedSource}'));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.copied)));
   }
 
   @override
@@ -37,7 +38,7 @@ class _DhikrListViewState extends State<DhikrListView> {
     final done = _remaining.where((e) => e == 0).length;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.category.title),
+        title: Text(widget.category.localizedTitle(context.l10n)),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(4),
           child: LinearProgressIndicator(
@@ -94,9 +95,9 @@ class _DhikrCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (dhikr.note != null) ...[
+                if (dhikr.localizedNote != null) ...[
                   Text(
-                    dhikr.note!,
+                    dhikr.localizedNote!,
                     style: theme.textTheme.labelLarge?.copyWith(color: AppColors.gold, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 8),
@@ -104,6 +105,7 @@ class _DhikrCard extends StatelessWidget {
                 Text(
                   dhikr.text,
                   textAlign: TextAlign.justify,
+                  textDirection: TextDirection.rtl,
                   style: AppTheme.quran(context, size: fontSize - 4).copyWith(height: 1.9),
                 ),
                 const SizedBox(height: 12),
@@ -111,7 +113,7 @@ class _DhikrCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        dhikr.source,
+                        dhikr.localizedSource,
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                     ),
@@ -145,7 +147,7 @@ class _CountBadge extends StatelessWidget {
       child: finished
           ? const Icon(Icons.check, size: 18, color: Colors.white)
           : Text(
-              total == 1 ? 'مرة' : arNum(remaining),
+              total == 1 ? context.l10n.once : arNum(remaining),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
     );

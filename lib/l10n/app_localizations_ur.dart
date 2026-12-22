@@ -1,0 +1,764 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Urdu (`ur`).
+class AppLocalizationsUr extends AppLocalizations {
+  AppLocalizationsUr([String locale = 'ur']) : super(locale);
+
+  @override
+  String get appName => 'رفیقِ رمضان';
+
+  @override
+  String get tabToday => 'آج';
+
+  @override
+  String get tabMushaf => 'قرآن';
+
+  @override
+  String get tabAdhkar => 'اذکار';
+
+  @override
+  String get tabKhatma => 'میرا ختم';
+
+  @override
+  String get copied => 'کاپی ہو گیا';
+
+  @override
+  String get dialogCancel => 'واپس';
+
+  @override
+  String get continueReading => 'پڑھنا جاری رکھیں';
+
+  @override
+  String get reciter => 'قاری';
+
+  @override
+  String get downloadedRecitations => 'ڈاؤن لوڈ شدہ تلاوتیں';
+
+  @override
+  String get listenOffline => 'انٹرنیٹ کے بغیر سنیں';
+
+  @override
+  String get reminders => 'یاد دہانیاں';
+
+  @override
+  String get todaysWird => 'آج کا ورد';
+
+  @override
+  String pageRange(String from, String to) {
+    return 'صفحہ $from سے صفحہ $to تک';
+  }
+
+  @override
+  String percent(String n) {
+    return '$n%';
+  }
+
+  @override
+  String get timeAm => 'AM';
+
+  @override
+  String get timePm => 'PM';
+
+  @override
+  String get hijriSuffix => 'ھ';
+
+  @override
+  String get prayerFajr => 'فجر';
+
+  @override
+  String get prayerSunrise => 'طلوع';
+
+  @override
+  String get prayerDhuhr => 'ظہر';
+
+  @override
+  String get prayerAsr => 'عصر';
+
+  @override
+  String get prayerMaghrib => 'مغرب';
+
+  @override
+  String get prayerIsha => 'عشاء';
+
+  @override
+  String get locationServiceOff => 'لوکیشن سروس بند ہے';
+
+  @override
+  String get locationDenied => 'لوکیشن تک رسائی کی اجازت نہیں دی گئی';
+
+  @override
+  String get locationFailed => 'آپ کی لوکیشن معلوم نہیں ہو سکی';
+
+  @override
+  String get enableReminders => 'یاد دہانیاں آن کریں';
+
+  @override
+  String get enableRemindersHint =>
+      'اذان، سحری، افطار اور روزانہ ورد کی اطلاعات';
+
+  @override
+  String get greetingRamadan => 'رمضان کریم';
+
+  @override
+  String get greeting => 'السلام علیکم';
+
+  @override
+  String get settings => 'ترتیبات';
+
+  @override
+  String get untilImsak => 'سحری ختم ہونے میں باقی وقت';
+
+  @override
+  String get untilIftar => 'افطار میں باقی وقت';
+
+  @override
+  String nextPrayer(String name) {
+    return 'اگلی نماز: $name';
+  }
+
+  @override
+  String get locationMeccaTitle => 'اوقات مکہ مکرمہ کے مطابق ہیں';
+
+  @override
+  String get locationMeccaHint => 'درست اوقات کے لیے اپنی لوکیشن سیٹ کریں';
+
+  @override
+  String get lastTenTitle => 'آخری عشرہ: لیلۃ القدر کو تلاش کریں';
+
+  @override
+  String get planKhatma => 'اپنے ختم کا منصوبہ بنائیں';
+
+  @override
+  String get planKhatmaHint =>
+      'ختم کی تعداد منتخب کریں، ہم روزانہ کا ورد تقسیم کر دیں گے';
+
+  @override
+  String get planFinished => 'آپ نے اپنا منصوبہ مکمل کر لیا، اللہ قبول فرمائے';
+
+  @override
+  String planStartsIn(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'آپ کا منصوبہ $n دن بعد شروع ہوگا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adhkarForNow => 'اس وقت کے اذکار';
+
+  @override
+  String get duaOfTheDay => 'آج کی دعا';
+
+  @override
+  String get appearance => 'ظاہری انداز';
+
+  @override
+  String get themeSystem => 'خودکار';
+
+  @override
+  String get themeLight => 'روشن';
+
+  @override
+  String get themeDark => 'تاریک';
+
+  @override
+  String get language => 'زبان';
+
+  @override
+  String get languageSystem => 'ڈیوائس';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageUrdu => 'اردو';
+
+  @override
+  String get hijriAdjust => 'ہجری تاریخ کی درستی';
+
+  @override
+  String get hijriAdjustHint =>
+      'اگر تاریخ آپ کے ملک میں چاند کے اعلان سے مختلف ہو';
+
+  @override
+  String get locationUpdated => 'لوکیشن اپ ڈیٹ ہو گئی';
+
+  @override
+  String get updateLocation => 'لوکیشن اپ ڈیٹ کریں';
+
+  @override
+  String get setLocation => 'لوکیشن سیٹ کریں';
+
+  @override
+  String get remindersSubtitle => 'اذان، سحری، افطار، ورد اور اذکار';
+
+  @override
+  String get aboutSadaqah =>
+      'رفیقِ رمضان — صدقۂ جاریہ\nمکمل طور پر مفت، کوئی اشتہار نہیں، اور کوئی ڈیٹا جمع نہیں کیا جاتا۔\nہمیں اپنی دعاؤں میں یاد رکھیں۔';
+
+  @override
+  String get khatmaSetupTitle => 'رمضان میں اپنے ختم کا منصوبہ بنائیں';
+
+  @override
+  String get khatmaSetupHint =>
+      'ہم قرآن کو مہینے کے دنوں پر تقسیم کر دیتے ہیں۔ اگر کوئی دن رہ جائے تو باقی حصہ خود بخود دوبارہ تقسیم ہو جاتا ہے۔';
+
+  @override
+  String get khatmaCount => 'ختم کی تعداد';
+
+  @override
+  String get planDuration => 'منصوبے کی مدت';
+
+  @override
+  String daysN(String n) {
+    return '$n دن';
+  }
+
+  @override
+  String get startsOn => 'آغاز';
+
+  @override
+  String get firstOfRamadan => 'یکم رمضان';
+
+  @override
+  String get fromToday => 'آج سے';
+
+  @override
+  String startDate(String date) {
+    return 'تاریخِ آغاز: $date';
+  }
+
+  @override
+  String get dedicateLabel => 'ختم کا ثواب ہدیہ کریں (اختیاری)';
+
+  @override
+  String get dedicateHint => 'مثلاً: میرے مرحوم والد';
+
+  @override
+  String dailyWirdEstimate(String pages, String juz) {
+    return 'آپ کا روزانہ ورد: تقریباً $pages صفحات ($juz پارے)';
+  }
+
+  @override
+  String get startPlan => 'منصوبہ شروع کریں';
+
+  @override
+  String get cancelPlanQuestion => 'منصوبہ منسوخ کریں؟';
+
+  @override
+  String get cancelPlanBody => 'اس ختم میں آپ کی پیش رفت حذف ہو جائے گی۔';
+
+  @override
+  String get cancelPlan => 'منصوبہ منسوخ کریں';
+
+  @override
+  String dedicatedTo(String name) {
+    return 'یہ ختم ہدیہ ہے: $name\nاے اللہ! اس کا ثواب ان کے نامۂ اعمال میں شامل فرما';
+  }
+
+  @override
+  String pagesProgress(String done, String total) {
+    return '$total میں سے $done صفحات';
+  }
+
+  @override
+  String get daysLeft => 'باقی دن';
+
+  @override
+  String get khatmasDone => 'مکمل ختم';
+
+  @override
+  String pagesShort(String n) {
+    return '$n ص';
+  }
+
+  @override
+  String get khatmaFinishedMessage =>
+      'اللہ قبول فرمائے! آپ نے اپنا منصوبہ مکمل کر لیا۔\nختمِ قرآن کی دعا قبولیت کے عظیم مواقع میں سے ہے، خوب دعا کریں۔';
+
+  @override
+  String planStartsInRead(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منصوبہ $n دن بعد شروع ہوگا۔ آپ جب چاہیں پڑھ سکتے ہیں۔',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readElsewhere => 'میں نے آج کا ورد کسی اور مصحف سے پڑھ لیا';
+
+  @override
+  String surahName(String name) {
+    return 'سورۃ $name';
+  }
+
+  @override
+  String verseTitle(String surah, String n) {
+    return 'سورۃ $surah، آیت $n';
+  }
+
+  @override
+  String get listenFromVerse => 'اس آیت سے سنیں';
+
+  @override
+  String get copyVerse => 'آیت کاپی کریں';
+
+  @override
+  String get removeBookmark => 'صفحے کا نشان ہٹائیں';
+
+  @override
+  String get addBookmark => 'اس صفحے پر نشان لگائیں';
+
+  @override
+  String get fontSize => 'فونٹ سائز';
+
+  @override
+  String get nightMode => 'نائٹ موڈ';
+
+  @override
+  String get nightModeHint => 'تراویح اور رات میں پڑھنے کے لیے آنکھوں کو آرام';
+
+  @override
+  String get makki => 'مکی';
+
+  @override
+  String get madani => 'مدنی';
+
+  @override
+  String versesCount(String n) {
+    return '$n آیات';
+  }
+
+  @override
+  String get listenToPage => 'یہ صفحہ سنیں';
+
+  @override
+  String get bookmark => 'نشان';
+
+  @override
+  String get readingSettings => 'پڑھنے کی ترتیبات';
+
+  @override
+  String juzN(String n) {
+    return 'پارہ $n';
+  }
+
+  @override
+  String pageN(String n) {
+    return 'صفحہ $n';
+  }
+
+  @override
+  String wirdProgress(String done, String target) {
+    return 'آج کا ورد $done/$target';
+  }
+
+  @override
+  String verseN(String n) {
+    return 'آیت $n';
+  }
+
+  @override
+  String get stop => 'روکیں';
+
+  @override
+  String get previousVerse => 'پچھلی آیت';
+
+  @override
+  String get nextVerse => 'اگلی آیت';
+
+  @override
+  String get pause => 'وقفہ';
+
+  @override
+  String get play => 'چلائیں';
+
+  @override
+  String get repeatVerse => 'حفظ کے لیے آیت دہرائیں';
+
+  @override
+  String get chooseReciter => 'قاری منتخب کریں';
+
+  @override
+  String get searchSurah => 'سورت تلاش کریں';
+
+  @override
+  String get tabSurahs => 'سورتیں';
+
+  @override
+  String get tabJuz => 'پارے';
+
+  @override
+  String get tabBookmarks => 'نشانات';
+
+  @override
+  String get continueWhereLeft => 'جہاں چھوڑا تھا وہیں سے جاری رکھیں';
+
+  @override
+  String pageShort(String n) {
+    return 'ص $n';
+  }
+
+  @override
+  String get noBookmarks =>
+      'ابھی کوئی نشان نہیں\nپڑھتے وقت صفحہ محفوظ کرنے کے لیے نشان کے آئیکن پر ٹیپ کریں';
+
+  @override
+  String get change => 'تبدیل کریں';
+
+  @override
+  String surahsDownloaded(String done, String total) {
+    return '$total میں سے $done سورتیں';
+  }
+
+  @override
+  String megabytes(String n) {
+    return '$n MB';
+  }
+
+  @override
+  String stopDownloads(String n) {
+    return 'ڈاؤن لوڈ روکیں ($n قطار میں)';
+  }
+
+  @override
+  String get downloadAllQuestion => 'پورا قرآن ڈاؤن لوڈ کریں؟';
+
+  @override
+  String downloadAllBody(String reciter) {
+    return 'تمام سورتوں کے لیے $reciter کی تلاوت ڈاؤن لوڈ ہوگی۔ اس کا حجم کئی سو میگا بائٹ تک ہو سکتا ہے، اس لیے Wi-Fi بہتر ہے۔';
+  }
+
+  @override
+  String get download => 'ڈاؤن لوڈ';
+
+  @override
+  String get downloadAll => 'پورا قرآن ڈاؤن لوڈ کریں';
+
+  @override
+  String get deleteDownloadsQuestion => 'ڈاؤن لوڈز حذف کریں؟';
+
+  @override
+  String deleteDownloadsBody(String reciter) {
+    return '$reciter کی تمام ڈاؤن لوڈ شدہ سورتیں اس ڈیوائس سے حذف ہو جائیں گی۔';
+  }
+
+  @override
+  String get delete => 'حذف کریں';
+
+  @override
+  String get deleteReciterDownloads => 'اس قاری کے ڈاؤن لوڈز حذف کریں';
+
+  @override
+  String get downloaded => 'ڈاؤن لوڈ شدہ';
+
+  @override
+  String get deleteFromDevice => 'ڈیوائس سے حذف کریں';
+
+  @override
+  String get cancel => 'منسوخ';
+
+  @override
+  String get downloadFailed => 'ڈاؤن لوڈ ناکام ہوا، دوبارہ کوشش کریں';
+
+  @override
+  String get adhkarTitle => 'اذکار و دعائیں';
+
+  @override
+  String adhkarCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n اذکار',
+      one: '$n ذکر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tasbeeh => 'تسبیح';
+
+  @override
+  String get tasbeehHint => 'تسبیح کاؤنٹر';
+
+  @override
+  String get adhkarFooter =>
+      'تمام اذکار اور دعائیں قرآنِ کریم یا صحیح احادیث سے، حوالوں کے ساتھ ہیں۔';
+
+  @override
+  String get once => 'ایک بار';
+
+  @override
+  String get catMorning => 'صبح کے اذکار';
+
+  @override
+  String get catEvening => 'شام کے اذکار';
+
+  @override
+  String get catFasting => 'روزہ اور افطار';
+
+  @override
+  String get catQuranic => 'قرآنی دعائیں';
+
+  @override
+  String get catProphetic => 'جامع مسنون دعائیں';
+
+  @override
+  String get catDeceased => 'میت کے لیے دعا';
+
+  @override
+  String get vibrationOff => 'وائبریشن بند کریں';
+
+  @override
+  String get vibrationOn => 'وائبریشن آن کریں';
+
+  @override
+  String get soundOff => 'آواز بند کریں';
+
+  @override
+  String get soundOn => 'آواز آن کریں';
+
+  @override
+  String get reset => 'صفر کریں';
+
+  @override
+  String get afterPrayer => 'نماز کے بعد';
+
+  @override
+  String get openTarget => 'کھلا';
+
+  @override
+  String stepOf(String step, String total) {
+    return '$total میں سے مرحلہ $step';
+  }
+
+  @override
+  String reachedN(String n) {
+    return '$n مکمل';
+  }
+
+  @override
+  String movedTo(String text) {
+    return 'اگلا: $text';
+  }
+
+  @override
+  String roundDone(String n) {
+    return 'دور $n مکمل';
+  }
+
+  @override
+  String get mayAllahAccept => 'اللہ قبول فرمائے';
+
+  @override
+  String ofN(String n) {
+    return '$n میں سے';
+  }
+
+  @override
+  String get openCount => 'کھلی گنتی';
+
+  @override
+  String get tapAnywhere => 'گننے کے لیے کہیں بھی ٹیپ کریں';
+
+  @override
+  String get completions => 'تکمیل';
+
+  @override
+  String get rounds => 'دور';
+
+  @override
+  String get total => 'کل';
+
+  @override
+  String get today => 'آج';
+
+  @override
+  String get undo => 'واپس';
+
+  @override
+  String get enableRemindersSwitch => 'یاد دہانیاں فعال کریں';
+
+  @override
+  String get remindersOnDevice =>
+      'اوقات آپ کی لوکیشن کے مطابق آپ کی ڈیوائس پر ہی شمار ہوتے ہیں';
+
+  @override
+  String get allowNotifications =>
+      'ڈیوائس کی ترتیبات سے ایپ کے لیے اطلاعات کی اجازت دیں';
+
+  @override
+  String get exactLateTitle => 'یاد دہانیاں چند منٹ تاخیر سے آ سکتی ہیں';
+
+  @override
+  String get exactLateHint =>
+      'درست وقت کی اجازت دیں تاکہ افطار کی یاد دہانی بروقت پہنچے';
+
+  @override
+  String get sectionAdhan => 'اذان';
+
+  @override
+  String get adhanAlert => 'اذان کی اطلاع';
+
+  @override
+  String get adhanAlertHint =>
+      'آپ کی لوکیشن کے مطابق ہر نماز کا وقت شروع ہونے پر';
+
+  @override
+  String get adhanSound => 'اذان کی آواز';
+
+  @override
+  String get adhanSoundOn => 'اطلاع کے ساتھ اذان چلے گی';
+
+  @override
+  String get adhanSoundOff => 'عام اطلاع کی آواز';
+
+  @override
+  String get sectionRamadan => 'رمضان';
+
+  @override
+  String get suhoorReminder => 'سحری کی یاد دہانی';
+
+  @override
+  String suhoorReminderHint(String n) {
+    return 'سحری ختم ہونے سے $n منٹ پہلے';
+  }
+
+  @override
+  String minutesShort(String n) {
+    return '$n منٹ';
+  }
+
+  @override
+  String get iftarReminder => 'افطار کی یاد دہانی';
+
+  @override
+  String get iftarReminderHint => 'مغرب کی اذان پر، افطار کی دعا کے ساتھ';
+
+  @override
+  String get sectionQuranAdhkar => 'قرآن اور اذکار';
+
+  @override
+  String get wirdReminder => 'آج کے ورد کی یاد دہانی';
+
+  @override
+  String wirdReminderHint(String time) {
+    return 'روزانہ $time بجے، اگر آپ نے مکمل نہ کیا ہو';
+  }
+
+  @override
+  String morningAdhkarHint(String n) {
+    return 'فجر کے $n منٹ بعد';
+  }
+
+  @override
+  String eveningAdhkarHint(String n) {
+    return 'عصر کے $n منٹ بعد';
+  }
+
+  @override
+  String get remindersFooter =>
+      'سحری اور افطار کی یاد دہانیاں صرف رمضان کے دنوں میں کام کرتی ہیں، اور رمضان میں مغرب کی اذان افطار کی یاد دہانی کے ساتھ آتی ہے۔ یاد دہانیاں آنے والے دنوں کے لیے شیڈول ہوتی ہیں اور ہر بار ایپ کھولنے پر دوبارہ ترتیب دی جاتی ہیں۔';
+
+  @override
+  String get channelReminders => 'یاد دہانیاں';
+
+  @override
+  String get channelRemindersDesc =>
+      'سحری، افطار، ورد اور اذکار کی یاد دہانیاں';
+
+  @override
+  String get channelAdhan => 'اذان';
+
+  @override
+  String get channelAdhanDesc => 'اذان کی آواز کے ساتھ نماز کے وقت کی اطلاع';
+
+  @override
+  String get channelRecitation => 'تلاوت';
+
+  @override
+  String get suhoorTitle => 'سحری';
+
+  @override
+  String suhoorBody(String n) {
+    return 'سحری ختم ہونے میں $n منٹ باقی ہیں۔ «سحری کھاؤ، کیونکہ سحری میں برکت ہے»';
+  }
+
+  @override
+  String get iftarTitle => 'افطار کا وقت ہو گیا';
+
+  @override
+  String get iftarBody =>
+      'ذَهَبَ الظَّمَأُ، وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ';
+
+  @override
+  String get morningTitle => 'صبح کے اذکار';
+
+  @override
+  String get morningBody => 'اپنے دن کا آغاز اللہ کے ذکر سے کریں';
+
+  @override
+  String get eveningTitle => 'شام کے اذکار';
+
+  @override
+  String get eveningBody => 'اپنی شام کو اللہ کے ذکر سے محفوظ کریں';
+
+  @override
+  String get wirdTitle => 'آج کا ورد';
+
+  @override
+  String wirdBodyPages(String from, String to) {
+    return 'آج کا ورد: صفحہ $from سے $to تک';
+  }
+
+  @override
+  String get wirdBodyGeneric => 'آج قرآن کا ورد پڑھنا نہ بھولیں';
+
+  @override
+  String adhanTitle(String name) {
+    return 'اذانِ $name';
+  }
+
+  @override
+  String adhanBody(String name) {
+    return 'نمازِ $name کا وقت ہو گیا ہے';
+  }
+
+  @override
+  String get widgetKhatmaDone => 'آپ نے اپنا ختم مکمل کر لیا، اللہ قبول فرمائے';
+
+  @override
+  String widgetStartsIn(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'آپ کا ختم $n دن بعد شروع ہوگا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String widgetWird(String from, String to) {
+    return 'آج کا ورد: ص $from - $to';
+  }
+
+  @override
+  String mediaBasmala(String surah) {
+    return 'سورۃ $surah: بسم اللہ';
+  }
+
+  @override
+  String get playbackError => 'تلاوت نہیں چل سکی، اپنا انٹرنیٹ کنکشن چیک کریں';
+}

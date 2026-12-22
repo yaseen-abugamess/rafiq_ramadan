@@ -1,19 +1,17 @@
 import 'package:quran/quran.dart' as q;
 
+import '../utils/arabic.dart';
+
 class Surah {
-  const Surah({
-    required this.number,
-    required this.name,
-    required this.versesCount,
-    required this.isMakki,
-    required this.startPage,
-  });
+  const Surah({required this.number, required this.versesCount, required this.isMakki, required this.startPage});
 
   final int number;
-  final String name;
   final int versesCount;
   final bool isMakki;
   final int startPage;
+
+  /// In the app's language: Arabic, or an English transliteration.
+  String get name => QuranRepository.surahName(number);
 }
 
 class PageSegment {
@@ -36,7 +34,6 @@ class QuranRepository {
     final n = i + 1;
     return Surah(
       number: n,
-      name: q.getSurahNameArabic(n),
       versesCount: q.getVerseCount(n),
       isMakki: q.getPlaceOfRevelation(n) == 'Makkah',
       startPage: q.getPageNumber(n, 1),
@@ -80,7 +77,9 @@ class QuranRepository {
 
   static String verseEnd(int verse) => q.getVerseEndSymbol(verse);
 
-  static String surahName(int surah) => q.getSurahNameArabic(surah);
+  static String surahName(int surah) => AppLang.isEnglish ? q.getSurahName(surah) : q.getSurahNameArabic(surah);
+
+  static String surahNameArabic(int surah) => q.getSurahNameArabic(surah);
 
   static int pageOf(int surah, int verse) => q.getPageNumber(surah, verse);
 

@@ -42,7 +42,7 @@ void main() {
     final list = plan(now);
 
     expect(list.where((r) => r.type == Reminder.suhoor), isNotEmpty);
-    expect(list.where((r) => r.type == Reminder.iftar).length, 10);
+    expect(list.where((r) => r.type == Reminder.iftar).length, greaterThanOrEqualTo(5));
     expect(list.every((r) => r.at.isAfter(now)), isTrue);
     expect(list.map((r) => r.id).toSet().length, list.length);
     expect(list.length, lessThanOrEqualTo(64));
@@ -72,6 +72,36 @@ void main() {
     khatma.markTodayDone();
     expect(plan(now).where((r) => r.type == Reminder.wird && r.at.day == today.day), isEmpty);
     expect(plan(now).where((r) => r.type == Reminder.wird), isNotEmpty);
+  });
+
+  test('adhan for each enabled prayer, sorted and capped for iOS', () {
+    final start = dateOnly(HijriDate.nextRamadanStart(0));
+    final now = start.subtract(const Duration(days: 40));
+    final list = plan(now);
+    final adhan = list.where((r) => r.type == Reminder.adhan).toList();
+
+    expect(adhan.where((r) => r.at.day == now.day).length, 5);
+    expect(adhan.every((r) => r.adhan), isTrue);
+    expect(list.length, lessThanOrEqualTo(maxPlannedReminders));
+    expect(list.map((r) => r.id).toSet().length, list.length);
+    for (var i = 1; i < list.length; i++) {
+      expect(list[i].at.isBefore(list[i - 1].at), isFalse);
+    }
+
+    reminders.toggleAdhan(0, false);
+    reminders.setAdhanSound(false);
+    final after = plan(now).where((r) => r.type == Reminder.adhan && r.at.day == now.day);
+    expect(after.length, 4);
+    expect(after.any((r) => r.adhan), isFalse);
+  });
+
+  test('in ramadan the iftar notification carries the maghrib adhan', () {
+    final start = dateOnly(HijriDate.nextRamadanStart(0));
+    final list = plan(start.add(const Duration(minutes: 1)));
+    final maghrib = prayer.maghrib(start);
+
+    expect(list.where((r) => r.type == Reminder.adhan && r.at == maghrib), isEmpty);
+    expect(list.firstWhere((r) => r.type == Reminder.iftar).adhan, isTrue);
   });
 
   test('widget events are upcoming and ordered', () {

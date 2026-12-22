@@ -5,6 +5,7 @@ import '../../../core/utils/arabic.dart';
 import '../data/adhkar_data.dart';
 import 'dhikr_list_view.dart';
 import 'tasbeeh_view.dart';
+import '../data/adhkar_l10n.dart';
 
 class AdhkarView extends StatelessWidget {
   const AdhkarView({super.key});
@@ -12,33 +13,30 @@ class AdhkarView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final t = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('الأذكار والأدعية')),
+      appBar: AppBar(title: Text(t.adhkarTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           for (final c in adhkarCategories) ...[
             _CategoryTile(
               icon: c.icon,
-              title: c.title,
-              subtitle: '${arNum(c.items.length)} أذكار',
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => DhikrListView(category: c)),
-              ),
+              title: c.localizedTitle(t),
+              subtitle: t.adhkarCount(c.items.length, arNum(c.items.length)),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DhikrListView(category: c))),
             ),
             const SizedBox(height: 10),
           ],
           _CategoryTile(
             icon: Icons.touch_app_outlined,
-            title: 'السبحة',
-            subtitle: 'عدّاد للتسبيح',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const TasbeehView()),
-            ),
+            title: t.tasbeeh,
+            subtitle: t.tasbeehHint,
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TasbeehView())),
           ),
           const SizedBox(height: 20),
           Text(
-            'جميع الأذكار والأدعية من القرآن الكريم أو السنة الصحيحة مع ذكر مصدرها.',
+            t.adhkarFooter,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),

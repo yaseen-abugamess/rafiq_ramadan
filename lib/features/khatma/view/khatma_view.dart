@@ -14,7 +14,7 @@ class KhatmaView extends StatelessWidget {
   Widget build(BuildContext context) {
     final khatma = AppScope.of(context).khatma;
     return Scaffold(
-      appBar: AppBar(title: const Text('ختمتي')),
+      appBar: AppBar(title: Text(context.l10n.tabKhatma)),
       body: ListenableBuilder(
         listenable: khatma,
         builder: (context, _) =>
@@ -54,54 +54,52 @@ class _KhatmaSetupState extends State<_KhatmaSetup> {
     final scope = AppScope.of(context);
     final start = _startDate(scope.settings.hijriOffset);
     final pagesPerDay = (604 * _count / _days).ceil();
+    final t = context.l10n;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       children: [
-        Text('خطّط ختمتك في رمضان', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+        Text(t.khatmaSetupTitle, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
-        Text(
-          'نقسّم لك المصحف على أيام الشهر، وإن فاتك يوم نعيد توزيع الباقي تلقائياً.',
-          style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-        ),
+        Text(t.khatmaSetupHint, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const SizedBox(height: 24),
-        _Label('عدد الختمات'),
+        _Label(t.khatmaCount),
         SegmentedButton<int>(
           segments: [for (final c in [1, 2, 3]) ButtonSegment(value: c, label: Text(arNum(c)))],
           selected: {_count},
           onSelectionChanged: (s) => setState(() => _count = s.first),
         ),
         const SizedBox(height: 20),
-        _Label('مدة الخطة'),
+        _Label(t.planDuration),
         SegmentedButton<int>(
           segments: [
-            ButtonSegment(value: 29, label: Text('${arNum(29)} يوماً')),
-            ButtonSegment(value: 30, label: Text('${arNum(30)} يوماً')),
+            ButtonSegment(value: 29, label: Text(t.daysN(arNum(29)))),
+            ButtonSegment(value: 30, label: Text(t.daysN(arNum(30)))),
           ],
           selected: {_days},
           onSelectionChanged: (s) => setState(() => _days = s.first),
         ),
         const SizedBox(height: 20),
-        _Label('تبدأ'),
+        _Label(t.startsOn),
         SegmentedButton<bool>(
-          segments: const [
-            ButtonSegment(value: true, label: Text('أول رمضان')),
-            ButtonSegment(value: false, label: Text('من اليوم')),
+          segments: [
+            ButtonSegment(value: true, label: Text(t.firstOfRamadan)),
+            ButtonSegment(value: false, label: Text(t.fromToday)),
           ],
           selected: {_fromRamadan},
           onSelectionChanged: (s) => setState(() => _fromRamadan = s.first),
         ),
         const SizedBox(height: 6),
         Text(
-          'تاريخ البدء: ${arNum(start.day)}/${arNum(start.month)}/${arNum(start.year)}',
+          t.startDate('${arNum(start.day)}/${arNum(start.month)}/${arNum(start.year)}'),
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 20),
-        _Label('أهدِ ثواب الختمة (اختياري)'),
+        _Label(t.dedicateLabel),
         TextField(
           controller: _dedication,
           decoration: InputDecoration(
-            hintText: 'مثال: والدي رحمه الله',
+            hintText: t.dedicateHint,
             prefixIcon: const Icon(Icons.spa_outlined),
             filled: true,
             fillColor: theme.colorScheme.surface,
@@ -121,7 +119,7 @@ class _KhatmaSetupState extends State<_KhatmaSetup> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'وِردك اليومي: ${arNum(pagesPerDay)} صفحة تقريباً (${arNum((pagesPerDay / 20).toStringAsFixed(1))} جزء)',
+                  t.dailyWirdEstimate(arNum(pagesPerDay), arNum((pagesPerDay / 20).toStringAsFixed(1))),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -130,13 +128,10 @@ class _KhatmaSetupState extends State<_KhatmaSetup> {
         ),
         const SizedBox(height: 20),
         FilledButton(
-          onPressed: () => scope.khatma.start(KhatmaPlan(
-            count: _count,
-            days: _days,
-            startDate: start,
-            dedication: _dedication.text.trim(),
-          )),
-          child: const Text('ابدأ الخطة'),
+          onPressed: () => scope.khatma.start(
+            KhatmaPlan(count: _count, days: _days, startDate: start, dedication: _dedication.text.trim()),
+          ),
+          child: Text(t.startPlan),
         ),
       ],
     );
@@ -166,11 +161,11 @@ class _KhatmaProgress extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('إلغاء الخطة؟'),
-        content: const Text('سيتم حذف تقدّمك في هذه الختمة.'),
+        title: Text(context.l10n.cancelPlanQuestion),
+        content: Text(context.l10n.cancelPlanBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('تراجع')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('إلغاء الخطة')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.dialogCancel)),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.cancelPlan)),
         ],
       ),
     );
@@ -181,6 +176,7 @@ class _KhatmaProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final plan = khatma.plan!;
+    final t = context.l10n;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
@@ -193,7 +189,7 @@ class _KhatmaProgress extends StatelessWidget {
               border: Border.all(color: AppColors.gold),
             ),
             child: Text(
-              'ختمة مهداة إلى: ${plan.dedication}\nاللهم اجعل ثوابها في ميزان حسناته',
+              t.dedicatedTo(plan.dedication),
               textAlign: TextAlign.center,
               style: const TextStyle(height: 1.7, fontWeight: FontWeight.w600),
             ),
@@ -219,10 +215,10 @@ class _KhatmaProgress extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '${arNum((khatma.overallRatio * 100).floor())}٪',
+                        t.percent(arNum((khatma.overallRatio * 100).floor())),
                         style: theme.textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w800),
                       ),
-                      Text('${arNum(khatma.progress)} من ${arNum(plan.totalPages)} صفحة'),
+                      Text(t.pagesProgress(arNum(khatma.progress), arNum(plan.totalPages))),
                     ],
                   ),
                 ),
@@ -233,24 +229,18 @@ class _KhatmaProgress extends StatelessWidget {
         const SizedBox(height: 24),
         Row(
           children: [
-            _Stat(label: 'الأيام المتبقية', value: arNum(khatma.notStartedYet ? plan.days : khatma.daysLeft)),
+            _Stat(label: t.daysLeft, value: arNum(khatma.notStartedYet ? plan.days : khatma.daysLeft)),
             const SizedBox(width: 10),
-            _Stat(label: 'الختمات المكتملة', value: '${arNum(khatma.completedKhatmas)}/${arNum(plan.count)}'),
+            _Stat(label: t.khatmasDone, value: '${arNum(khatma.completedKhatmas)}/${arNum(plan.count)}'),
             const SizedBox(width: 10),
-            _Stat(label: 'ورد اليوم', value: '${arNum(khatma.todayTarget)} ص'),
+            _Stat(label: t.todaysWird, value: t.pagesShort(arNum(khatma.todayTarget))),
           ],
         ),
         const SizedBox(height: 20),
         if (khatma.isFinished)
-          _Message(
-            icon: Icons.celebration_outlined,
-            text: 'تقبّل الله منك! أتممت خطتك.\nدعاء ختم القرآن من أعظم مواطن الإجابة فأكثر من الدعاء.',
-          )
+          _Message(icon: Icons.celebration_outlined, text: t.khatmaFinishedMessage)
         else if (khatma.notStartedYet)
-          _Message(
-            icon: Icons.hourglass_top,
-            text: 'تبدأ الخطة بعد ${arNum(-khatma.dayIndex)} يوم. يمكنك القراءة متى شئت.',
-          )
+          _Message(icon: Icons.hourglass_top, text: t.planStartsInRead(-khatma.dayIndex, arNum(-khatma.dayIndex)))
         else ...[
           Card(
             child: Padding(
@@ -258,9 +248,9 @@ class _KhatmaProgress extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('وِرد اليوم', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(t.todaysWird, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 6),
-                  Text('من صفحة ${arNum(khatma.todayFromPage)} إلى صفحة ${arNum(khatma.todayToPage)}'),
+                  Text(t.pageRange(arNum(khatma.todayFromPage), arNum(khatma.todayToPage))),
                   const SizedBox(height: 12),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
@@ -275,14 +265,11 @@ class _KhatmaProgress extends StatelessWidget {
                   FilledButton.icon(
                     onPressed: () => openMushaf(context, khatma.nextPage),
                     icon: const Icon(Icons.menu_book),
-                    label: const Text('تابع القراءة'),
+                    label: Text(t.continueReading),
                   ),
                   const SizedBox(height: 8),
                   if (khatma.todayRatio < 1)
-                    OutlinedButton(
-                      onPressed: khatma.markTodayDone,
-                      child: const Text('قرأت ورد اليوم من مصحف آخر'),
-                    ),
+                    OutlinedButton(onPressed: khatma.markTodayDone, child: Text(t.readElsewhere)),
                 ],
               ),
             ),
@@ -291,7 +278,7 @@ class _KhatmaProgress extends StatelessWidget {
         const SizedBox(height: 24),
         TextButton(
           onPressed: () => _confirmReset(context),
-          child: Text('إلغاء الخطة', style: TextStyle(color: theme.colorScheme.error)),
+          child: Text(t.cancelPlan, style: TextStyle(color: theme.colorScheme.error)),
         ),
       ],
     );

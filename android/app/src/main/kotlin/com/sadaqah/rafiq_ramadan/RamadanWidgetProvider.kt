@@ -19,7 +19,7 @@ class RamadanWidgetProvider : HomeWidgetProvider() {
         widgetData: SharedPreferences,
     ) {
         val now = System.currentTimeMillis()
-        var label = "افتح التطبيق لتحديث المواقيت"
+        var label = context.getString(R.string.widget_open_app)
         var caption = ""
         var target: Long? = null
 

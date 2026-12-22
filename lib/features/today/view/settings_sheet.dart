@@ -26,6 +26,7 @@ class _SettingsSheet extends StatelessWidget {
     final prayer = scope.prayer;
     final recitation = scope.recitation;
     final theme = Theme.of(context);
+    final t = context.l10n;
 
     return ListenableBuilder(
       listenable: Listenable.merge([settings, prayer, recitation]),
@@ -35,22 +36,36 @@ class _SettingsSheet extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('المظهر', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              Text(t.language, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              SegmentedButton<String>(
+                segments: [
+                  ButtonSegment(value: '', label: Text(t.languageSystem)),
+                  ButtonSegment(value: 'ar', label: Text(t.languageArabic)),
+                  ButtonSegment(value: 'en', label: Text(t.languageEnglish)),
+                  ButtonSegment(value: 'ur', label: Text(t.languageUrdu)),
+                ],
+                showSelectedIcon: false,
+                selected: {settings.language ?? ''},
+                onSelectionChanged: (s) => settings.setLanguage(s.first.isEmpty ? null : s.first),
+              ),
+              const SizedBox(height: 20),
+              Text(t.appearance, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               SegmentedButton<ThemeMode>(
-                segments: const [
-                  ButtonSegment(value: ThemeMode.system, label: Text('تلقائي')),
-                  ButtonSegment(value: ThemeMode.light, label: Text('فاتح')),
-                  ButtonSegment(value: ThemeMode.dark, label: Text('ليلي')),
+                segments: [
+                  ButtonSegment(value: ThemeMode.system, label: Text(t.themeSystem)),
+                  ButtonSegment(value: ThemeMode.light, label: Text(t.themeLight)),
+                  ButtonSegment(value: ThemeMode.dark, label: Text(t.themeDark)),
                 ],
                 selected: {settings.themeMode},
                 onSelectionChanged: (s) => settings.setThemeMode(s.first),
               ),
               const SizedBox(height: 20),
-              Text('تعديل التاريخ الهجري', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              Text(t.hijriAdjust, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               Text(
-                'إن اختلف التاريخ عن إعلان بلدك لبداية الشهر',
+                t.hijriAdjustHint,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
               Row(
@@ -81,19 +96,18 @@ class _SettingsSheet extends StatelessWidget {
                     : () async {
                         final error = await prayer.locate();
                         if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(error ?? 'تم تحديث الموقع')),
-                          );
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(SnackBar(content: Text(error ?? t.locationUpdated)));
                         }
                       },
                 icon: const Icon(Icons.my_location),
-                label: Text(prayer.hasLocation ? 'تحديث الموقع' : 'تحديد الموقع'),
+                label: Text(prayer.hasLocation ? t.updateLocation : t.setLocation),
               ),
               const SizedBox(height: 8),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.record_voice_over_outlined),
-                title: const Text('القارئ'),
+                title: Text(t.reciter),
                 subtitle: Text(recitation.reciter.name),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => showReciterPicker(context, recitation),
@@ -101,16 +115,16 @@ class _SettingsSheet extends StatelessWidget {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.download_for_offline_outlined),
-                title: const Text('التلاوات المحمّلة'),
-                subtitle: const Text('استمع بدون إنترنت'),
+                title: Text(t.downloadedRecitations),
+                subtitle: Text(t.listenOffline),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => openDownloads(context),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.notifications_outlined),
-                title: const Text('التذكيرات'),
-                subtitle: const Text('السحور، الإفطار، الورد، والأذكار'),
+                title: Text(t.reminders),
+                subtitle: Text(t.remindersSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => openReminders(context),
               ),
@@ -121,10 +135,10 @@ class _SettingsSheet extends StatelessWidget {
                   color: AppColors.gold.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Text(
-                  'رفيق رمضان — صدقة جارية\nمجاني بالكامل، بلا إعلانات، ولا يجمع أي بيانات.\nلا تنسونا من صالح دعائكم.',
+                child: Text(
+                  t.aboutSadaqah,
                   textAlign: TextAlign.center,
-                  style: TextStyle(height: 1.8, fontWeight: FontWeight.w600),
+                  style: const TextStyle(height: 1.8, fontWeight: FontWeight.w600),
                 ),
               ),
             ],

@@ -31,12 +31,13 @@ List<WidgetEvent> widgetEvents({
     if (HijriDate.forDate(day, hijriOffset).isRamadan) {
       final fajr = prayer.fajr(day);
       final maghrib = prayer.maghrib(day);
-      events.add(WidgetEvent('متبقي على الإمساك', 'الفجر ${formatTime(fajr)}', fajr));
-      events.add(WidgetEvent('متبقي على الإفطار', 'المغرب ${formatTime(maghrib)}', maghrib));
+      final t = AppLang.tr;
+      events.add(WidgetEvent(t.untilImsak, '${Prayer.fajr.label} ${formatTime(fajr)}', fajr));
+      events.add(WidgetEvent(t.untilIftar, '${Prayer.maghrib.label} ${formatTime(maghrib)}', maghrib));
     } else {
       for (final p in prayer.timesFor(day)) {
-        if (p.name == 'الشروق') continue;
-        events.add(WidgetEvent('الصلاة القادمة: ${p.name}', formatTime(p.time), p.time));
+        if (p.prayer == Prayer.sunrise) continue;
+        events.add(WidgetEvent(AppLang.tr.nextPrayer(p.name), formatTime(p.time), p.time));
       }
     }
   }
@@ -60,17 +61,18 @@ class HomeWidgetService {
     final now = DateTime.now();
     final events = widgetEvents(now: now, prayer: prayer, hijriOffset: hijriOffset);
 
+    final t = AppLang.tr;
     String wird;
     var progress = -1;
     if (!khatma.isActive) {
-      wird = 'خطّط ختمتك في رمضان';
+      wird = t.khatmaSetupTitle;
     } else if (khatma.isFinished) {
-      wird = 'أتممت ختمتك، تقبّل الله منك';
+      wird = t.widgetKhatmaDone;
       progress = 100;
     } else if (khatma.notStartedYet) {
-      wird = 'تبدأ الختمة بعد ${arNum(-khatma.dayIndex)} يوم';
+      wird = t.widgetStartsIn(-khatma.dayIndex, arNum(-khatma.dayIndex));
     } else {
-      wird = 'وِرد اليوم: ص ${arNum(khatma.todayFromPage)} - ${arNum(khatma.todayToPage)}';
+      wird = t.widgetWird(arNum(khatma.todayFromPage), arNum(khatma.todayToPage));
       progress = (khatma.todayRatio * 100).round();
     }
 

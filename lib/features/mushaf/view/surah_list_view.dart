@@ -26,33 +26,45 @@ class _SurahListViewState extends State<SurahListView> {
   String _normalize(String s) => s
       .replaceAll(RegExp('[ً-ْٰ]'), '')
       .replaceAll(RegExp('[أإآٱ]'), 'ا')
-      .replaceAll('ة', 'ه');
+      .replaceAll('ة', 'ه')
+      .toLowerCase()
+      .replaceAll(RegExp(r"[\s'\-]"), '');
 
   @override
   Widget build(BuildContext context) {
     final settings = AppScope.of(context).settings;
+    final t = context.l10n;
     final q = _normalize(_query.trim());
     final surahs = q.isEmpty
         ? QuranRepository.surahs
         : QuranRepository.surahs
-            .where((s) => _normalize(s.name).contains(q) || '${s.number}' == q)
-            .toList();
+              .where(
+                (s) =>
+                    _normalize(s.name).contains(q) ||
+                    _normalize(QuranRepository.surahNameArabic(s.number)).contains(q) ||
+                    '${s.number}' == q,
+              )
+              .toList();
 
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('المصحف'),
+          title: Text(t.tabMushaf),
           actions: [
             IconButton(
-              tooltip: 'التلاوات المحمّلة',
+              tooltip: t.downloadedRecitations,
               onPressed: () => openDownloads(context),
               icon: const Icon(Icons.download_for_offline_outlined),
             ),
           ],
-          bottom: const TabBar(
+          bottom: TabBar(
             indicatorColor: AppColors.gold,
-            tabs: [Tab(text: 'السور'), Tab(text: 'الأجزاء'), Tab(text: 'العلامات')],
+            tabs: [
+              Tab(text: t.tabSurahs),
+              Tab(text: t.tabJuz),
+              Tab(text: t.tabBookmarks),
+            ],
           ),
         ),
         body: ListenableBuilder(
@@ -71,7 +83,7 @@ class _SurahListViewState extends State<SurahListView> {
                           TextField(
                             onChanged: (v) => setState(() => _query = v),
                             decoration: InputDecoration(
-                              hintText: 'ابحث عن سورة',
+                              hintText: t.searchSurah,
                               prefixIcon: const Icon(Icons.search),
                               filled: true,
                               fillColor: Theme.of(context).colorScheme.surface,
@@ -99,8 +111,8 @@ class _SurahListViewState extends State<SurahListView> {
                   final page = QuranRepository.juzStartPages[i];
                   return ListTile(
                     leading: _NumberBadge(i + 1),
-                    title: Text('الجزء ${arNum(i + 1)}'),
-                    subtitle: Text('${QuranRepository.pageTitle(page)} • صفحة ${arNum(page)}'),
+                    title: Text(t.juzN(arNum(i + 1))),
+                    subtitle: Text('${QuranRepository.pageTitle(page)} • ${t.pageN(arNum(page))}'),
                     onTap: () => openMushaf(context, page),
                   );
                 },
@@ -137,10 +149,10 @@ class _ContinueCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('تابع من حيث توقفت', style: TextStyle(color: Colors.white70)),
+                    Text(context.l10n.continueWhereLeft, style: const TextStyle(color: Colors.white70)),
                     const SizedBox(height: 4),
                     Text(
-                      'سورة ${QuranRepository.pageTitle(page)} • صفحة ${arNum(page)}',
+                      '${context.l10n.surahName(QuranRepository.pageTitle(page))} • ${context.l10n.pageN(arNum(page))}',
                       style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
                     ),
                   ],
@@ -163,12 +175,13 @@ class _SurahTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final t = context.l10n;
     return ListTile(
       leading: _NumberBadge(surah.number),
-      title: Text('سورة ${surah.name}', style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text('${surah.isMakki ? 'مكية' : 'مدنية'} • ${arNum(surah.versesCount)} آية'),
+      title: Text(t.surahName(surah.name), style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: Text('${surah.isMakki ? t.makki : t.madani} • ${t.versesCount(arNum(surah.versesCount))}'),
       trailing: Text(
-        'ص ${arNum(surah.startPage)}',
+        t.pageShort(arNum(surah.startPage)),
         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
       ),
       onTap: () => openMushaf(context, surah.startPage),
@@ -204,13 +217,10 @@ class _BookmarksTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (pages.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(32),
-          child: Text(
-            'لا توجد علامات بعد\nاضغط على أيقونة العلامة أثناء القراءة لحفظ الصفحة',
-            textAlign: TextAlign.center,
-          ),
+          padding: const EdgeInsets.all(32),
+          child: Text(context.l10n.noBookmarks, textAlign: TextAlign.center),
         ),
       );
     }
@@ -219,8 +229,10 @@ class _BookmarksTab extends StatelessWidget {
       separatorBuilder: (_, _) => const Divider(indent: 72),
       itemBuilder: (context, i) => ListTile(
         leading: const Icon(Icons.bookmark, color: AppColors.gold),
-        title: Text('سورة ${QuranRepository.pageTitle(pages[i])}'),
-        subtitle: Text('صفحة ${arNum(pages[i])} • الجزء ${arNum(QuranRepository.juzOfPage(pages[i]))}'),
+        title: Text(context.l10n.surahName(QuranRepository.pageTitle(pages[i]))),
+        subtitle: Text(
+          '${context.l10n.pageN(arNum(pages[i]))} • ${context.l10n.juzN(arNum(QuranRepository.juzOfPage(pages[i])))}',
+        ),
         onTap: () => openMushaf(context, pages[i]),
       ),
     );

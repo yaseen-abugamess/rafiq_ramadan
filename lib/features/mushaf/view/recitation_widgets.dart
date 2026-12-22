@@ -20,9 +20,12 @@ class RecitationPlayerBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = controller.current;
+    final t = context.l10n;
+    // Verses run right to left, so "previous" points right in RTL and left in LTR.
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final title = current == null
         ? ''
-        : '${QuranRepository.surahName(current.surah)} • آية ${arNum(current.verse)}';
+        : '${QuranRepository.surahName(current.surah)} • ${t.verseN(arNum(current.verse))}';
 
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
@@ -35,7 +38,7 @@ class RecitationPlayerBar extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'إيقاف',
+            tooltip: t.stop,
             onPressed: controller.stop,
             icon: const Icon(Icons.close, color: Colors.white70),
           ),
@@ -65,9 +68,9 @@ class RecitationPlayerBar extends StatelessWidget {
           ),
           _RepeatButton(repeat: controller.repeat, onTap: _cycleRepeat),
           IconButton(
-            tooltip: 'الآية السابقة',
+            tooltip: t.previousVerse,
             onPressed: controller.previous,
-            icon: const Icon(Icons.skip_next, color: Colors.white),
+            icon: Icon(rtl ? Icons.skip_next : Icons.skip_previous, color: Colors.white),
           ),
           SizedBox(
             width: 44,
@@ -79,7 +82,7 @@ class RecitationPlayerBar extends StatelessWidget {
                   )
                 : IconButton.filled(
                     style: IconButton.styleFrom(backgroundColor: AppColors.gold),
-                    tooltip: controller.isPlaying ? 'إيقاف مؤقت' : 'تشغيل',
+                    tooltip: controller.isPlaying ? t.pause : t.play,
                     onPressed: controller.toggle,
                     icon: Icon(
                       controller.isPlaying ? Icons.pause : Icons.play_arrow,
@@ -88,9 +91,9 @@ class RecitationPlayerBar extends StatelessWidget {
                   ),
           ),
           IconButton(
-            tooltip: 'الآية التالية',
+            tooltip: t.nextVerse,
             onPressed: controller.next,
-            icon: const Icon(Icons.skip_previous, color: Colors.white),
+            icon: Icon(rtl ? Icons.skip_previous : Icons.skip_next, color: Colors.white),
           ),
         ],
       ),
@@ -108,7 +111,7 @@ class _RepeatButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = repeat > 1;
     return Tooltip(
-      message: 'تكرار الآية للحفظ',
+      message: context.l10n.repeatVerse,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
@@ -146,7 +149,10 @@ void showReciterPicker(BuildContext context, RecitationController controller) {
       maxChildSize: 0.9,
       builder: (context, scroll) => Column(
         children: [
-          Text('اختر القارئ', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            context.l10n.chooseReciter,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 8),
           Expanded(
             child: ListView.builder(

@@ -38,6 +38,9 @@ class AppSync with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeLocales(List<Locale>? locales) => settings.systemLocalesChanged();
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) sync();
   }

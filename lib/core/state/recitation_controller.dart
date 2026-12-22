@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/quran_repository.dart';
 import '../data/reciters.dart';
+import '../utils/arabic.dart';
 import 'audio_download_manager.dart';
 
 class AyahRef {
@@ -98,12 +99,11 @@ class RecitationController extends ChangeNotifier {
 
   AudioSource _source(_Track t) {
     final name = QuranRepository.surahName(t.ayah.surah);
+    final tr = AppLang.tr;
     final tag = MediaItem(
       id: '${t.ayah.surah}:${t.ayah.verse}:${t.basmala}',
-      title: t.basmala
-          ? 'سورة $name — البسملة'
-          : 'سورة $name — آية ${t.ayah.verse}',
-      album: 'رفيق رمضان',
+      title: t.basmala ? tr.mediaBasmala(name) : tr.verseTitle(name, arNum(t.ayah.verse)),
+      album: tr.appName,
       artist: _reciter.name,
     );
     final local = t.basmala
@@ -137,7 +137,7 @@ class RecitationController extends ChangeNotifier {
   }
 
   void _fail() {
-    _error = 'تعذّر تشغيل التلاوة، تأكد من اتصالك بالإنترنت';
+    _error = AppLang.tr.playbackError;
     _loading = false;
     notifyListeners();
   }

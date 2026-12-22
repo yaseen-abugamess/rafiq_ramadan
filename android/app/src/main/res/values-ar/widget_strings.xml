@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">رفيق رمضان</string>
+    <string name="widget_description">العدّ التنازلي للإفطار والإمساك وورد اليوم</string>
+    <string name="widget_open_app">افتح التطبيق لتحديث المواقيت</string>
+</resources>

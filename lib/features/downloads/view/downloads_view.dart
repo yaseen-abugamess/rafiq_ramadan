@@ -21,7 +21,7 @@ class DownloadsView extends StatelessWidget {
     final recitation = scope.recitation;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('التلاوات المحمّلة')),
+      appBar: AppBar(title: Text(context.l10n.downloadedRecitations)),
       body: ListenableBuilder(
         listenable: Listenable.merge([downloads, recitation]),
         builder: (context, _) {
@@ -40,8 +40,8 @@ class DownloadsView extends StatelessWidget {
                 itemBuilder: (context, i) {
                   final surah = QuranRepository.surahs[i];
                   return ListTile(
-                    title: Text('سورة ${surah.name}'),
-                    subtitle: Text('${arNum(surah.versesCount)} آية'),
+                    title: Text(context.l10n.surahName(surah.name)),
+                    subtitle: Text(context.l10n.versesCount(arNum(surah.versesCount))),
                     trailing: _SurahAction(
                       downloads: downloads,
                       reciterId: reciter.id,
@@ -72,7 +72,7 @@ class _Summary extends StatelessWidget {
         title: Text(title),
         content: Text(body),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('تراجع')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.dialogCancel)),
           TextButton(onPressed: () => Navigator.pop(context, true), child: Text(action)),
         ],
       ),
@@ -88,6 +88,7 @@ class _Summary extends StatelessWidget {
     final downloaded = downloads.downloadedCount(reciter.id);
     final queued = downloads.queuedCount(reciter.id);
     final total = QuranRepository.surahs.length;
+    final t = context.l10n;
 
     return Card(
       child: Padding(
@@ -105,20 +106,20 @@ class _Summary extends StatelessWidget {
                   Expanded(
                     child: Text(reciter.name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                   ),
-                  Text('تغيير', style: TextStyle(color: theme.colorScheme.primary)),
+                  Text(t.change, style: TextStyle(color: theme.colorScheme.primary)),
                 ],
               ),
             ),
             const SizedBox(height: 14),
             Row(
               children: [
-                Text('${arNum(downloaded)} من ${arNum(total)} سورة'),
+                Text(t.surahsDownloaded(arNum(downloaded), arNum(total))),
                 const Spacer(),
                 FutureBuilder<int>(
                   key: ValueKey('${reciter.id}:$downloaded'),
                   future: downloads.sizeOf(reciter.id),
                   builder: (context, snap) => Text(
-                    snap.hasData ? '${arNum((snap.data! / 1048576).toStringAsFixed(1))} م.ب' : '',
+                    snap.hasData ? t.megabytes(arNum((snap.data! / 1048576).toStringAsFixed(1))) : '',
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ),
@@ -139,21 +140,21 @@ class _Summary extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: () => downloads.cancelAll(reciter.id),
                 icon: const Icon(Icons.stop_circle_outlined),
-                label: Text('إيقاف التحميل (${arNum(queued)} في الانتظار)'),
+                label: Text(t.stopDownloads(arNum(queued))),
               )
             else if (downloaded < total)
               FilledButton.icon(
                 onPressed: () async {
                   final ok = await _confirm(
                     context,
-                    'تحميل المصحف كاملاً؟',
-                    'سيتم تحميل تلاوة ${reciter.name} لجميع السور، وقد يصل الحجم إلى عدة مئات من الميغابايت. يُفضّل الاتصال بشبكة Wi-Fi.',
-                    'تحميل',
+                    t.downloadAllQuestion,
+                    t.downloadAllBody(reciter.name),
+                    t.download,
                   );
                   if (ok) downloads.downloadAll(reciter);
                 },
                 icon: const Icon(Icons.download),
-                label: const Text('تحميل المصحف كاملاً'),
+                label: Text(t.downloadAll),
               ),
             if (downloaded > 0) ...[
               const SizedBox(height: 4),
@@ -161,13 +162,13 @@ class _Summary extends StatelessWidget {
                 onPressed: () async {
                   final ok = await _confirm(
                     context,
-                    'حذف التحميلات؟',
-                    'سيتم حذف جميع السور المحمّلة لـ${reciter.name} من الجهاز.',
-                    'حذف',
+                    t.deleteDownloadsQuestion,
+                    t.deleteDownloadsBody(reciter.name),
+                    t.delete,
                   );
                   if (ok) downloads.deleteReciter(reciter.id);
                 },
-                child: Text('حذف تحميلات هذا القارئ', style: TextStyle(color: theme.colorScheme.error)),
+                child: Text(t.deleteReciterDownloads, style: TextStyle(color: theme.colorScheme.error)),
               ),
             ],
           ],
@@ -194,12 +195,12 @@ class _SurahAction extends StatelessWidget {
   Widget build(BuildContext context) {
     if (downloads.isDownloaded(reciterId, surah)) {
       return PopupMenuButton<void>(
-        tooltip: 'محمّلة',
+        tooltip: context.l10n.downloaded,
         icon: const Icon(Icons.download_done, color: AppColors.gold),
         itemBuilder: (_) => [
           PopupMenuItem(
             onTap: () => downloads.deleteSurah(reciterId, surah),
-            child: const Text('حذف من الجهاز'),
+            child: Text(context.l10n.deleteFromDevice),
           ),
         ],
       );
@@ -207,7 +208,7 @@ class _SurahAction extends StatelessWidget {
     if (downloads.isQueued(reciterId, surah)) {
       final progress = downloads.progressOf(reciterId, surah);
       return IconButton(
-        tooltip: 'إلغاء',
+        tooltip: context.l10n.cancel,
         onPressed: () => downloads.cancel(reciterId, surah),
         icon: SizedBox(
           width: 26,
@@ -228,15 +229,11 @@ class _SurahAction extends StatelessWidget {
     }
     if (downloads.hasFailed(reciterId, surah)) {
       return IconButton(
-        tooltip: 'فشل التحميل، أعد المحاولة',
+        tooltip: context.l10n.downloadFailed,
         onPressed: onDownload,
         icon: Icon(Icons.refresh, color: Theme.of(context).colorScheme.error),
       );
     }
-    return IconButton(
-      tooltip: 'تحميل',
-      onPressed: onDownload,
-      icon: const Icon(Icons.download_outlined),
-    );
+    return IconButton(tooltip: context.l10n.download, onPressed: onDownload, icon: const Icon(Icons.download_outlined));
   }
 }

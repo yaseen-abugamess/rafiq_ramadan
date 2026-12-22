@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_description">العدّ التنازلي للإفطار والإمساك وورد اليوم</string>
+    <string name="app_name">Rafiq Ramadan</string>
+    <string name="widget_description">Countdown to iftar and imsak, and today\'s wird</string>
+    <string name="widget_open_app">Open the app to update prayer times</string>
 </resources>

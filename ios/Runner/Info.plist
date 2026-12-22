@@ -17,6 +17,8 @@
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>ar</string>
+		<string>en</string>
+		<string>ur</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>rafiq_ramadan</string>
@@ -32,6 +34,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>نستخدم موقعك لحساب مواقيت الصلاة والإمساك والإفطار بدقة.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>نستخدم موقعك لحساب مواقيت الصلاة والإمساك والإفطار بدقة.</string>
 	<key>UIApplicationSceneManifest</key>

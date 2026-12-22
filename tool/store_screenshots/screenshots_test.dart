@@ -7,7 +7,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafiq_ramadan/core/data/quran_repository.dart';
 import 'package:rafiq_ramadan/core/services/notification_service.dart';
@@ -18,6 +17,7 @@ import 'package:rafiq_ramadan/core/state/prayer_controller.dart';
 import 'package:rafiq_ramadan/core/state/recitation_controller.dart';
 import 'package:rafiq_ramadan/core/state/reminder_settings.dart';
 import 'package:rafiq_ramadan/core/state/settings_controller.dart';
+import 'package:rafiq_ramadan/core/state/tasbeeh_controller.dart';
 import 'package:rafiq_ramadan/core/theme/app_colors.dart';
 import 'package:rafiq_ramadan/core/theme/app_theme.dart';
 import 'package:rafiq_ramadan/core/utils/arabic.dart';
@@ -29,8 +29,67 @@ import 'package:rafiq_ramadan/features/mushaf/view/mushaf_reader_view.dart';
 import 'package:rafiq_ramadan/features/reminders/view/reminders_view.dart';
 import 'package:rafiq_ramadan/features/shell/home_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:rafiq_ramadan/l10n/app_localizations.dart';
 
 const _phone = Size(393, 852);
+
+/// Language of the set being rendered: 'ar' (the default store page), 'en' or 'ur'.
+/// Tests run one after another, so each test sets it before rendering.
+var _lang = 'ar';
+
+bool get _rtl => _lang != 'en';
+
+/// Arabic sets go straight under store_assets/, the others in a folder per language.
+String get _langDir => _lang == 'ar' ? '' : '$_lang/';
+
+String _tr(Map<String, String> m) => m[_lang]!;
+
+/// Slide headlines: label, title, subtitle.
+const _copy = <String, Map<String, (String, String, String)>>{
+  '01_today': {
+    'ar': ('اليوم', 'رمضانك في شاشة واحدة', 'عدّ تنازلي للإفطار، ووِرد اليوم، ودعاء موثّق'),
+    'en': ('Today', 'Your Ramadan on one screen', "Iftar countdown, today's wird and an authentic dua"),
+    'ur': ('آج', 'آپ کا رمضان ایک اسکرین پر', 'افطار کی الٹی گنتی، آج کا ورد اور مستند دعا'),
+  },
+  '02_mushaf': {
+    'ar': ('المصحف والتلاوة', 'تلاوة تتبعها عيناك', '١٢ قارئاً مع تظليل الآية وتقليب الصفحة تلقائياً'),
+    'en': (
+      'Quran & recitation',
+      'Follow every verse',
+      '12 reciters, with the verse highlighted and pages turning by themselves',
+    ),
+    'ur': ('قرآن اور تلاوت', 'ہر آیت کے ساتھ ساتھ', '12 قاری، آیت نمایاں اور صفحہ خود بخود پلٹتا ہے'),
+  },
+  '03_khatma': {
+    'ar': ('ختمتي', 'ختمتك بخطة ذكية', 'إن فاتك يوم، نعيد توزيع الورد تلقائياً'),
+    'en': ('My Khatma', 'A smart khatma plan', 'Miss a day and your wird is redistributed automatically'),
+    'ur': ('میرا ختم', 'ختم کا سمارٹ منصوبہ', 'دن رہ جائے تو ورد خود بخود دوبارہ تقسیم ہو جاتا ہے'),
+  },
+  '04_adhkar': {
+    'ar': ('الأذكار', 'أذكار بمصادرها', 'من القرآن والسنة الصحيحة، مع عدّاد لكل ذكر'),
+    'en': ('Adhkar', 'Adhkar with their sources', 'From the Quran and authentic Sunnah, with a counter for each'),
+    'ur': ('اذکار', 'حوالوں کے ساتھ اذکار', 'قرآن اور صحیح سنت سے، ہر ذکر کے لیے کاؤنٹر کے ساتھ'),
+  },
+  '05_reminders': {
+    'ar': ('التذكيرات', 'لا يفوتك أذان ولا إفطار', 'الأذان والسحور والإفطار في وقتها حسب موقعك'),
+    'en': ('Reminders', 'Never miss the adhan or iftar', 'Adhan, suhoor and iftar on time for your location'),
+    'ur': ('یاد دہانیاں', 'نہ اذان چھوٹے نہ افطار', 'آپ کی لوکیشن کے مطابق بروقت اذان، سحری اور افطار'),
+  },
+  '06_offline': {
+    'ar': ('بدون إنترنت', 'استمع في أي مكان', 'حمّل السور بصوت قارئك المفضّل'),
+    'en': ('Offline', 'Listen anywhere', "Download surahs in your favourite reciter's voice"),
+    'ur': ('آف لائن', 'کہیں بھی سنیں', 'اپنے پسندیدہ قاری کی آواز میں سورتیں ڈاؤن لوڈ کریں'),
+  },
+  '07_languages': {
+    'ar': ('ثلاث لغات', 'بلغتك التي تفضّلها', 'العربية والإنجليزية والأردية، ويتبع لغة جهازك تلقائياً'),
+    'en': (
+      'Three languages',
+      'In the language you prefer',
+      'English, Arabic and Urdu, following your device automatically',
+    ),
+    'ur': ('تین زبانیں', 'اپنی پسند کی زبان میں', 'اردو، عربی اور انگریزی، آپ کی ڈیوائس کے مطابق'),
+  },
+};
 const _font = 'IBMPlexSansArabic';
 final _outDir = Directory('store_assets');
 
@@ -58,6 +117,7 @@ class _Env {
     required this.downloads,
     required this.reminders,
     required this.notifications,
+    required this.tasbeeh,
   });
 
   final SettingsController settings;
@@ -67,26 +127,29 @@ class _Env {
   final AudioDownloadManager downloads;
   final ReminderSettings reminders;
   final NotificationService notifications;
+  final TasbeehController tasbeeh;
 
   Widget scope(Widget child) => AppScope(
-        settings: settings,
-        khatma: khatma,
-        prayer: prayer,
-        recitation: recitation,
-        downloads: downloads,
-        reminders: reminders,
-        notifications: notifications,
-        child: child,
-      );
+    settings: settings,
+    khatma: khatma,
+    prayer: prayer,
+    recitation: recitation,
+    downloads: downloads,
+    reminders: reminders,
+    notifications: notifications,
+    tasbeeh: tasbeeh,
+    child: child,
+  );
 }
 
-Future<_Env> _makeEnv() async {
+Future<_Env> _makeEnv({String? lang}) async {
   final today = dateOnly(DateTime.now());
   final ramadanStart = dateOnly(HijriDate.nextRamadanStart(0));
   final inRamadan = HijriDate(0).isRamadan;
   final offset = inRamadan ? 0 : ramadanStart.difference(today).inDays + 11;
 
   SharedPreferences.setMockInitialValues({
+    'language': lang ?? _lang,
     'hijriOffset': offset,
     'fontSize': 24.0,
     'lastPage': 28,
@@ -98,12 +161,14 @@ Future<_Env> _makeEnv() async {
     'k.start': today.subtract(const Duration(days: 11)).toIso8601String(),
     'k.count': 1,
     'k.days': 30,
-    'k.dedication': 'والدي رحمه الله',
+    'k.dedication': _tr(const {'ar': 'والدي رحمه الله', 'en': 'my late father', 'ur': 'میرے مرحوم والد'}),
     'k.progress': 232,
     'k.dayStartProgress': 220,
     'k.dayStartDate': today.toIso8601String(),
     'audio.reciter': 'Alafasy_128kbps',
-    'dl.completed': [for (final s in [1, 2, 3, 18, 36, 55, 56, 67, 112, 113, 114]) 'Alafasy_128kbps:$s'],
+    'dl.completed': [
+      for (final s in [1, 2, 3, 18, 36, 55, 56, 67, 112, 113, 114]) 'Alafasy_128kbps:$s',
+    ],
   });
   final prefs = await SharedPreferences.getInstance();
   final root = await Directory.systemTemp.createTemp('shots');
@@ -123,47 +188,41 @@ Future<_Env> _makeEnv() async {
     downloads: downloads,
     reminders: ReminderSettings(prefs),
     notifications: NotificationService(onTap: (_) {}),
+    tasbeeh: TasbeehController(prefs),
   );
 }
 
 Widget _app(_Env env, {required bool dark, required Widget home}) {
-  return env.scope(MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: AppTheme.light(),
-    darkTheme: AppTheme.dark(),
-    themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-    locale: const Locale('ar'),
-    supportedLocales: const [Locale('ar')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    builder: (context, child) => MediaQuery(
-      data: const MediaQueryData(
-        size: _phone,
-        devicePixelRatio: 3,
-        padding: EdgeInsets.only(top: 54, bottom: 34),
-        viewPadding: EdgeInsets.only(top: 54, bottom: 34),
+  return env.scope(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+      locale: AppLang.locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: (context, child) => MediaQuery(
+        data: const MediaQueryData(
+          size: _phone,
+          devicePixelRatio: 3,
+          padding: EdgeInsets.only(top: 54, bottom: 34),
+          viewPadding: EdgeInsets.only(top: 54, bottom: 34),
+        ),
+        child: child!,
       ),
-      child: child!,
+      home: home,
     ),
-    home: home,
-  ));
+  );
 }
 
 class _Scene {
-  const _Scene({
-    required this.file,
-    required this.label,
-    required this.title,
-    required this.subtitle,
-    required this.light,
-    this.darkApp = false,
-    required this.build,
-    this.interact,
-  });
+  const _Scene({required this.file, required this.light, this.darkApp = false, required this.build, this.interact});
 
   final String file;
-  final String label;
-  final String title;
-  final String subtitle;
+  String get label => _copy[file]![_lang]!.$1;
+  String get title => _copy[file]![_lang]!.$2;
+  String get subtitle => _copy[file]![_lang]!.$3;
   final bool light;
   final bool darkApp;
   final Widget Function(_Env env) build;
@@ -171,19 +230,9 @@ class _Scene {
 }
 
 final _scenes = <_Scene>[
-  _Scene(
-    file: '01_today',
-    label: 'اليوم',
-    title: 'رمضانك في شاشة واحدة',
-    subtitle: 'عدّ تنازلي للإفطار، ووِرد اليوم، ودعاء موثّق',
-    light: false,
-    build: (_) => const HomeShell(),
-  ),
+  _Scene(file: '01_today', light: false, build: (_) => const HomeShell()),
   _Scene(
     file: '02_mushaf',
-    label: 'المصحف والتلاوة',
-    title: 'تلاوة تتبعها عيناك',
-    subtitle: '١٢ قارئاً مع تظليل الآية وتقليب الصفحة تلقائياً',
     light: true,
     darkApp: true,
     build: (env) {
@@ -191,44 +240,34 @@ final _scenes = <_Scene>[
       return MushafReaderView(initialPage: QuranRepository.pageOf(2, 183));
     },
   ),
-  _Scene(
-    file: '03_khatma',
-    label: 'ختمتي',
-    title: 'ختمتك بخطة ذكية',
-    subtitle: 'إن فاتك يوم، نعيد توزيع الورد تلقائياً',
-    light: false,
-    build: (_) => const HomeShell(initialIndex: 3),
-  ),
+  _Scene(file: '03_khatma', light: false, build: (_) => const HomeShell(initialIndex: 3)),
   _Scene(
     file: '04_adhkar',
-    label: 'الأذكار',
-    title: 'أذكار بمصادرها',
-    subtitle: 'من القرآن والسنة الصحيحة، مع عدّاد لكل ذكر',
     light: true,
     build: (_) => DhikrListView(category: adhkarCategories.first),
     interact: (tester) async {
-      await tester.tap(find.textContaining('آية الكرسي').first, warnIfMissed: false);
+      await tester.tap(
+        find.textContaining(_tr(const {'ar': 'آية الكرسي', 'en': 'Ayat al-Kursi', 'ur': 'آیت الکرسی'})).first,
+        warnIfMissed: false,
+      );
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.text('رواه أبو داود والترمذي').first, warnIfMissed: false);
+      await tester.tap(
+        find
+            .text(
+              _tr(const {
+                'ar': 'رواه أبو داود والترمذي',
+                'en': 'Reported by Abu Dawud and al-Tirmidhi',
+                'ur': 'روایت ابو داؤد و ترمذی',
+              }),
+            )
+            .first,
+        warnIfMissed: false,
+      );
       await tester.pump(const Duration(milliseconds: 400));
     },
   ),
-  _Scene(
-    file: '05_reminders',
-    label: 'التذكيرات',
-    title: 'لا يفوتك سحور ولا إفطار',
-    subtitle: 'تذكيرات تُحسب على جهازك حسب موقعك',
-    light: false,
-    build: (_) => const RemindersView(),
-  ),
-  _Scene(
-    file: '06_offline',
-    label: 'بدون إنترنت',
-    title: 'استمع في أي مكان',
-    subtitle: 'حمّل السور بصوت قارئك المفضّل',
-    light: true,
-    build: (_) => const DownloadsView(),
-  ),
+  _Scene(file: '05_reminders', light: false, build: (_) => const RemindersView()),
+  _Scene(file: '06_offline', light: true, build: (_) => const DownloadsView()),
 ];
 
 class _StarPainter extends CustomPainter {
@@ -289,7 +328,11 @@ class _LogoPainter extends CustomPainter {
     canvas.save();
     canvas.clipPath(Path()..addOval(Rect.fromCircle(center: mc, radius: moonR)));
     canvas.drawCircle(mc, moonR, Paint()..color = AppColors.cream);
-    canvas.drawCircle(Offset(mc.dx + moonR * 0.38, mc.dy - moonR * 0.16), moonR * 0.84, Paint()..color = AppColors.primary);
+    canvas.drawCircle(
+      Offset(mc.dx + moonR * 0.38, mc.dy - moonR * 0.16),
+      moonR * 0.84,
+      Paint()..color = AppColors.primary,
+    );
     canvas.restore();
   }
 
@@ -387,7 +430,11 @@ class _PhoneFrame extends StatelessWidget {
         borderRadius: BorderRadius.circular(width * 0.155),
         border: Border.all(color: const Color(0xFF4A504D), width: width * 0.006),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: width * 0.12, offset: Offset(0, width * 0.05)),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.35),
+            blurRadius: width * 0.12,
+            offset: Offset(0, width * 0.05),
+          ),
         ],
       ),
       child: ClipRRect(
@@ -517,9 +564,13 @@ class _Headline extends StatelessWidget {
   }
 }
 
+/// Width that sizes text and spacing: the canvas width on phones, and a phone-like
+/// width on wider canvases (Duo) so headlines don't crowd out the device.
+double _typeWidth(Size canvas) => canvas.width / canvas.height > 0.5 ? canvas.height * 0.46 : canvas.width;
+
 Widget _canvasRoot(Widget child) {
   return Directionality(
-    textDirection: TextDirection.rtl,
+    textDirection: _rtl ? TextDirection.rtl : TextDirection.ltr,
     child: DefaultTextStyle(
       style: const TextStyle(fontFamily: _font),
       child: child,
@@ -528,8 +579,8 @@ Widget _canvasRoot(Widget child) {
 }
 
 Widget _marketing(_Scene scene, Widget app, Size canvas, {required double phoneRatio}) {
-  final w = canvas.width;
-  final phoneW = w * phoneRatio;
+  final w = _typeWidth(canvas);
+  final phoneW = canvas.width * phoneRatio;
   return _canvasRoot(
     MediaQuery(
       data: MediaQueryData(size: canvas),
@@ -557,29 +608,174 @@ Widget _marketing(_Scene scene, Widget app, Size canvas, {required double phoneR
   );
 }
 
-Widget _closingSlide(Size canvas) {
-  final w = canvas.width;
-  Widget pill(IconData icon, String text) => Container(
-        margin: EdgeInsets.only(bottom: w * 0.035),
-        padding: EdgeInsets.symmetric(horizontal: w * 0.05, vertical: w * 0.032),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.07),
-          borderRadius: BorderRadius.circular(w * 0.05),
-          border: Border.all(color: AppColors.gold.withValues(alpha: 0.35), width: w * 0.002),
+const _languagesScene = _Scene(file: '07_languages', light: true, build: _noApp);
+
+Widget _noApp(_Env _) => const SizedBox();
+
+/// Order on the slide, left to right; the middle phone is in front.
+const _langNames = {'ar': 'العربية', 'en': 'English', 'ur': 'اردو'};
+
+/// Left to right; the set's own language is in the middle, in front.
+List<(String, String)> get _slideLanguages => [
+  for (final code in switch (_lang) {
+    'en' => ['ar', 'en', 'ur'],
+    'ur' => ['en', 'ur', 'ar'],
+    _ => ['en', 'ar', 'ur'],
+  })
+    (code, _langNames[code]!),
+];
+
+Widget _languagesSlide(Map<String, ui.Image> shots, Size canvas, {required double phoneRatio}) {
+  final w = _typeWidth(canvas);
+  final centerW = canvas.width * phoneRatio * 0.78;
+  final sideW = centerW * 0.84;
+  final pillH = w * 0.085;
+
+  Widget pill(String text, {required bool front}) => Container(
+    height: pillH,
+    padding: EdgeInsets.symmetric(horizontal: w * 0.045, vertical: pillH * 0.18),
+    decoration: BoxDecoration(
+      color: front ? AppColors.primary : Colors.white,
+      borderRadius: BorderRadius.circular(100),
+      border: Border.all(color: AppColors.gold.withValues(alpha: 0.6), width: w * 0.002),
+    ),
+    child: Text(
+      text,
+      style: TextStyle(
+        fontFamily: _font,
+        color: front ? Colors.white : AppColors.primary,
+        fontSize: w * 0.04,
+        fontWeight: FontWeight.w700,
+        height: 1.1,
+      ),
+    ),
+  );
+
+  Widget phone(int i, {required double centerX, required double top, required double width, double angle = 0}) {
+    final (code, _) = _slideLanguages[i];
+    final frameW = width * 1.064;
+    return Positioned(
+      left: centerX - frameW / 2,
+      top: top,
+      width: frameW,
+      child: Transform.rotate(
+        angle: angle,
+        alignment: Alignment.topCenter,
+        child: _PhoneFrame(
+          width: width,
+          darkApp: false,
+          child: RawImage(image: shots[code], fit: BoxFit.fill),
         ),
-        child: Row(
+      ),
+    );
+  }
+
+  return _canvasRoot(
+    MediaQuery(
+      data: MediaQueryData(size: canvas),
+      child: _Background(
+        light: true,
+        child: Column(
           children: [
-            Icon(icon, color: AppColors.gold, size: w * 0.065),
-            SizedBox(width: w * 0.035),
+            SizedBox(height: w * 0.11),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: w * 0.07),
+              child: _Headline(scene: _languagesScene, width: w),
+            ),
+            SizedBox(height: w * 0.05),
+            // Labels in the same left-to-right order as the phones below.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (final (i, (_, name)) in _slideLanguages.indexed) ...[
+                    if (i > 0) SizedBox(width: w * 0.03),
+                    pill(name, front: i == 1),
+                  ],
+                ],
+              ),
+            ),
+            SizedBox(height: w * 0.06),
             Expanded(
-              child: Text(
-                text,
-                style: TextStyle(fontFamily: _font, color: Colors.white, fontSize: w * 0.046, fontWeight: FontWeight.w600),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final mid = box.maxWidth / 2;
+                  final spread = centerW * 0.7;
+                  final drop = centerW * 0.16;
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      phone(0, centerX: mid - spread, top: drop, width: sideW, angle: -0.05),
+                      phone(2, centerX: mid + spread, top: drop, width: sideW, angle: 0.05),
+                      phone(1, centerX: mid, top: 0, width: centerW),
+                    ],
+                  );
+                },
               ),
             ),
           ],
         ),
-      );
+      ),
+    ),
+  );
+}
+
+/// Renders an app screen (the Today screen by default) in [lang] at phone resolution.
+Future<ui.Image> _captureApp(
+  WidgetTester tester,
+  String lang, {
+  Widget Function(_Env env)? home,
+  bool dark = false,
+}) async {
+  final env = (await tester.runAsync(() => _makeEnv(lang: lang)))!;
+  final key = GlobalKey();
+  await tester.pumpWidget(
+    Align(
+      alignment: Alignment.topLeft,
+      child: RepaintBoundary(
+        key: key,
+        child: SizedBox.fromSize(
+          size: _phone,
+          child: _app(env, dark: dark, home: home?.call(env) ?? const HomeShell()),
+        ),
+      ),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 500));
+  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+  await tester.pump(const Duration(milliseconds: 500));
+  final image = (await tester.runAsync(
+    () => (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 3),
+  ))!;
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 1));
+  return image;
+}
+
+Widget _closingSlide(Size canvas) {
+  final w = _typeWidth(canvas);
+  Widget pill(IconData icon, String text) => Container(
+    margin: EdgeInsets.only(bottom: w * 0.035),
+    padding: EdgeInsets.symmetric(horizontal: w * 0.05, vertical: w * 0.032),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.07),
+      borderRadius: BorderRadius.circular(w * 0.05),
+      border: Border.all(color: AppColors.gold.withValues(alpha: 0.35), width: w * 0.002),
+    ),
+    child: Row(
+      children: [
+        Icon(icon, color: AppColors.gold, size: w * 0.065),
+        SizedBox(width: w * 0.035),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(fontFamily: _font, color: Colors.white, fontSize: w * 0.046, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
+  );
 
   return _canvasRoot(
     MediaQuery(
@@ -591,25 +787,71 @@ Widget _closingSlide(Size canvas) {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SizedBox(width: w * 0.36, height: w * 0.36, child: const CustomPaint(painter: _LogoPainter())),
+              SizedBox(
+                width: w * 0.36,
+                height: w * 0.36,
+                child: const CustomPaint(painter: _LogoPainter()),
+              ),
               SizedBox(height: w * 0.07),
               Text(
-                'صدقة جارية',
-                style: TextStyle(fontFamily: _font, color: Colors.white, fontSize: w * 0.1, fontWeight: FontWeight.w700),
+                _tr(const {'ar': 'صدقة جارية', 'en': 'Sadaqah jariyah', 'ur': 'صدقۂ جاریہ'}),
+                style: TextStyle(
+                  fontFamily: _font,
+                  color: Colors.white,
+                  fontSize: w * 0.1,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               SizedBox(height: w * 0.02),
               Text(
-                'رفيق رمضان مجاني لوجه الله',
-                style: TextStyle(fontFamily: _font, color: AppColors.gold, fontSize: w * 0.048, fontWeight: FontWeight.w600),
+                _tr(const {
+                  'ar': 'رفيق رمضان مجاني لوجه الله',
+                  'en': 'Rafiq Ramadan is free, for the sake of Allah',
+                  'ur': 'رفیقِ رمضان اللہ کی رضا کے لیے مفت ہے',
+                }),
+                style: TextStyle(
+                  fontFamily: _font,
+                  color: AppColors.gold,
+                  fontSize: w * 0.048,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               SizedBox(height: w * 0.09),
-              pill(Icons.money_off_rounded, 'مجاني بالكامل، بلا اشتراكات'),
-              pill(Icons.block_rounded, 'بلا إعلانات إطلاقاً'),
-              pill(Icons.lock_outline_rounded, 'لا يجمع أي بيانات عنك'),
-              pill(Icons.wifi_off_rounded, 'المصحف يعمل بدون إنترنت'),
+              pill(
+                Icons.money_off_rounded,
+                _tr(const {
+                  'ar': 'مجاني بالكامل، بلا اشتراكات',
+                  'en': 'Completely free, no subscriptions',
+                  'ur': 'مکمل مفت، کوئی سبسکرپشن نہیں',
+                }),
+              ),
+              pill(
+                Icons.block_rounded,
+                _tr(const {'ar': 'بلا إعلانات إطلاقاً', 'en': 'No ads, ever', 'ur': 'کوئی اشتہار نہیں'}),
+              ),
+              pill(
+                Icons.lock_outline_rounded,
+                _tr(const {
+                  'ar': 'لا يجمع أي بيانات عنك',
+                  'en': 'Collects no data about you',
+                  'ur': 'آپ کا کوئی ڈیٹا جمع نہیں کرتا',
+                }),
+              ),
+              pill(
+                Icons.wifi_off_rounded,
+                _tr(const {
+                  'ar': 'المصحف يعمل بدون إنترنت',
+                  'en': 'The Quran works offline',
+                  'ur': 'قرآن انٹرنیٹ کے بغیر چلتا ہے',
+                }),
+              ),
               SizedBox(height: w * 0.06),
               Text(
-                'لا تنسونا من صالح دعائكم',
+                _tr(const {
+                  'ar': 'لا تنسونا من صالح دعائكم',
+                  'en': 'Please remember us in your duas',
+                  'ur': 'ہمیں اپنی دعاؤں میں یاد رکھیں',
+                }),
                 style: TextStyle(fontFamily: _font, color: Colors.white.withValues(alpha: 0.75), fontSize: w * 0.042),
               ),
             ],
@@ -637,7 +879,11 @@ Widget _featureGraphic(Widget app, Size canvas) {
               width: w * 0.52,
               child: Row(
                 children: [
-                  SizedBox(width: h * 0.36, height: h * 0.36, child: const CustomPaint(painter: _LogoPainter())),
+                  SizedBox(
+                    width: h * 0.36,
+                    height: h * 0.36,
+                    child: const CustomPaint(painter: _LogoPainter()),
+                  ),
                   SizedBox(width: w * 0.03),
                   Expanded(
                     child: Column(
@@ -645,18 +891,41 @@ Widget _featureGraphic(Widget app, Size canvas) {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'رفيق رمضان',
-                          style: TextStyle(fontFamily: _font, color: Colors.white, fontSize: h * 0.135, fontWeight: FontWeight.w700, height: 1.2),
+                          _tr(const {'ar': 'رفيق رمضان', 'en': 'Rafiq Ramadan', 'ur': 'رفیقِ رمضان'}),
+                          style: TextStyle(
+                            fontFamily: _font,
+                            color: Colors.white,
+                            fontSize: h * 0.135,
+                            fontWeight: FontWeight.w700,
+                            height: 1.2,
+                          ),
                         ),
                         SizedBox(height: h * 0.02),
                         Text(
-                          'قرآن • تلاوات • أذكار • ختمة',
-                          style: TextStyle(fontFamily: _font, color: AppColors.gold, fontSize: h * 0.056, fontWeight: FontWeight.w600),
+                          _tr(const {
+                            'ar': 'قرآن • تلاوات • أذكار • ختمة',
+                            'en': 'Quran • Recitations • Adhkar • Khatma',
+                            'ur': 'قرآن • تلاوت • اذکار • ختم',
+                          }),
+                          style: TextStyle(
+                            fontFamily: _font,
+                            color: AppColors.gold,
+                            fontSize: h * 0.056,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         SizedBox(height: h * 0.035),
                         Text(
-                          'صدقة جارية، مجاني وبلا إعلانات',
-                          style: TextStyle(fontFamily: _font, color: Colors.white.withValues(alpha: 0.78), fontSize: h * 0.048),
+                          _tr(const {
+                            'ar': 'صدقة جارية، مجاني وبلا إعلانات',
+                            'en': 'Sadaqah jariyah: free and ad-free',
+                            'ur': 'صدقۂ جاریہ، مفت اور بلا اشتہار',
+                          }),
+                          style: TextStyle(
+                            fontFamily: _font,
+                            color: Colors.white.withValues(alpha: 0.78),
+                            fontSize: h * 0.048,
+                          ),
                         ),
                       ],
                     ),
@@ -709,6 +978,195 @@ Future<void> _render(
   await tester.pump(const Duration(seconds: 1));
 }
 
+// ---------------------------------------------------------------------------
+// App Store creative assets (iOS 27 product page header and search results).
+// Apple asks for one clear idea, key elements in the centre so no orientation
+// clips them, and localized text for every language the app supports.
+
+typedef _CreativeText = ({String name, String tagline, String headline, String sub});
+
+const _creativeText = <String, _CreativeText>{
+  'ar': (
+    name: 'رفيق رمضان',
+    tagline: 'رفيقك إلى القرآن والذكر في الشهر الكريم',
+    headline: 'قرآن وأذكار وأذان في وقته',
+    sub: 'ختمة بخطة ذكية، تلاوات بدون إنترنت، وتذكير بالسحور والإفطار',
+  ),
+  'en': (
+    name: 'Rafiq Ramadan',
+    tagline: 'Your companion for the Quran and dhikr this Ramadan',
+    headline: 'Quran, adhkar and the adhan on time',
+    sub: 'A smart khatma plan, offline recitations and iftar reminders',
+  ),
+  'ur': (
+    name: 'رفیقِ رمضان',
+    tagline: 'رمضان میں قرآن اور ذکر کا آپ کا ساتھی',
+    headline: 'قرآن، اذکار اور بروقت اذان',
+    sub: 'ختم کا سمارٹ منصوبہ، انٹرنیٹ کے بغیر تلاوت، اور سحری و افطار کی یاد دہانی',
+  ),
+};
+
+Widget _creativeRoot(String lang, Size canvas, Widget child) {
+  return Directionality(
+    textDirection: lang == 'en' ? TextDirection.ltr : TextDirection.rtl,
+    child: DefaultTextStyle(
+      style: const TextStyle(fontFamily: _font),
+      child: MediaQuery(
+        data: MediaQueryData(size: canvas),
+        child: _Background(light: false, child: child),
+      ),
+    ),
+  );
+}
+
+/// Product page header: the brand alone, centred, sized from the height so the
+/// 16:9 and 21:9 versions keep the same block in the middle.
+Widget _headerAsset(String lang, Size canvas) {
+  final t = _creativeText[lang]!;
+  final h = canvas.height;
+  return _creativeRoot(
+    lang,
+    canvas,
+    Stack(
+      fit: StackFit.expand,
+      children: [
+        Center(
+          child: Container(
+            width: h * 1.1,
+            height: h * 1.1,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [AppColors.gold.withValues(alpha: 0.22), AppColors.gold.withValues(alpha: 0)],
+              ),
+            ),
+          ),
+        ),
+        Center(
+          child: SizedBox(
+            width: h * 1.15,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: h * 0.26,
+                  height: h * 0.26,
+                  child: const CustomPaint(painter: _LogoPainter()),
+                ),
+                SizedBox(height: h * 0.05),
+                Text(
+                  t.name,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: _font,
+                    color: Colors.white,
+                    fontSize: h * 0.135,
+                    fontWeight: FontWeight.w700,
+                    height: 1.15,
+                  ),
+                ),
+                SizedBox(height: h * 0.025),
+                Text(
+                  t.tagline,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: _font,
+                    color: AppColors.gold,
+                    fontSize: h * 0.052,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Search result: the purpose in one line, then the real app on three phones.
+Widget _searchAsset(String lang, List<ui.Image> shots, List<bool> darkApps, Size canvas) {
+  final t = _creativeText[lang]!;
+  final h = canvas.height;
+  final centerW = h * 0.36;
+  final sideW = centerW * 0.88;
+  Widget phone(int i, double width) => _PhoneFrame(
+    width: width,
+    darkApp: darkApps[i],
+    child: RawImage(image: shots[i], fit: BoxFit.fill),
+  );
+  return _creativeRoot(
+    lang,
+    canvas,
+    Column(
+      children: [
+        SizedBox(height: h * 0.07),
+        // Text stays in the middle ~70% so narrower crops never cut it.
+        SizedBox(
+          width: h * 1.05,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              t.headline,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: _font,
+                color: Colors.white,
+                fontSize: h * 0.075,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(height: h * 0.015),
+        SizedBox(
+          width: h * 1.05,
+          child: Text(
+            t.sub,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: _font,
+              color: Colors.white.withValues(alpha: 0.8),
+              fontSize: h * 0.034,
+              fontWeight: FontWeight.w500,
+              height: 1.45,
+            ),
+          ),
+        ),
+        SizedBox(height: h * 0.05),
+        Expanded(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: OverflowBox(
+              alignment: Alignment.topCenter,
+              maxHeight: double.infinity,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(top: h * 0.06),
+                    child: phone(0, sideW),
+                  ),
+                  SizedBox(width: h * 0.05),
+                  phone(1, centerW),
+                  SizedBox(width: h * 0.05),
+                  Padding(
+                    padding: EdgeInsets.only(top: h * 0.06),
+                    child: phone(2, sideW),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 void main() {
   setUpAll(() async {
     await _loadFont(_font, [
@@ -723,49 +1181,126 @@ void main() {
 
   const targets = {
     'ios_6.9': (pixels: Size(1320, 2868), phone: 0.78),
+    'ios_6.3': (pixels: Size(1206, 2622), phone: 0.78),
+    'ios_duo': (pixels: Size(2007, 2853), phone: 0.52),
+    'ipad_13': (pixels: Size(2064, 2752), phone: 0.5),
     'android_phone': (pixels: Size(1080, 1920), phone: 0.64),
   };
 
-  for (final entry in targets.entries) {
-    final canvas = entry.value.pixels / 3;
-    for (final scene in _scenes) {
-      testWidgets('${entry.key} ${scene.file}', (tester) async {
+  for (final lang in ['ar', 'en', 'ur']) {
+    for (final entry in targets.entries) {
+      final canvas = entry.value.pixels / 3;
+      for (final scene in _scenes) {
+        testWidgets('$lang ${entry.key} ${scene.file}', (tester) async {
+          addTearDown(tester.view.reset);
+          _lang = lang;
+          await _render(
+            tester,
+            pixels: entry.value.pixels,
+            ratio: 3,
+            path: '$_langDir${entry.key}/${scene.file}.png',
+            build: (env) => _marketing(
+              scene,
+              _app(env, dark: scene.darkApp, home: scene.build(env)),
+              canvas,
+              phoneRatio: entry.value.phone,
+            ),
+            interact: scene.interact,
+          );
+        });
+      }
+      testWidgets('$lang ${entry.key} 07_languages', (tester) async {
         addTearDown(tester.view.reset);
+        _lang = lang;
+        tester.view.physicalSize = entry.value.pixels;
+        tester.view.devicePixelRatio = 3;
+        final shots = {for (final (code, _) in _slideLanguages) code: await _captureApp(tester, code)};
         await _render(
           tester,
           pixels: entry.value.pixels,
           ratio: 3,
-          path: '${entry.key}/${scene.file}.png',
-          build: (env) => _marketing(
-            scene,
-            _app(env, dark: scene.darkApp, home: scene.build(env)),
-            canvas,
-            phoneRatio: entry.value.phone,
-          ),
-          interact: scene.interact,
+          path: '$_langDir${entry.key}/07_languages.png',
+          build: (_) => _languagesSlide(shots, canvas, phoneRatio: entry.value.phone),
+        );
+        for (final image in shots.values) {
+          image.dispose();
+        }
+      });
+      testWidgets('$lang ${entry.key} 08_sadaqah', (tester) async {
+        addTearDown(tester.view.reset);
+        _lang = lang;
+        await _render(
+          tester,
+          pixels: entry.value.pixels,
+          ratio: 3,
+          path: '$_langDir${entry.key}/08_sadaqah.png',
+          build: (_) => _closingSlide(canvas),
         );
       });
     }
-    testWidgets('${entry.key} 07_sadaqah', (tester) async {
+  }
+
+  const creative = 'app_store_creative';
+  const headers = {
+    'header_5244x2950': (pixels: Size(5244, 2950), ratio: 4.0),
+    'header_3840x1646': (pixels: Size(3840, 1646), ratio: 3.0),
+  };
+  const searches = {
+    'search_3840x2560': (pixels: Size(3840, 2560), ratio: 3.0),
+    'search_1920x1280': (pixels: Size(1920, 1280), ratio: 1.5),
+  };
+  for (final lang in _creativeText.keys) {
+    for (final e in headers.entries) {
+      testWidgets('creative $lang ${e.key}', (tester) async {
+        addTearDown(tester.view.reset);
+        _lang = lang;
+        await _render(
+          tester,
+          pixels: e.value.pixels,
+          ratio: e.value.ratio,
+          path: '$creative/$lang/${e.key}.png',
+          build: (_) => _headerAsset(lang, e.value.pixels / e.value.ratio),
+        );
+      });
+    }
+    for (final e in searches.entries) {
+      testWidgets('creative $lang ${e.key}', (tester) async {
+        addTearDown(tester.view.reset);
+        _lang = lang;
+        tester.view.physicalSize = e.value.pixels;
+        tester.view.devicePixelRatio = e.value.ratio;
+        // Left to right: adhkar, the Today screen in front, the mushaf with recitation.
+        final darkApps = [false, false, true];
+        final shots = [
+          await _captureApp(tester, lang, home: (_) => DhikrListView(category: adhkarCategories.first)),
+          await _captureApp(tester, lang),
+          await _captureApp(tester, lang, dark: true, home: _scenes[1].build),
+        ];
+        await _render(
+          tester,
+          pixels: e.value.pixels,
+          ratio: e.value.ratio,
+          path: '$creative/$lang/${e.key}.png',
+          build: (_) => _searchAsset(lang, shots, darkApps, e.value.pixels / e.value.ratio),
+        );
+        for (final image in shots) {
+          image.dispose();
+        }
+      });
+    }
+  }
+
+  for (final lang in ['ar', 'en', 'ur']) {
+    testWidgets('$lang google play feature graphic', (tester) async {
       addTearDown(tester.view.reset);
+      _lang = lang;
       await _render(
         tester,
-        pixels: entry.value.pixels,
-        ratio: 3,
-        path: '${entry.key}/07_sadaqah.png',
-        build: (_) => _closingSlide(canvas),
+        pixels: const Size(1024, 500),
+        ratio: 2,
+        path: '${_langDir}android_phone/feature_graphic.png',
+        build: (env) => _featureGraphic(_app(env, dark: false, home: const HomeShell()), const Size(512, 250)),
       );
     });
   }
-
-  testWidgets('google play feature graphic', (tester) async {
-    addTearDown(tester.view.reset);
-    await _render(
-      tester,
-      pixels: const Size(1024, 500),
-      ratio: 2,
-      path: 'android_phone/feature_graphic.png',
-      build: (env) => _featureGraphic(_app(env, dark: false, home: const HomeShell()), const Size(512, 250)),
-    );
-  });
 }

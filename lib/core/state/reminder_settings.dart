@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum Reminder { suhoor, iftar, wird, morning, evening }
+enum Reminder { suhoor, iftar, wird, morning, evening, adhan }
 
 class ReminderSettings extends ChangeNotifier {
   ReminderSettings(this._prefs) {
@@ -35,6 +35,20 @@ class ReminderSettings extends ChangeNotifier {
 
   void toggle(Reminder r, bool value) {
     _prefs.setBool('n.${r.name}', value);
+    notifyListeners();
+  }
+
+  bool isAdhanOn(int prayer) => _prefs.getBool('n.adhan.$prayer') ?? true;
+
+  void toggleAdhan(int prayer, bool value) {
+    _prefs.setBool('n.adhan.$prayer', value);
+    notifyListeners();
+  }
+
+  bool get adhanSound => _prefs.getBool('n.adhanSound') ?? true;
+
+  void setAdhanSound(bool value) {
+    _prefs.setBool('n.adhanSound', value);
     notifyListeners();
   }
 
