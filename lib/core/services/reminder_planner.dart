@@ -1,5 +1,6 @@
 import '../state/khatma_controller.dart';
 import '../state/prayer_controller.dart';
+import '../state/prayer_stage.dart';
 import '../state/reminder_settings.dart';
 import '../utils/arabic.dart';
 import '../utils/hijri_date.dart';
@@ -29,6 +30,15 @@ class PlannedReminder {
 /// iOS keeps at most 64 pending notifications per app.
 const maxPlannedReminders = 60;
 
+/// Android has no such limit; this only keeps scheduling quick.
+const maxPlannedRemindersAndroid = 180;
+
+/// Where room is short, the alerts before adhan and iqama are planned only this
+/// far ahead, so that they never push out the adhan itself.
+const _extrasWindow = Duration(hours: 48);
+
+const _idsPerDay = 40;
+
 List<PlannedReminder> planReminders({
   required DateTime now,
   required ReminderSettings settings,
@@ -36,6 +46,7 @@ List<PlannedReminder> planReminders({
   required KhatmaController khatma,
   required int hijriOffset,
   int days = 10,
+  int limit = maxPlannedReminders,
 }) {
   if (!settings.enabled) return const [];
   final t = AppLang.tr;
@@ -62,7 +73,7 @@ List<PlannedReminder> planReminders({
       if (!settings.isOn(type) || !at.isAfter(now)) return;
       result.add(
         PlannedReminder(
-          id: d * 20 + type.index + slot,
+          id: d * _idsPerDay + type.index + slot,
           type: type,
           at: at,
           title: title,
@@ -77,13 +88,40 @@ List<PlannedReminder> planReminders({
     final iftarReplacesMaghrib = ramadan && settings.isOn(Reminder.iftar);
     const maghribIndex = 3;
 
+    final times = prayer.timesFor(day).where((p) => p.prayer != Prayer.sunrise).toList();
     if (adhanOn) {
-      final times = prayer.timesFor(day).where((p) => p.prayer != Prayer.sunrise).toList();
       for (var i = 0; i < times.length; i++) {
         if (!settings.isAdhanOn(i) || (i == maghribIndex && iftarReplacesMaghrib)) continue;
         final p = times[i];
         add(Reminder.adhan, p.time, t.adhanTitle(p.name), t.adhanBody(p.name), 'prayer', slot: i, adhan: sound);
       }
+    }
+
+    for (var i = 0; i < times.length; i++) {
+      if (!settings.isAdhanOn(i)) continue;
+      final p = times[i];
+      final before = settings.minutesBefore(Reminder.beforeAdhan);
+      add(
+        Reminder.beforeAdhan,
+        p.time.subtract(Duration(minutes: before)),
+        t.beforeAdhanTitle(before, arNum(before), p.name),
+        t.beforeAdhanBody(formatTime(p.time)),
+        'prayer',
+        slot: 13 + i,
+      );
+
+      final alert = settings.iqamaAlertAt(i, p.time);
+      // The Friday prayer follows the khutbah, not a set iqama.
+      if (alert == null || isFridayPrayer(p.prayer, day)) continue;
+      final left = settings.minutesBefore(Reminder.beforeIqama);
+      add(
+        Reminder.beforeIqama,
+        alert,
+        t.beforeIqamaTitle(left, arNum(left), p.name),
+        t.beforeIqamaBody(formatTime(p.time.add(Duration(minutes: settings.iqamaDelay(i))))),
+        'prayer',
+        slot: 22 + i,
+      );
     }
 
     if (ramadan) {
@@ -128,7 +166,7 @@ List<PlannedReminder> planReminders({
       final doneToday = d == 0 && !khatma.notStartedYet && khatma.todayRatio >= 1;
       if (inPlan && !doneToday) {
         final body = d == 0 && !khatma.notStartedYet
-            ? t.wirdBodyPages(arNum(khatma.todayFromPage), arNum(khatma.todayToPage))
+            ? khatma.wirdPages(t, t.wirdBodyPages)
             : t.wirdBodyGeneric;
         add(
           Reminder.wird,
@@ -142,5 +180,13 @@ List<PlannedReminder> planReminders({
   }
 
   result.sort((a, b) => a.at.compareTo(b.at));
-  return result.length > maxPlannedReminders ? result.sublist(0, maxPlannedReminders) : result;
+  if (result.length <= limit) return result;
+  final end = now.add(_extrasWindow);
+  final kept = result.where((r) => !_isExtra(r.type) || r.at.isBefore(end)).toList();
+  if (kept.length <= limit) return kept;
+  final extras = kept.where((r) => _isExtra(r.type)).length;
+  var room = limit - extras;
+  return kept.where((r) => _isExtra(r.type) || room-- > 0).toList();
 }
+
+bool _isExtra(Reminder r) => r == Reminder.beforeAdhan || r == Reminder.beforeIqama;

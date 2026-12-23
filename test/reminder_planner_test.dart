@@ -106,7 +106,7 @@ void main() {
 
   test('widget events are upcoming and ordered', () {
     final now = DateTime.now();
-    final events = widgetEvents(now: now, prayer: prayer, hijriOffset: 0);
+    final events = widgetEvents(now: now, prayer: prayer, reminders: reminders, hijriOffset: 0);
     expect(events, isNotEmpty);
     expect(events.every((e) => e.at.isAfter(now)), isTrue);
     for (var i = 1; i < events.length; i++) {

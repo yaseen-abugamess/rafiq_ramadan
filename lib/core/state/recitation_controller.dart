@@ -166,7 +166,7 @@ class RecitationController extends ChangeNotifier {
       if (_loading) return;
       final last = _tracks.isEmpty ? null : _tracks.last.ayah;
       if (_wird != null && last != null) {
-        if (_markHeard(_tracks.length - 1) || last == _wird!.end) {
+        if (_markHeard(_tracks.length - 1) || _wird!.isLast(last)) {
           stop();
         } else {
           _play(last.next.surah, last.next.verse);

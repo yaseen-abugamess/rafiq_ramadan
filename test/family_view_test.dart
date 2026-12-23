@@ -22,6 +22,7 @@ import 'package:rafiq_ramadan/features/khatma/view/completion_card.dart';
 import 'package:rafiq_ramadan/features/khatma/view/khatma_view.dart';
 import 'package:rafiq_ramadan/features/ramadan/view/last_ten_view.dart';
 import 'package:rafiq_ramadan/features/ramadan/view/taraweeh_view.dart';
+import 'package:rafiq_ramadan/features/reminders/view/reminders_view.dart';
 import 'package:rafiq_ramadan/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -61,6 +62,7 @@ void main() {
       family.assign(shared, {1, 2, 3}, 'عبد الرحمن بن عبد الله');
       family.setDone(shared, 1, true);
       final downloads = AudioDownloadManager(prefs);
+      final reminders = ReminderSettings(prefs);
 
       Future<void> show(Widget home) async {
         await tester.pumpWidget(
@@ -71,7 +73,7 @@ void main() {
             prayer: PrayerController(prefs),
             recitation: RecitationController(prefs, downloads),
             downloads: downloads,
-            reminders: ReminderSettings(prefs),
+            reminders: reminders,
             notifications: NotificationService(onTap: (_) {}),
             tasbeeh: TasbeehController(prefs),
             lastTen: LastTenController(prefs),
@@ -95,6 +97,29 @@ void main() {
       await tester.pump();
       expect(find.byIcon(Icons.headphones), findsOneWidget);
       expect(tester.takeException(), isNull);
+      await khatma.reset();
+      await show(const KhatmaView());
+      await tester.tap(find.text(AppLang.tr.khatmaCountOther));
+      await tester.pump();
+      FilledButton start() => tester.widget(find.byType(FilledButton, skipOffstage: false));
+      Future<void> type(String text) async {
+        await tester.enterText(find.byType(TextField).first, text);
+        await tester.pump();
+        await tester.scrollUntilVisible(find.byType(FilledButton), 200, scrollable: find.byType(Scrollable).first);
+        expect(tester.takeException(), isNull);
+      }
+
+      await type('١١');
+      expect(start().onPressed, isNull);
+      await tester.scrollUntilVisible(
+        find.text(AppLang.tr.khatmaCountMax(arNum(10))),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await type('١٠');
+      start().onPressed!();
+      await tester.pump();
+      expect(khatma.plan!.count, 10);
       await show(const FamilyKhatmaListView());
       await show(CompletionCardView(dedication: 'والدي رحمه الله وأموات المسلمين أجمعين', family: true));
       await show(FamilyKhatmaDetailView(id: shared.id));
@@ -104,6 +129,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.byIcon(Icons.send_outlined), findsOneWidget);
+
+      reminders.setEnabled(true);
+      await show(const RemindersView());
+      for (var i = 0; i < 6; i++) {
+        await tester.drag(find.byType(ListView), const Offset(0, -350));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      }
 
       await show(const LastTenView());
       await tester.drag(find.byType(ListView), const Offset(0, -600));

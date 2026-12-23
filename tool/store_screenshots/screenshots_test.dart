@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rafiq_ramadan/core/data/city_finder.dart';
 import 'package:rafiq_ramadan/core/data/quran_repository.dart';
 import 'package:rafiq_ramadan/core/services/notification_service.dart';
 import 'package:rafiq_ramadan/core/state/app_scope.dart';
@@ -16,6 +17,7 @@ import 'package:rafiq_ramadan/core/state/family_khatma_controller.dart';
 import 'package:rafiq_ramadan/core/state/khatma_controller.dart';
 import 'package:rafiq_ramadan/core/state/last_ten_controller.dart';
 import 'package:rafiq_ramadan/core/state/prayer_controller.dart';
+import 'package:rafiq_ramadan/core/state/prayer_stage.dart';
 import 'package:rafiq_ramadan/core/state/recitation_controller.dart';
 import 'package:rafiq_ramadan/core/state/reminder_settings.dart';
 import 'package:rafiq_ramadan/core/state/settings_controller.dart';
@@ -28,6 +30,7 @@ import 'package:rafiq_ramadan/core/utils/hijri_date.dart';
 import 'package:rafiq_ramadan/features/adhkar/data/adhkar_data.dart';
 import 'package:rafiq_ramadan/features/adhkar/view/dhikr_list_view.dart';
 import 'package:rafiq_ramadan/features/downloads/view/downloads_view.dart';
+import 'package:rafiq_ramadan/features/family/view/family_khatma_view.dart';
 import 'package:rafiq_ramadan/features/mushaf/view/mushaf_reader_view.dart';
 import 'package:rafiq_ramadan/features/reminders/view/reminders_view.dart';
 import 'package:rafiq_ramadan/features/shell/home_shell.dart';
@@ -54,7 +57,17 @@ const _copy = <String, Map<String, (String, String, String)>>{
     'en': ('Today', 'Your Ramadan on one screen', "Iftar countdown, today's wird and an authentic dua"),
     'ur': ('آج', 'آپ کا رمضان ایک اسکرین پر', 'افطار کی الٹی گنتی، آج کا ورد اور مستند دعا'),
   },
-  '02_mushaf': {
+  '02_countdown': {
+    'ar': ('عدّاد رمضان', 'رمضان يقترب', 'عدّ تنازلي لرمضان، وللأذان والإقامة في مدينتك'),
+    'en': ('Ramadan countdown', 'Ramadan is near', 'Count down to Ramadan, and to the adhan and iqama in your city'),
+    'ur': ('رمضان کی گنتی', 'رمضان قریب ہے', 'رمضان کی الٹی گنتی، اور آپ کے شہر میں اذان و اقامت کی بھی'),
+  },
+  '05_family': {
+    'ar': ('ختمة العائلة', 'اختموا معًا', 'وزّعوا الأجزاء الثلاثين برابط أو رمز QR، بلا حسابات'),
+    'en': ('Family khatma', 'Finish it together', 'Share out the 30 juz with a link or QR code, no accounts'),
+    'ur': ('خاندانی ختم', 'مل کر ختم کریں', 'تیس پارے لنک یا QR کوڈ سے بانٹیں، بغیر اکاؤنٹ'),
+  },
+  '03_mushaf': {
     'ar': ('المصحف والتلاوة', 'تلاوة تتبعها عيناك', '١٢ قارئاً مع تظليل الآية وتقليب الصفحة تلقائياً'),
     'en': (
       'Quran & recitation',
@@ -63,27 +76,27 @@ const _copy = <String, Map<String, (String, String, String)>>{
     ),
     'ur': ('قرآن اور تلاوت', 'ہر آیت کے ساتھ ساتھ', '12 قاری، آیت نمایاں اور صفحہ خود بخود پلٹتا ہے'),
   },
-  '03_khatma': {
+  '04_khatma': {
     'ar': ('ختمتي', 'ختمتك بخطة ذكية', 'إن فاتك يوم، نعيد توزيع الورد تلقائياً'),
     'en': ('My Khatma', 'A smart khatma plan', 'Miss a day and your wird is redistributed automatically'),
     'ur': ('میرا ختم', 'ختم کا سمارٹ منصوبہ', 'دن رہ جائے تو ورد خود بخود دوبارہ تقسیم ہو جاتا ہے'),
   },
-  '04_adhkar': {
+  '07_adhkar': {
     'ar': ('الأذكار', 'أذكار بمصادرها', 'من القرآن والسنة الصحيحة، مع عدّاد لكل ذكر'),
     'en': ('Adhkar', 'Adhkar with their sources', 'From the Quran and authentic Sunnah, with a counter for each'),
     'ur': ('اذکار', 'حوالوں کے ساتھ اذکار', 'قرآن اور صحیح سنت سے، ہر ذکر کے لیے کاؤنٹر کے ساتھ'),
   },
-  '05_reminders': {
-    'ar': ('التذكيرات', 'لا يفوتك أذان ولا إفطار', 'الأذان والسحور والإفطار في وقتها حسب موقعك'),
-    'en': ('Reminders', 'Never miss the adhan or iftar', 'Adhan, suhoor and iftar on time for your location'),
-    'ur': ('یاد دہانیاں', 'نہ اذان چھوٹے نہ افطار', 'آپ کی لوکیشن کے مطابق بروقت اذان، سحری اور افطار'),
+  '06_reminders': {
+    'ar': ('الأذان والإقامة', 'لا تفوتك الجماعة', 'تنبيه قبل الأذان وقبل الإقامة، بالمدة التي تختارها'),
+    'en': ('Adhan & iqama', 'Be on time for prayer', 'Alerts before the adhan and the iqama, as early as you like'),
+    'ur': ('اذان اور اقامت', 'جماعت نہ چھوٹے', 'اذان اور اقامت سے پہلے اطلاع، جتنی دیر پہلے آپ چاہیں'),
   },
-  '06_offline': {
+  '09_offline': {
     'ar': ('بدون إنترنت', 'استمع في أي مكان', 'حمّل السور بصوت قارئك المفضّل'),
     'en': ('Offline', 'Listen anywhere', "Download surahs in your favourite reciter's voice"),
     'ur': ('آف لائن', 'کہیں بھی سنیں', 'اپنے پسندیدہ قاری کی آواز میں سورتیں ڈاؤن لوڈ کریں'),
   },
-  '07_languages': {
+  '08_languages': {
     'ar': ('ثلاث لغات', 'بلغتك التي تفضّلها', 'العربية والإنجليزية والأردية، ويتبع لغة جهازك تلقائياً'),
     'en': (
       'Three languages',
@@ -154,11 +167,19 @@ class _Env {
   );
 }
 
-Future<_Env> _makeEnv({String? lang}) async {
+/// Places in the same time zone. The first one where the wanted stage is on now is used, so that
+/// the countdown in the pictures does not depend on when they are made.
+const _places = [(21.4225, 39.8262), (24.468, 39.611), (24.71, 46.67), (31.95, 35.93), (26.42, 50.09)];
+
+Future<_Env> _makeEnv({String? lang, bool beforeRamadan = false}) async {
   final today = dateOnly(DateTime.now());
   final ramadanStart = dateOnly(HijriDate.nextRamadanStart(0));
   final inRamadan = HijriDate(0).isRamadan;
-  final offset = inRamadan ? 0 : ramadanStart.difference(today).inDays + 11;
+  final offset = beforeRamadan
+      ? (inRamadan ? -45 : 0)
+      : inRamadan
+      ? 0
+      : ramadanStart.difference(today).inDays + 11;
 
   SharedPreferences.setMockInitialValues({
     'language': lang ?? _lang,
@@ -170,7 +191,7 @@ Future<_Env> _makeEnv({String? lang}) async {
     'p.lng': 39.8262,
     'n.enabled': true,
     'n.suhoorMinutes': 45,
-    'k.start': today.subtract(const Duration(days: 11)).toIso8601String(),
+    if (!beforeRamadan) 'k.start': today.subtract(const Duration(days: 11)).toIso8601String(),
     'k.count': 1,
     'k.days': 30,
     'k.dedication': _tr(const {'ar': 'والدي رحمه الله', 'en': 'my late father', 'ur': 'میرے مرحوم والد'}),
@@ -192,14 +213,39 @@ Future<_Env> _makeEnv({String? lang}) async {
   final downloads = AudioDownloadManager(prefs);
   await downloads.init(root: root);
 
+  final settings = SettingsController(prefs);
+  final reminders = ReminderSettings(prefs);
+  final wanted = beforeRamadan ? {StageKind.iqama, StageKind.adhan} : {StageKind.iftar, StageKind.imsak};
+  var place = _places.first;
+  for (final p in _places) {
+    await prefs.setDouble('p.lat', p.$1);
+    await prefs.setDouble('p.lng', p.$2);
+    final stage = prayerStages(
+      now: DateTime.now(),
+      prayer: PrayerController(prefs),
+      reminders: reminders,
+      hijriOffset: offset,
+    ).first;
+    if (wanted.contains(stage.kind)) {
+      place = p;
+      break;
+    }
+  }
+  await prefs.setDouble('p.lat', place.$1);
+  await prefs.setDouble('p.lng', place.$2);
+  final prayer = PrayerController(prefs);
+  // The city name is loaded from the bundled list.
+  await CityFinder.load();
+  await Future<void>.delayed(const Duration(milliseconds: 20));
+
   return _Env(
-    settings: SettingsController(prefs),
+    settings: settings,
     khatma: KhatmaController(prefs),
     family: FamilyKhatmaController(prefs),
-    prayer: PrayerController(prefs),
+    prayer: prayer,
     recitation: RecitationController(prefs, downloads),
     downloads: downloads,
-    reminders: ReminderSettings(prefs),
+    reminders: reminders,
     notifications: NotificationService(onTap: (_) {}),
     tasbeeh: TasbeehController(prefs),
     lastTen: LastTenController(prefs),
@@ -232,7 +278,15 @@ Widget _app(_Env env, {required bool dark, required Widget home}) {
 }
 
 class _Scene {
-  const _Scene({required this.file, required this.light, this.darkApp = false, required this.build, this.interact});
+  const _Scene({
+    required this.file,
+    required this.light,
+    this.darkApp = false,
+    this.beforeRamadan = false,
+    this.iosOnly = false,
+    required this.build,
+    this.interact,
+  });
 
   final String file;
   String get label => _copy[file]![_lang]!.$1;
@@ -240,14 +294,21 @@ class _Scene {
   String get subtitle => _copy[file]![_lang]!.$3;
   final bool light;
   final bool darkApp;
+  final bool beforeRamadan;
+
+  /// Google Play takes at most eight screenshots.
+  final bool iosOnly;
   final Widget Function(_Env env) build;
   final Future<void> Function(WidgetTester tester)? interact;
 }
 
+final _mushafScene = _scenes.firstWhere((s) => s.file == '03_mushaf');
+
 final _scenes = <_Scene>[
   _Scene(file: '01_today', light: false, build: (_) => const HomeShell()),
+  _Scene(file: '02_countdown', light: true, beforeRamadan: true, build: (_) => const HomeShell()),
   _Scene(
-    file: '02_mushaf',
+    file: '03_mushaf',
     light: true,
     darkApp: true,
     build: (env) {
@@ -255,9 +316,29 @@ final _scenes = <_Scene>[
       return MushafReaderView(initialPage: QuranRepository.pageOf(2, 183));
     },
   ),
-  _Scene(file: '03_khatma', light: false, build: (_) => const HomeShell(initialIndex: 3)),
+  _Scene(file: '04_khatma', light: false, build: (_) => const HomeShell(initialIndex: 3)),
   _Scene(
-    file: '04_adhkar',
+    file: '05_family',
+    light: true,
+    build: (env) {
+      final khatma = env.family.create(_tr(const {'ar': 'جدتي رحمها الله', 'en': 'Grandmother', 'ur': 'دادی جان مرحومہ'}));
+      final names = switch (_lang) {
+        'ar' => ['أحمد', 'فاطمة', 'يوسف', 'مريم'],
+        'ur' => ['احمد', 'فاطمہ', 'یوسف', 'مریم'],
+        _ => ['Ahmad', 'Fatimah', 'Yusuf', 'Maryam'],
+      };
+      for (final (i, name) in names.indexed) {
+        env.family.assign(khatma, {for (var j = 1; j <= 6; j++) i * 6 + j}, name);
+      }
+      for (final j in [1, 2, 3, 4, 5, 7, 8, 9, 13, 14, 19]) {
+        env.family.setDone(khatma, j, true);
+      }
+      return FamilyKhatmaDetailView(id: khatma.id);
+    },
+  ),
+  _Scene(file: '06_reminders', light: false, build: (_) => const RemindersView()),
+  _Scene(
+    file: '07_adhkar',
     light: true,
     build: (_) => DhikrListView(category: adhkarCategories.first),
     interact: (tester) async {
@@ -281,8 +362,7 @@ final _scenes = <_Scene>[
       await tester.pump(const Duration(milliseconds: 400));
     },
   ),
-  _Scene(file: '05_reminders', light: false, build: (_) => const RemindersView()),
-  _Scene(file: '06_offline', light: true, build: (_) => const DownloadsView()),
+  _Scene(file: '09_offline', light: true, iosOnly: true, build: (_) => const DownloadsView()),
 ];
 
 class _StarPainter extends CustomPainter {
@@ -623,7 +703,7 @@ Widget _marketing(_Scene scene, Widget app, Size canvas, {required double phoneR
   );
 }
 
-const _languagesScene = _Scene(file: '07_languages', light: true, build: _noApp);
+const _languagesScene = _Scene(file: '08_languages', light: true, build: _noApp);
 
 Widget _noApp(_Env _) => const SizedBox();
 
@@ -970,10 +1050,11 @@ Future<void> _render(
   required String path,
   required Widget Function(_Env env) build,
   Future<void> Function(WidgetTester tester)? interact,
+  bool beforeRamadan = false,
 }) async {
   tester.view.physicalSize = pixels;
   tester.view.devicePixelRatio = ratio;
-  final env = (await tester.runAsync(_makeEnv))!;
+  final env = (await tester.runAsync(() => _makeEnv(beforeRamadan: beforeRamadan)))!;
   final key = GlobalKey();
   await tester.pumpWidget(RepaintBoundary(key: key, child: build(env)));
   await tester.pump(const Duration(milliseconds: 500));
@@ -1385,7 +1466,9 @@ void main() {
   for (final lang in ['ar', 'en', 'ur']) {
     for (final entry in targets.entries) {
       final canvas = entry.value.pixels / 3;
+      final android = entry.key == 'android_phone';
       for (final scene in _scenes) {
+        if (android && scene.iosOnly) continue;
         testWidgets('$lang ${entry.key} ${scene.file}', (tester) async {
           addTearDown(tester.view.reset);
           _lang = lang;
@@ -1401,10 +1484,11 @@ void main() {
               phoneRatio: entry.value.phone,
             ),
             interact: scene.interact,
+            beforeRamadan: scene.beforeRamadan,
           );
         });
       }
-      testWidgets('$lang ${entry.key} 07_languages', (tester) async {
+      testWidgets('$lang ${entry.key} 08_languages', (tester) async {
         addTearDown(tester.view.reset);
         _lang = lang;
         tester.view.physicalSize = entry.value.pixels;
@@ -1414,21 +1498,22 @@ void main() {
           tester,
           pixels: entry.value.pixels,
           ratio: 3,
-          path: '$_langDir${entry.key}/07_languages.png',
+          path: '$_langDir${entry.key}/08_languages.png',
           build: (_) => _languagesSlide(shots, canvas, phoneRatio: entry.value.phone),
         );
         for (final image in shots.values) {
           image.dispose();
         }
       });
-      testWidgets('$lang ${entry.key} 08_sadaqah', (tester) async {
+      if (android) continue;
+      testWidgets('$lang ${entry.key} 10_sadaqah', (tester) async {
         addTearDown(tester.view.reset);
         _lang = lang;
         await _render(
           tester,
           pixels: entry.value.pixels,
           ratio: 3,
-          path: '$_langDir${entry.key}/08_sadaqah.png',
+          path: '$_langDir${entry.key}/10_sadaqah.png',
           build: (_) => _closingSlide(canvas),
         );
       });
@@ -1515,7 +1600,7 @@ void main() {
         final shots = [
           await _captureApp(tester, lang, home: (_) => DhikrListView(category: adhkarCategories.first)),
           await _captureApp(tester, lang),
-          await _captureApp(tester, lang, dark: true, home: _scenes[1].build),
+          await _captureApp(tester, lang, dark: true, home: _mushafScene.build),
         ];
         await _render(
           tester,

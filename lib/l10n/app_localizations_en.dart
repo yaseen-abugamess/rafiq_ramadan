@@ -1022,4 +1022,169 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Try again';
+
+  @override
+  String get khatmaCountOther => 'Other';
+
+  @override
+  String khatmaCountHint(String max) {
+    return 'Type a number up to $max';
+  }
+
+  @override
+  String wirdLong(String count, String from) {
+    return '$count pages, starting at page $from';
+  }
+
+  @override
+  String countdownTitle(String year) {
+    return 'Until Ramadan $year';
+  }
+
+  @override
+  String countdownUnit(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get countdownTomorrow => 'Ramadan is tomorrow';
+
+  @override
+  String get countdownTonight => 'Tonight is the first night of Ramadan';
+
+  @override
+  String countdownDate(String date) {
+    return 'Expected $date, subject to the moon sighting';
+  }
+
+  @override
+  String get countdownDua => 'O Allah, let us reach Ramadan';
+
+  @override
+  String get placeDefault => 'Makkah (default)';
+
+  @override
+  String placeNear(String city) {
+    return 'Near $city';
+  }
+
+  @override
+  String get placeUnknown => 'Your saved location';
+
+  @override
+  String placeUpdate(String place) {
+    return 'Prayer times for $place. Tap to update';
+  }
+
+  @override
+  String khatmaCountMax(String max) {
+    return 'The most is $max khatmas';
+  }
+
+  @override
+  String get beforeAdhan => 'Alert before adhan';
+
+  @override
+  String get beforeIqama => 'Alert before iqama';
+
+  @override
+  String minutesBefore(int n, String s) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$s minutes',
+      one: '1 minute',
+    );
+    return '$_temp0 before';
+  }
+
+  @override
+  String beforeAdhanTitle(int n, String s, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$s minutes',
+      one: '1 minute',
+    );
+    return '$name adhan in $_temp0';
+  }
+
+  @override
+  String beforeAdhanBody(String time) {
+    return 'The adhan is at $time';
+  }
+
+  @override
+  String beforeIqamaTitle(int n, String s, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$s minutes',
+      one: '1 minute',
+    );
+    return '$name iqama in $_temp0';
+  }
+
+  @override
+  String beforeIqamaBody(String time) {
+    return 'The iqama is at $time, as you set it';
+  }
+
+  @override
+  String get iqamaTimes => 'Time from adhan to iqama';
+
+  @override
+  String get iqamaTimesHint =>
+      'Set them as in your mosque. The Today page counts down to them. Friday Dhuhr has no iqama time.';
+
+  @override
+  String iqamaToday(String time, String alert) {
+    return 'Iqama $time, alert $alert';
+  }
+
+  @override
+  String get iqamaTooClose =>
+      'No alert: the iqama comes too soon after the adhan';
+
+  @override
+  String get prayersToAlert => 'Alert me for';
+
+  @override
+  String get alertsIosNote =>
+      'iPhone limits how many alerts an app can queue. Open the app at least every two days so the alerts before adhan and iqama keep coming.';
+
+  @override
+  String get lessMinutes => 'One minute less';
+
+  @override
+  String get moreMinutes => 'One minute more';
+
+  @override
+  String untilIqama(String name) {
+    return 'Time left until $name iqama';
+  }
+
+  @override
+  String prayerTimeNow(String name) {
+    return 'Time for $name prayer';
+  }
+
+  @override
+  String get fridayPrayerTime => 'Time for Friday prayer';
+
+  @override
+  String iqamaAt(String time) {
+    return 'Iqama $time';
+  }
+
+  @override
+  String adhanAt(String time) {
+    return 'Adhan $time';
+  }
 }

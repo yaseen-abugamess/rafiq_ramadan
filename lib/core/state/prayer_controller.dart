@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/city_finder.dart';
 import '../utils/arabic.dart';
 
 enum Prayer {
@@ -43,6 +44,7 @@ class PrayerController extends ChangeNotifier {
     _lat = _prefs.getDouble('p.lat') ?? 21.4225;
     _lng = _prefs.getDouble('p.lng') ?? 39.8262;
     _hasLocation = _prefs.containsKey('p.lat');
+    _findCity();
   }
 
   final SharedPreferences _prefs;
@@ -51,9 +53,29 @@ class PrayerController extends ChangeNotifier {
   late double _lng;
   late bool _hasLocation;
   bool _locating = false;
+  CityMatch? _city;
 
   bool get hasLocation => _hasLocation;
   bool get locating => _locating;
+
+  /// Where the prayer times are calculated for.
+  String get placeName {
+    final t = AppLang.tr;
+    if (!_hasLocation) return t.placeDefault;
+    final city = _city;
+    if (city == null) return t.placeUnknown;
+    return city.near ? t.placeNear(city.name) : city.name;
+  }
+
+  Future<void> _findCity() async {
+    if (!_hasLocation) return;
+    try {
+      _city = (await CityFinder.load()).find(_lat, _lng);
+      notifyListeners();
+    } catch (_) {
+      // The times are right without a name.
+    }
+  }
 
   PrayerTimes _timesFor(DateTime day) {
     return PrayerTimes(
@@ -81,14 +103,6 @@ class PrayerController extends ChangeNotifier {
   DateTime maghrib(DateTime day) => _timesFor(day).maghrib.toLocal();
   DateTime asr(DateTime day) => _timesFor(day).asr.toLocal();
 
-  PrayerTime nextPrayer() {
-    final now = DateTime.now();
-    for (final p in today()) {
-      if (p.prayer != Prayer.sunrise && p.time.isAfter(now)) return p;
-    }
-    return PrayerTime(Prayer.fajr, fajr(now.add(const Duration(days: 1))));
-  }
-
   Future<String?> locate() async {
     _locating = true;
     notifyListeners();
@@ -109,6 +123,7 @@ class PrayerController extends ChangeNotifier {
       _lat = pos.latitude;
       _lng = pos.longitude;
       _hasLocation = true;
+      await _findCity();
       await _prefs.setDouble('p.lat', _lat);
       await _prefs.setDouble('p.lng', _lng);
       return null;

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 
@@ -58,7 +59,8 @@ class AppSync with WidgetsBindingObserver {
       prayer: prayer,
       khatma: khatma,
       hijriOffset: settings.hijriOffset,
+      limit: Platform.isAndroid ? maxPlannedRemindersAndroid : maxPlannedReminders,
     ));
-    await widget.update(prayer: prayer, khatma: khatma, hijriOffset: settings.hijriOffset);
+    await widget.update(prayer: prayer, reminders: reminders, khatma: khatma, hijriOffset: settings.hijriOffset);
   }
 }

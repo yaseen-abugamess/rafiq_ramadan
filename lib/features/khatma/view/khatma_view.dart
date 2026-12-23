@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/state/app_scope.dart';
 import '../../../core/state/khatma_controller.dart';
@@ -34,7 +35,11 @@ class _KhatmaSetup extends StatefulWidget {
 }
 
 class _KhatmaSetupState extends State<_KhatmaSetup> {
-  int _count = 1;
+  static const _presets = [1, 2, 3];
+  static const _other = 0;
+
+  int _choice = 1;
+  final _custom = TextEditingController();
   int _days = 30;
   bool _fromRamadan = true;
   final _dedication = TextEditingController();
@@ -42,8 +47,18 @@ class _KhatmaSetupState extends State<_KhatmaSetup> {
   @override
   void dispose() {
     _dedication.dispose();
+    _custom.dispose();
     super.dispose();
   }
+
+  /// Null until a usable number is typed.
+  int? get _count {
+    if (_choice != _other) return _choice;
+    final n = _typed;
+    return n > 0 && n <= KhatmaPlan.maxCount ? n : null;
+  }
+
+  int get _typed => int.tryParse(westernDigits(_custom.text)) ?? 0;
 
   DateTime _startDate(int hijriOffset) {
     if (!_fromRamadan) return dateOnly(DateTime.now());
@@ -55,10 +70,13 @@ class _KhatmaSetupState extends State<_KhatmaSetup> {
     final theme = Theme.of(context);
     final scope = AppScope.of(context);
     final start = _startDate(scope.settings.hijriOffset);
-    final pagesPerDay = (604 * _count / _days).ceil();
+    final count = _count;
+    final pagesPerDay = (604 * (count ?? 0) / _days).ceil();
     final t = context.l10n;
 
     return ListView(
+      // The iOS number pad has no key that closes it.
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       children: [
         Text(t.khatmaSetupTitle, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
@@ -67,12 +85,36 @@ class _KhatmaSetupState extends State<_KhatmaSetup> {
         const SizedBox(height: 24),
         _Label(t.khatmaCount),
         SegmentedButton<int>(
+          showSelectedIcon: false,
           segments: [
-            for (final c in [1, 2, 3]) ButtonSegment(value: c, label: Text(arNum(c))),
+            for (final c in _presets) ButtonSegment(value: c, label: Text(arNum(c))),
+            ButtonSegment(value: _other, label: Text(t.khatmaCountOther)),
           ],
-          selected: {_count},
-          onSelectionChanged: (s) => setState(() => _count = s.first),
+          selected: {_choice},
+          onSelectionChanged: (s) => setState(() => _choice = s.first),
         ),
+        if (_choice == _other) ...[
+          const SizedBox(height: 12),
+          TextField(
+            controller: _custom,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            // Digits from Arabic and Urdu keyboards too.
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp('[0-9٠-٩۰-۹]')),
+              LengthLimitingTextInputFormatter(2),
+            ],
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: t.khatmaCountHint(arNum(KhatmaPlan.maxCount)),
+              errorText: _typed > KhatmaPlan.maxCount ? t.khatmaCountMax(arNum(KhatmaPlan.maxCount)) : null,
+              prefixIcon: const Icon(Icons.edit_outlined),
+              filled: true,
+              fillColor: theme.colorScheme.surface,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+            ),
+          ),
+        ],
         const SizedBox(height: 20),
         _Label(t.planDuration),
         SegmentedButton<int>(
@@ -111,30 +153,33 @@ class _KhatmaSetupState extends State<_KhatmaSetup> {
           ),
         ),
         const SizedBox(height: 24),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.gold.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.auto_stories, color: AppColors.gold),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  t.dailyWirdEstimate(arNum(pagesPerDay), arNum((pagesPerDay / 20).toStringAsFixed(1))),
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+        if (count != null)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.gold.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.auto_stories, color: AppColors.gold),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    t.dailyWirdEstimate(arNum(pagesPerDay), arNum((pagesPerDay / 20).toStringAsFixed(1))),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
         const SizedBox(height: 20),
         FilledButton(
-          onPressed: () => scope.khatma.start(
-            KhatmaPlan(count: _count, days: _days, startDate: start, dedication: _dedication.text.trim()),
-          ),
+          onPressed: count == null
+              ? null
+              : () => scope.khatma.start(
+                  KhatmaPlan(count: count, days: _days, startDate: start, dedication: _dedication.text.trim()),
+                ),
           child: Text(t.startPlan),
         ),
         const SizedBox(height: 24),
@@ -224,7 +269,13 @@ class _KhatmaProgress extends StatelessWidget {
                         t.percent(arNum((khatma.overallRatio * 100).floor())),
                         style: theme.textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w800),
                       ),
-                      Text(t.pagesProgress(arNum(khatma.progress), arNum(plan.totalPages))),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(t.pagesProgress(arNum(khatma.progress), arNum(plan.totalPages))),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -268,7 +319,7 @@ class _KhatmaProgress extends StatelessWidget {
                 children: [
                   Text(t.todaysWird, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 6),
-                  Text(t.pageRange(arNum(khatma.todayFromPage), arNum(khatma.todayToPage))),
+                  Text(khatma.wirdPages(t, t.pageRange)),
                   const SizedBox(height: 12),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
@@ -340,7 +391,10 @@ class _Stat extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
           child: Column(
             children: [
-              Text(value, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(value, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              ),
               const SizedBox(height: 4),
               Text(label, textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
             ],

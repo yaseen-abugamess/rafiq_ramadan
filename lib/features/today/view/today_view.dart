@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/state/app_scope.dart';
+import '../../../core/state/prayer_stage.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/arabic.dart';
@@ -15,6 +16,7 @@ import '../../mushaf/view/surah_list_view.dart';
 import '../../ramadan/view/last_ten_view.dart';
 import '../../ramadan/view/taraweeh_view.dart';
 import '../../reminders/view/reminders_view.dart';
+import 'ramadan_countdown_card.dart';
 import 'settings_sheet.dart';
 import '../../adhkar/data/adhkar_l10n.dart';
 
@@ -39,21 +41,19 @@ class TodayView extends StatelessWidget {
             children: [
               _Header(hijri: hijri),
               const SizedBox(height: 16),
-              _CountdownCard(isRamadan: hijri.isRamadan),
-              if (!scope.prayer.hasLocation) ...[
+              const _CountdownCard(),
+              if (!hijri.isRamadan) ...[
                 const SizedBox(height: 12),
-                const _LocationPrompt(),
+                _RamadanCountdown(hijri: hijri, tonightIsRamadan: begunNightOf(scope).isRamadan),
               ],
+              if (!scope.prayer.hasLocation) ...[const SizedBox(height: 12), const _LocationPrompt()],
               if (hijri.isLastTen || begunNightOf(scope).isLastTen) ...[
                 const SizedBox(height: 12),
                 const _LastTenBanner(),
               ],
               const SizedBox(height: 12),
               _WirdCard(onOpenKhatma: onOpenKhatma),
-              if (tonight.isRamadan) ...[
-                const SizedBox(height: 12),
-                _TaraweehCard(tonight: tonight),
-              ],
+              if (tonight.isRamadan) ...[const SizedBox(height: 12), _TaraweehCard(tonight: tonight)],
               const SizedBox(height: 12),
               const _AdhkarShortcut(),
               const SizedBox(height: 12),
@@ -98,10 +98,7 @@ class _Header extends StatelessWidget {
                 style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 2),
-              Text(
-                hijri.label,
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
+              Text(hijri.label, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ],
           ),
         ),
@@ -116,9 +113,7 @@ class _Header extends StatelessWidget {
 }
 
 class _CountdownCard extends StatefulWidget {
-  const _CountdownCard({required this.isRamadan});
-
-  final bool isRamadan;
+  const _CountdownCard();
 
   @override
   State<_CountdownCard> createState() => _CountdownCardState();
@@ -139,32 +134,18 @@ class _CountdownCardState extends State<_CountdownCard> {
     super.dispose();
   }
 
-  ({String label, DateTime target, String caption}) _event() {
-    final prayer = AppScope.of(context).prayer;
-    final t = context.l10n;
-    final now = DateTime.now();
-    if (widget.isRamadan) {
-      final fajr = prayer.fajr(now);
-      final maghrib = prayer.maghrib(now);
-      if (now.isBefore(fajr)) {
-        return (label: t.untilImsak, target: fajr, caption: '${t.prayerFajr} ${formatTime(fajr)}');
-      }
-      if (now.isBefore(maghrib)) {
-        return (label: t.untilIftar, target: maghrib, caption: '${t.prayerMaghrib} ${formatTime(maghrib)}');
-      }
-      final next = prayer.fajr(now.add(const Duration(days: 1)));
-      return (label: t.untilImsak, target: next, caption: '${t.prayerFajr} ${formatTime(next)}');
-    }
-    final next = prayer.nextPrayer();
-    return (label: t.nextPrayer(next.name), target: next.time, caption: formatTime(next.time));
-  }
-
   @override
   Widget build(BuildContext context) {
-    final prayer = AppScope.of(context).prayer;
-    final event = _event();
-    final times = prayer.today();
-    final next = prayer.nextPrayer();
+    final scope = AppScope.of(context);
+    final now = DateTime.now();
+    final times = scope.prayer.timesFor(now);
+    final stage = prayerStages(
+      now: now,
+      prayer: scope.prayer,
+      reminders: scope.reminders,
+      hijriOffset: scope.settings.hijriOffset,
+    ).first;
+    final target = stage.target;
 
     return Container(
       decoration: BoxDecoration(
@@ -178,22 +159,41 @@ class _CountdownCardState extends State<_CountdownCard> {
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
       child: Column(
         children: [
-          Text(event.label, style: const TextStyle(color: Colors.white70, fontSize: 15)),
-          const SizedBox(height: 8),
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: Text(
-              formatCountdown(event.target.difference(DateTime.now())),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 40,
-                fontWeight: FontWeight.w800,
-                fontFeatures: [FontFeature.tabularFigures()],
+          const _PlaceChip(),
+          const SizedBox(height: 12),
+          if (target != null) ...[
+            Text(
+              stage.label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white70, fontSize: 15),
+            ),
+            const SizedBox(height: 8),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                formatCountdown(target.difference(now)),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 40,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
               ),
             ),
-          ),
+          ] else
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Text(
+                stage.label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800),
+              ),
+            ),
           const SizedBox(height: 4),
-          Text(event.caption, style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w600)),
+          Text(
+            stage.caption,
+            style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 18),
           Row(
             children: [
@@ -203,14 +203,17 @@ class _CountdownCardState extends State<_CountdownCard> {
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     decoration: BoxDecoration(
-                      color: p.prayer == next.prayer && p.time == next.time
+                      color: p.prayer == stage.prayer && p.time == stage.adhan
                           ? Colors.white.withValues(alpha: 0.14)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Column(
                       children: [
-                        Text(p.name, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(p.name, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                        ),
                         const SizedBox(height: 4),
                         FittedBox(
                           child: Text(
@@ -230,6 +233,92 @@ class _CountdownCardState extends State<_CountdownCard> {
   }
 }
 
+/// The place the times are for; a tap updates it, after a journey for example.
+class _PlaceChip extends StatelessWidget {
+  const _PlaceChip();
+
+  @override
+  Widget build(BuildContext context) {
+    final prayer = AppScope.of(context).prayer;
+    final place = prayer.placeName;
+    return Semantics(
+      button: true,
+      label: context.l10n.placeUpdate(place),
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.white.withValues(alpha: 0.12),
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: prayer.locating ? null : () => _locate(context),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (prayer.locating)
+                    const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold),
+                    )
+                  else
+                    const Icon(Icons.location_on, size: 18, color: AppColors.gold),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      place,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _locate(BuildContext context) async {
+  final prayer = AppScope.read(context).prayer;
+  final done = context.l10n.locationUpdated;
+  final error = await prayer.locate();
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error ?? '$done: ${prayer.placeName}')));
+}
+
+class _RamadanCountdown extends StatelessWidget {
+  const _RamadanCountdown({required this.hijri, required this.tonightIsRamadan});
+
+  final HijriDate hijri;
+  final bool tonightIsRamadan;
+
+  @override
+  Widget build(BuildContext context) {
+    final offset = AppScope.of(context).settings.hijriOffset;
+    final start = dateOnly(HijriDate.nextRamadanStart(offset));
+    final now = DateTime.now();
+    // Counted in UTC so that a clock change does not lose a day.
+    final days = DateTime.utc(
+      start.year,
+      start.month,
+      start.day,
+    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+    return RamadanCountdownCard(
+      days: tonightIsRamadan ? 0 : days,
+      start: start,
+      year: HijriDate.forDate(start, offset).year,
+      hijriDay: hijri.day,
+    );
+  }
+}
+
 class _LocationPrompt extends StatelessWidget {
   const _LocationPrompt();
 
@@ -244,14 +333,7 @@ class _LocationPrompt extends StatelessWidget {
         trailing: prayer.locating
             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
             : const Icon(Icons.chevron_right),
-        onTap: prayer.locating
-            ? null
-            : () async {
-                final error = await prayer.locate();
-                if (error != null && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
-                }
-              },
+        onTap: prayer.locating ? null : () => _locate(context),
       ),
     );
   }
@@ -350,7 +432,7 @@ class _WirdCard extends StatelessWidget {
                   ? context.l10n.planFinished
                   : khatma.notStartedYet
                   ? context.l10n.planStartsIn(-khatma.dayIndex, arNum(-khatma.dayIndex))
-                  : context.l10n.pageRange(arNum(khatma.todayFromPage), arNum(khatma.todayToPage)),
+                  : khatma.wirdPages(context.l10n, context.l10n.pageRange),
             ),
             if (active) ...[
               const SizedBox(height: 12),
@@ -392,7 +474,9 @@ class _TaraweehCard extends StatelessWidget {
         subtitle: Text(juz != null ? t.juzN(arNum(juz)) : t.pageRange(arNum(portion.from), arNum(portion.to))),
         trailing: Icon(portion.done ? Icons.check_circle : Icons.chevron_right),
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => TaraweehView(year: tonight.year, night: tonight.day)),
+          MaterialPageRoute(
+            builder: (_) => TaraweehView(year: tonight.year, night: tonight.day),
+          ),
         ),
       ),
     );
@@ -418,9 +502,7 @@ class _AdhkarShortcut extends StatelessWidget {
         title: Text(context.l10n.adhkarForNow),
         subtitle: Text(category.localizedTitle(context.l10n), style: const TextStyle(fontWeight: FontWeight.w700)),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => DhikrListView(category: category)),
-        ),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DhikrListView(category: category))),
       ),
     );
   }

@@ -7,6 +7,7 @@ import '../../../core/state/reminder_settings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/arabic.dart';
 import '../../../core/state/prayer_controller.dart';
+import '../../../l10n/app_localizations.dart';
 
 void openReminders(BuildContext context) {
   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RemindersView()));
@@ -82,9 +83,51 @@ class RemindersView extends StatelessWidget {
                 value: reminders.isOn(Reminder.adhan),
                 onChanged: (v) => reminders.toggle(Reminder.adhan, v),
               ),
-              if (on && reminders.isOn(Reminder.adhan)) ...[
+              if (on && reminders.isOn(Reminder.adhan))
+                SwitchListTile(
+                  secondary: const Icon(Icons.volume_up_outlined),
+                  title: Text(t.adhanSound),
+                  subtitle: Text(reminders.adhanSound ? t.adhanSoundOn : t.adhanSoundOff),
+                  value: reminders.adhanSound,
+                  onChanged: reminders.setAdhanSound,
+                ),
+              for (final (r, icon, title) in [
+                (Reminder.beforeAdhan, Icons.notification_important_outlined, t.beforeAdhan),
+                (Reminder.beforeIqama, Icons.groups_outlined, t.beforeIqama),
+              ]) ...[
+                _ReminderTile(
+                  enabled: on,
+                  icon: icon,
+                  title: title,
+                  subtitle: t.minutesBefore(reminders.minutesBefore(r), arNum(reminders.minutesBefore(r))),
+                  value: reminders.isOn(r),
+                  onChanged: (v) => reminders.toggle(r, v),
+                ),
+                if (on && reminders.isOn(r))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: _MinuteStepper(
+                        label: title,
+                        minutes: reminders.minutesBefore(r),
+                        max: ReminderSettings.maxBefore,
+                        onChanged: (m) => reminders.setMinutesBefore(r, m),
+                      ),
+                    ),
+                  ),
+              ],
+              // Also used by the Today card and the widget, so shown whether or not reminders are on.
+              const SizedBox(height: 8),
+              _IqamaTimes(reminders: reminders, prayer: scope.prayer),
+              if (on && [Reminder.adhan, Reminder.beforeAdhan, Reminder.beforeIqama].any(reminders.isOn)) ...[
+                const SizedBox(height: 12),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(t.prayersToAlert, style: const TextStyle(fontWeight: FontWeight.w600)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 4,
@@ -98,14 +141,17 @@ class RemindersView extends StatelessWidget {
                     ],
                   ),
                 ),
-                SwitchListTile(
-                  secondary: const Icon(Icons.volume_up_outlined),
-                  title: Text(t.adhanSound),
-                  subtitle: Text(reminders.adhanSound ? t.adhanSoundOn : t.adhanSoundOff),
-                  value: reminders.adhanSound,
-                  onChanged: reminders.setAdhanSound,
-                ),
               ],
+              if (on &&
+                  Platform.isIOS &&
+                  (reminders.isOn(Reminder.beforeAdhan) || reminders.isOn(Reminder.beforeIqama)))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  child: Text(
+                    t.alertsIosNote,
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, height: 1.7),
+                  ),
+                ),
               const SizedBox(height: 16),
               _Section(t.sectionRamadan),
               _ReminderTile(
@@ -232,6 +278,101 @@ class _ReminderTile extends StatelessWidget {
         onTap: onTap,
         trailing: Switch(value: value, onChanged: enabled ? onChanged : null),
       ),
+    );
+  }
+}
+
+/// How long after each adhan the iqama is, with today's result under it.
+class _IqamaTimes extends StatelessWidget {
+  const _IqamaTimes({required this.reminders, required this.prayer});
+
+  final ReminderSettings reminders;
+  final PrayerController prayer;
+
+  String _result(AppLocalizations t, int i, DateTime adhan) {
+    final iqama = formatTime(adhan.add(Duration(minutes: reminders.iqamaDelay(i))));
+    if (!reminders.enabled || !reminders.isOn(Reminder.beforeIqama) || !reminders.isAdhanOn(i)) return t.iqamaAt(iqama);
+    final alert = reminders.iqamaAlertAt(i, adhan);
+    return alert == null ? t.iqamaTooClose : t.iqamaToday(iqama, formatTime(alert));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, height: 1.6);
+    final times = prayer.today().where((p) => p.prayer != Prayer.sunrise).toList();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(t.iqamaTimes, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(t.iqamaTimesHint, style: small),
+            for (var i = 0; i < times.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(times[i].name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          Text(_result(t, i, times[i].time), style: small),
+                        ],
+                      ),
+                    ),
+                    _MinuteStepper(
+                      label: times[i].name,
+                      minutes: reminders.iqamaDelay(i),
+                      max: ReminderSettings.maxIqama,
+                      onChanged: (m) => reminders.setIqamaDelay(i, m),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MinuteStepper extends StatelessWidget {
+  const _MinuteStepper({required this.label, required this.minutes, required this.max, required this.onChanged});
+
+  final String label;
+  final int minutes;
+  final int max;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: '$label: ${t.lessMinutes}',
+          onPressed: minutes > 1 ? () => onChanged(minutes - 1) : null,
+          icon: const Icon(Icons.remove_circle_outline),
+        ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 44),
+          child: Text(
+            t.minutesShort(arNum(minutes)),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+        IconButton(
+          tooltip: '$label: ${t.moreMinutes}',
+          onPressed: minutes < max ? () => onChanged(minutes + 1) : null,
+          icon: const Icon(Icons.add_circle_outline),
+        ),
+      ],
     );
   }
 }

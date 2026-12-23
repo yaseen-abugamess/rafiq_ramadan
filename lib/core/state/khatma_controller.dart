@@ -1,11 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../data/quran_repository.dart';
 import '../utils/arabic.dart';
 
 class KhatmaPlan {
   const KhatmaPlan({required this.count, required this.days, required this.startDate, this.dedication = ''});
+
+  static const maxCount = 10;
 
   final int count;
   final int days;
@@ -81,6 +84,14 @@ class KhatmaController extends ChangeNotifier {
     _syncDay();
     return _toPage(_dayStartProgress + todayTarget);
   }
+
+  /// More than the whole mushaf in one day, where a page range would mislead.
+  bool get _wirdIsLong => todayTarget > QuranRepository.totalPages;
+
+  /// Today's pages in words. [range] is the wording for an ordinary day.
+  String wirdPages(AppLocalizations t, String Function(String from, String to) range) => _wirdIsLong
+      ? t.wirdLong(arNum(todayTarget), arNum(todayFromPage))
+      : range(arNum(todayFromPage), arNum(todayToPage));
 
   /// Pages of today's wird completed by listening rather than reading.
   int get listenedToday {

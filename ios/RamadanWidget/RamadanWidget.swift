@@ -9,9 +9,17 @@ private let greenLight = Color(red: 0.18, green: 0.35, blue: 0.31)
 private struct StoredEvent: Decodable {
   let l: String
   let c: String
+  /// Shown until then.
   let t: Double
+  /// Counted down to, 0 for no countdown. Missing in data saved by older versions, which count to `t`.
+  let d: Double?
 
   var date: Date { Date(timeIntervalSince1970: t / 1000) }
+
+  var target: Date? {
+    let time = d ?? t
+    return time > 0 ? Date(timeIntervalSince1970: time / 1000) : nil
+  }
 }
 
 struct RamadanEntry: TimelineEntry {
@@ -66,7 +74,7 @@ struct RamadanProvider: TimelineProvider {
         hijri: hijri,
         label: event?.l ?? "افتح التطبيق لتحديث المواقيت",
         caption: event?.c ?? "",
-        target: event?.date,
+        target: event?.target,
         wird: wird,
         progress: progress
       )
@@ -83,8 +91,11 @@ struct RamadanWidgetView: View {
         .font(.caption2)
         .foregroundColor(.white.opacity(0.7))
       Text(entry.label)
-        .font(.footnote)
+        .font(entry.target == nil ? .headline : .footnote)
         .foregroundColor(.white)
+        .multilineTextAlignment(.center)
+        .lineLimit(2)
+        .minimumScaleFactor(0.7)
       if let target = entry.target {
         Text(target, style: .timer)
           .font(.system(size: 28, weight: .bold, design: .rounded))

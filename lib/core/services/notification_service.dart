@@ -92,13 +92,25 @@ class NotificationService {
     await _android?.requestExactAlarmsPermission();
   }
 
-  Future<void> apply(List<PlannedReminder> reminders) async {
+  Future<void> _applying = Future.value();
+  int _latest = 0;
+
+  /// Replaces everything scheduled. Calls run one after another, and one that a
+  /// newer call has overtaken stops early.
+  Future<void> apply(List<PlannedReminder> reminders) {
+    final run = ++_latest;
+    return _applying = _applying.catchError((_) {}).then((_) => _apply(reminders, run));
+  }
+
+  Future<void> _apply(List<PlannedReminder> reminders, int run) async {
+    if (run != _latest) return;
     await _plugin.cancelAll();
     if (reminders.isEmpty) return;
     final exact = await canScheduleExact();
     final details = _details;
     final adhanDetails = _adhanDetails;
     for (final r in reminders) {
+      if (run != _latest) return;
       await _plugin.zonedSchedule(
         id: r.id,
         title: r.title,

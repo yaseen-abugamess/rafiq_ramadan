@@ -684,5 +684,186 @@
   "meaningsVerses": "Meaning of the verses",
   "meaningsBefore": "Read them before the prayer, and put the phone away during it",
   "meaningsOffline": "The meanings could not be loaded. Connect to the internet once; they then stay on your device.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "khatmaCountOther": "Other",
+  "khatmaCountHint": "Type a number up to {max}",
+  "wirdLong": "{count} pages, starting at page {from}",
+  "@wirdLong": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownTitle": "Until Ramadan {year}",
+  "@countdownTitle": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownUnit": "{n, plural, one{day} other{days}}",
+  "@countdownUnit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownTomorrow": "Ramadan is tomorrow",
+  "countdownTonight": "Tonight is the first night of Ramadan",
+  "countdownDate": "Expected {date}, subject to the moon sighting",
+  "@countdownDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownDua": "O Allah, let us reach Ramadan",
+  "placeDefault": "Makkah (default)",
+  "placeNear": "Near {city}",
+  "@placeNear": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "placeUnknown": "Your saved location",
+  "placeUpdate": "Prayer times for {place}. Tap to update",
+  "@placeUpdate": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaCountMax": "The most is {max} khatmas",
+  "@khatmaCountHint": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "@khatmaCountMax": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "beforeAdhan": "Alert before adhan",
+  "beforeIqama": "Alert before iqama",
+  "minutesBefore": "{n, plural, one{1 minute} other{{s} minutes}} before",
+  "@minutesBefore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "s": {
+        "type": "String"
+      }
+    }
+  },
+  "beforeAdhanTitle": "{name} adhan in {n, plural, one{1 minute} other{{s} minutes}}",
+  "@beforeAdhanTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "s": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "beforeAdhanBody": "The adhan is at {time}",
+  "@beforeAdhanBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "beforeIqamaTitle": "{name} iqama in {n, plural, one{1 minute} other{{s} minutes}}",
+  "@beforeIqamaTitle": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "s": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "beforeIqamaBody": "The iqama is at {time}, as you set it",
+  "@beforeIqamaBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "iqamaTimes": "Time from adhan to iqama",
+  "iqamaTimesHint": "Set them as in your mosque. The Today page counts down to them. Friday Dhuhr has no iqama time.",
+  "iqamaToday": "Iqama {time}, alert {alert}",
+  "@iqamaToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "alert": {
+        "type": "String"
+      }
+    }
+  },
+  "iqamaTooClose": "No alert: the iqama comes too soon after the adhan",
+  "prayersToAlert": "Alert me for",
+  "alertsIosNote": "iPhone limits how many alerts an app can queue. Open the app at least every two days so the alerts before adhan and iqama keep coming.",
+  "lessMinutes": "One minute less",
+  "moreMinutes": "One minute more",
+  "untilIqama": "Time left until {name} iqama",
+  "@untilIqama": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerTimeNow": "Time for {name} prayer",
+  "@prayerTimeNow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fridayPrayerTime": "Time for Friday prayer",
+  "iqamaAt": "Iqama {time}",
+  "@iqamaAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "adhanAt": "Adhan {time}",
+  "@adhanAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

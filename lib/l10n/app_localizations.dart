@@ -1821,6 +1821,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get retry;
+
+  /// No description provided for @khatmaCountOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get khatmaCountOther;
+
+  /// No description provided for @khatmaCountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a number up to {max}'**
+  String khatmaCountHint(String max);
+
+  /// No description provided for @wirdLong.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pages, starting at page {from}'**
+  String wirdLong(String count, String from);
+
+  /// No description provided for @countdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Until Ramadan {year}'**
+  String countdownTitle(String year);
+
+  /// No description provided for @countdownUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{day} other{days}}'**
+  String countdownUnit(int n);
+
+  /// No description provided for @countdownTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan is tomorrow'**
+  String get countdownTomorrow;
+
+  /// No description provided for @countdownTonight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight is the first night of Ramadan'**
+  String get countdownTonight;
+
+  /// No description provided for @countdownDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected {date}, subject to the moon sighting'**
+  String countdownDate(String date);
+
+  /// No description provided for @countdownDua.
+  ///
+  /// In en, this message translates to:
+  /// **'O Allah, let us reach Ramadan'**
+  String get countdownDua;
+
+  /// No description provided for @placeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Makkah (default)'**
+  String get placeDefault;
+
+  /// No description provided for @placeNear.
+  ///
+  /// In en, this message translates to:
+  /// **'Near {city}'**
+  String placeNear(String city);
+
+  /// No description provided for @placeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved location'**
+  String get placeUnknown;
+
+  /// No description provided for @placeUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times for {place}. Tap to update'**
+  String placeUpdate(String place);
+
+  /// No description provided for @khatmaCountMax.
+  ///
+  /// In en, this message translates to:
+  /// **'The most is {max} khatmas'**
+  String khatmaCountMax(String max);
+
+  /// No description provided for @beforeAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert before adhan'**
+  String get beforeAdhan;
+
+  /// No description provided for @beforeIqama.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert before iqama'**
+  String get beforeIqama;
+
+  /// No description provided for @minutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 minute} other{{s} minutes}} before'**
+  String minutesBefore(int n, String s);
+
+  /// No description provided for @beforeAdhanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} adhan in {n, plural, one{1 minute} other{{s} minutes}}'**
+  String beforeAdhanTitle(int n, String s, String name);
+
+  /// No description provided for @beforeAdhanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The adhan is at {time}'**
+  String beforeAdhanBody(String time);
+
+  /// No description provided for @beforeIqamaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} iqama in {n, plural, one{1 minute} other{{s} minutes}}'**
+  String beforeIqamaTitle(int n, String s, String name);
+
+  /// No description provided for @beforeIqamaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The iqama is at {time}, as you set it'**
+  String beforeIqamaBody(String time);
+
+  /// No description provided for @iqamaTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Time from adhan to iqama'**
+  String get iqamaTimes;
+
+  /// No description provided for @iqamaTimesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set them as in your mosque. The Today page counts down to them. Friday Dhuhr has no iqama time.'**
+  String get iqamaTimesHint;
+
+  /// No description provided for @iqamaToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Iqama {time}, alert {alert}'**
+  String iqamaToday(String time, String alert);
+
+  /// No description provided for @iqamaTooClose.
+  ///
+  /// In en, this message translates to:
+  /// **'No alert: the iqama comes too soon after the adhan'**
+  String get iqamaTooClose;
+
+  /// No description provided for @prayersToAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me for'**
+  String get prayersToAlert;
+
+  /// No description provided for @alertsIosNote.
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone limits how many alerts an app can queue. Open the app at least every two days so the alerts before adhan and iqama keep coming.'**
+  String get alertsIosNote;
+
+  /// No description provided for @lessMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'One minute less'**
+  String get lessMinutes;
+
+  /// No description provided for @moreMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'One minute more'**
+  String get moreMinutes;
+
+  /// No description provided for @untilIqama.
+  ///
+  /// In en, this message translates to:
+  /// **'Time left until {name} iqama'**
+  String untilIqama(String name);
+
+  /// No description provided for @prayerTimeNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for {name} prayer'**
+  String prayerTimeNow(String name);
+
+  /// No description provided for @fridayPrayerTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for Friday prayer'**
+  String get fridayPrayerTime;
+
+  /// No description provided for @iqamaAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Iqama {time}'**
+  String iqamaAt(String time);
+
+  /// No description provided for @adhanAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan {time}'**
+  String adhanAt(String time);
 }
 
 class _AppLocalizationsDelegate

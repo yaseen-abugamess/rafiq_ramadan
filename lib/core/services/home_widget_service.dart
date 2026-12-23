@@ -5,44 +5,41 @@ import 'package:home_widget/home_widget.dart';
 
 import '../state/khatma_controller.dart';
 import '../state/prayer_controller.dart';
+import '../state/prayer_stage.dart';
+import '../state/reminder_settings.dart';
 import '../utils/arabic.dart';
 import '../utils/hijri_date.dart';
 
 class WidgetEvent {
-  const WidgetEvent(this.label, this.caption, this.at);
+  const WidgetEvent(this.label, this.caption, this.at, this.target);
 
   final String label;
   final String caption;
+
+  /// Shown until then.
   final DateTime at;
 
-  Map<String, Object> toJson() => {'l': label, 'c': caption, 't': at.millisecondsSinceEpoch};
+  /// Counted down to; null for no countdown.
+  final DateTime? target;
+
+  Map<String, Object> toJson() => {
+    'l': label,
+    'c': caption,
+    't': at.millisecondsSinceEpoch,
+    'd': target?.millisecondsSinceEpoch ?? 0,
+  };
 }
 
 List<WidgetEvent> widgetEvents({
   required DateTime now,
   required PrayerController prayer,
+  required ReminderSettings reminders,
   required int hijriOffset,
   int days = 3,
-}) {
-  final events = <WidgetEvent>[];
-  final today = dateOnly(now);
-  for (var d = 0; d < days; d++) {
-    final day = today.add(Duration(days: d));
-    if (HijriDate.forDate(day, hijriOffset).isRamadan) {
-      final fajr = prayer.fajr(day);
-      final maghrib = prayer.maghrib(day);
-      final t = AppLang.tr;
-      events.add(WidgetEvent(t.untilImsak, '${Prayer.fajr.label} ${formatTime(fajr)}', fajr));
-      events.add(WidgetEvent(t.untilIftar, '${Prayer.maghrib.label} ${formatTime(maghrib)}', maghrib));
-    } else {
-      for (final p in prayer.timesFor(day)) {
-        if (p.prayer == Prayer.sunrise) continue;
-        events.add(WidgetEvent(AppLang.tr.nextPrayer(p.name), formatTime(p.time), p.time));
-      }
-    }
-  }
-  return events.where((e) => e.at.isAfter(now)).toList();
-}
+}) => [
+  for (final s in prayerStages(now: now, prayer: prayer, reminders: reminders, hijriOffset: hijriOffset, days: days))
+    WidgetEvent(s.label, s.caption, s.end, s.target),
+];
 
 class HomeWidgetService {
   static const appGroupId = 'group.com.sadaqah.rafiqRamadan';
@@ -55,11 +52,12 @@ class HomeWidgetService {
 
   Future<void> update({
     required PrayerController prayer,
+    required ReminderSettings reminders,
     required KhatmaController khatma,
     required int hijriOffset,
   }) async {
     final now = DateTime.now();
-    final events = widgetEvents(now: now, prayer: prayer, hijriOffset: hijriOffset);
+    final events = widgetEvents(now: now, prayer: prayer, reminders: reminders, hijriOffset: hijriOffset);
 
     final t = AppLang.tr;
     String wird;
@@ -72,7 +70,7 @@ class HomeWidgetService {
     } else if (khatma.notStartedYet) {
       wird = t.widgetStartsIn(-khatma.dayIndex, arNum(-khatma.dayIndex));
     } else {
-      wird = t.widgetWird(arNum(khatma.todayFromPage), arNum(khatma.todayToPage));
+      wird = khatma.wirdPages(t, t.widgetWird);
       progress = (khatma.todayRatio * 100).round();
     }
 

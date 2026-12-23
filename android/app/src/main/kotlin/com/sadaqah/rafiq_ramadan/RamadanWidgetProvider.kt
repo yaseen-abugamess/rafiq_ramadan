@@ -31,7 +31,8 @@ class RamadanWidgetProvider : HomeWidgetProvider() {
             if (time > now) {
                 label = event.getString("l")
                 caption = event.getString("c")
-                target = time
+                // 0 means no countdown. Data saved by older versions has no "d" and counts to "t".
+                target = event.optLong("d", time).takeIf { it > 0 }
                 break
             }
         }

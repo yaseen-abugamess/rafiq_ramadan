@@ -36,6 +36,12 @@ String arNum(Object value) {
   }).join();
 }
 
+/// Reads digits typed on an Arabic, Persian or Urdu keyboard as 0-9.
+String westernDigits(String text) => text.replaceAllMapped(RegExp('[٠-٩۰-۹]'), (m) {
+  final code = m[0]!.codeUnitAt(0);
+  return '${code - (code >= 0x6F0 ? 0x6F0 : 0x660)}';
+});
+
 String twoDigits(int n) => arNum(n.toString().padLeft(2, '0'));
 
 String formatTime(DateTime t) {

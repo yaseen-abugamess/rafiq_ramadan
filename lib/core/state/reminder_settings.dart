@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum Reminder { suhoor, iftar, wird, morning, evening, adhan, lastTen }
+enum Reminder { suhoor, iftar, wird, morning, evening, adhan, lastTen, beforeAdhan, beforeIqama }
 
 class ReminderSettings extends ChangeNotifier {
   ReminderSettings(this._prefs) {
@@ -50,6 +50,33 @@ class ReminderSettings extends ChangeNotifier {
   void setAdhanSound(bool value) {
     _prefs.setBool('n.adhanSound', value);
     notifyListeners();
+  }
+
+  static const maxBefore = 30;
+  static const maxIqama = 60;
+
+  /// Minutes from adhan to iqama, in the order of [Prayer.obligatory].
+  static const _iqamaDefaults = [20, 20, 20, 10, 20];
+
+  /// How long before the adhan or iqama its alert comes.
+  int minutesBefore(Reminder r) => _prefs.getInt('n.${r.name}.minutes') ?? 5;
+
+  void setMinutesBefore(Reminder r, int minutes) {
+    _prefs.setInt('n.${r.name}.minutes', minutes.clamp(1, maxBefore));
+    notifyListeners();
+  }
+
+  int iqamaDelay(int prayer) => _prefs.getInt('n.iqama.$prayer') ?? _iqamaDefaults[prayer];
+
+  void setIqamaDelay(int prayer, int minutes) {
+    _prefs.setInt('n.iqama.$prayer', minutes.clamp(1, maxIqama));
+    notifyListeners();
+  }
+
+  /// Null when the alert would come no later than the adhan itself.
+  DateTime? iqamaAlertAt(int prayer, DateTime adhan) {
+    final minutes = iqamaDelay(prayer) - minutesBefore(Reminder.beforeIqama);
+    return minutes > 0 ? adhan.add(Duration(minutes: minutes)) : null;
   }
 
   void setSuhoorMinutes(int minutes) {

@@ -24,6 +24,10 @@ class WirdListening {
     return AyahRef(last.surah, last.end);
   }
 
+  /// Whether playback should stop after [ayah]. With more than a whole mushaf
+  /// left today, the last verse is passed once before the wird is over.
+  bool isLast(AyahRef ayah) => ayah == end && pagesTotal - pagesDone <= QuranRepository.totalPages;
+
   bool get isDone => !_khatma.isActive || _khatma.notStartedYet || _khatma.isFinished || _khatma.todayRatio >= 1;
 
   int get pagesDone => _khatma.todayDone;
