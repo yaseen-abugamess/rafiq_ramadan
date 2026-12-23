@@ -12,11 +12,14 @@ import 'package:rafiq_ramadan/core/data/quran_repository.dart';
 import 'package:rafiq_ramadan/core/services/notification_service.dart';
 import 'package:rafiq_ramadan/core/state/app_scope.dart';
 import 'package:rafiq_ramadan/core/state/audio_download_manager.dart';
+import 'package:rafiq_ramadan/core/state/family_khatma_controller.dart';
 import 'package:rafiq_ramadan/core/state/khatma_controller.dart';
+import 'package:rafiq_ramadan/core/state/last_ten_controller.dart';
 import 'package:rafiq_ramadan/core/state/prayer_controller.dart';
 import 'package:rafiq_ramadan/core/state/recitation_controller.dart';
 import 'package:rafiq_ramadan/core/state/reminder_settings.dart';
 import 'package:rafiq_ramadan/core/state/settings_controller.dart';
+import 'package:rafiq_ramadan/core/state/taraweeh_controller.dart';
 import 'package:rafiq_ramadan/core/state/tasbeeh_controller.dart';
 import 'package:rafiq_ramadan/core/theme/app_colors.dart';
 import 'package:rafiq_ramadan/core/theme/app_theme.dart';
@@ -112,32 +115,41 @@ class _Env {
   _Env({
     required this.settings,
     required this.khatma,
+    required this.family,
     required this.prayer,
     required this.recitation,
     required this.downloads,
     required this.reminders,
     required this.notifications,
     required this.tasbeeh,
+    required this.lastTen,
+    required this.taraweeh,
   });
 
   final SettingsController settings;
   final KhatmaController khatma;
+  final FamilyKhatmaController family;
   final PrayerController prayer;
   final RecitationController recitation;
   final AudioDownloadManager downloads;
   final ReminderSettings reminders;
   final NotificationService notifications;
   final TasbeehController tasbeeh;
+  final LastTenController lastTen;
+  final TaraweehController taraweeh;
 
   Widget scope(Widget child) => AppScope(
     settings: settings,
     khatma: khatma,
+    family: family,
     prayer: prayer,
     recitation: recitation,
     downloads: downloads,
     reminders: reminders,
     notifications: notifications,
     tasbeeh: tasbeeh,
+    lastTen: lastTen,
+    taraweeh: taraweeh,
     child: child,
   );
 }
@@ -183,12 +195,15 @@ Future<_Env> _makeEnv({String? lang}) async {
   return _Env(
     settings: SettingsController(prefs),
     khatma: KhatmaController(prefs),
+    family: FamilyKhatmaController(prefs),
     prayer: PrayerController(prefs),
     recitation: RecitationController(prefs, downloads),
     downloads: downloads,
     reminders: ReminderSettings(prefs),
     notifications: NotificationService(onTap: (_) {}),
     tasbeeh: TasbeehController(prefs),
+    lastTen: LastTenController(prefs),
+    taraweeh: TaraweehController(prefs),
   );
 }
 
@@ -1167,6 +1182,186 @@ Widget _searchAsset(String lang, List<ui.Image> shots, List<bool> darkApps, Size
   );
 }
 
+// ---------------------------------------------------------------------------
+// Social media: Facebook post (1080 × 1350) and WhatsApp status (1080 × 1920),
+// in three stages: teaser, coming soon, launch. Plus the video's frame and end card.
+
+enum _Social { teaser, soon, launch, videoFrame, videoEnd }
+
+Widget _pillText(String text, double w, {bool filled = false}) => Container(
+  padding: EdgeInsets.symmetric(horizontal: w * 0.05, vertical: w * 0.016),
+  decoration: BoxDecoration(
+    color: filled ? AppColors.gold : AppColors.gold.withValues(alpha: 0.16),
+    borderRadius: BorderRadius.circular(100),
+    border: Border.all(color: AppColors.gold.withValues(alpha: 0.7), width: w * 0.003),
+  ),
+  child: Text(
+    text,
+    style: TextStyle(
+      fontFamily: _font,
+      color: filled ? AppColors.primary : AppColors.gold,
+      fontSize: w * 0.045,
+      fontWeight: FontWeight.w700,
+    ),
+  ),
+);
+
+Widget _socialAsset(_Social kind, Size canvas, {ui.Image? phone, String? caption}) {
+  final w = canvas.width;
+  final tall = canvas.height / canvas.width > 1.6;
+  Text text(String t, double size, Color color, {FontWeight weight = FontWeight.w700, double height = 1.3}) => Text(
+    t,
+    textAlign: TextAlign.center,
+    style: TextStyle(fontFamily: _font, color: color, fontSize: w * size, fontWeight: weight, height: height),
+  );
+  Widget logo(double size) => SizedBox(
+    width: w * size,
+    height: w * size,
+    child: const CustomPaint(painter: _LogoPainter()),
+  );
+  // The glow spills outside the logo without taking layout space.
+  Widget glow(double logoSize) => SizedBox.square(
+    dimension: w * logoSize,
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: -w * logoSize / 2,
+          top: -w * logoSize / 2,
+          width: w * logoSize * 2,
+          height: w * logoSize * 2,
+          child: Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [AppColors.gold.withValues(alpha: 0.25), AppColors.gold.withValues(alpha: 0)],
+              ),
+            ),
+          ),
+        ),
+        logo(logoSize),
+      ],
+    ),
+  );
+  Widget phoneShot(double width) => _PhoneFrame(
+    width: width,
+    darkApp: false,
+    child: RawImage(image: phone, fit: BoxFit.fill),
+  );
+  final features = Wrap(
+    alignment: WrapAlignment.center,
+    spacing: w * 0.02,
+    runSpacing: w * 0.02,
+    children: [
+      for (final f in ['المصحف كاملاً', 'تلاوات', 'خطة ختمة', 'الأذان', 'الأذكار', 'السبحة'])
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: w * 0.032, vertical: w * 0.012),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(100),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: w * 0.002),
+          ),
+          child: text(f, 0.036, Colors.white, weight: FontWeight.w600, height: 1.2),
+        ),
+    ],
+  );
+  final free = text(
+    'مجاني بالكامل • بلا إعلانات • صدقة جارية',
+    0.04,
+    Colors.white.withValues(alpha: 0.8),
+    weight: FontWeight.w500,
+  );
+
+  final Widget body = switch (kind) {
+    _Social.teaser => Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        glow(tall ? 0.42 : 0.26),
+        SizedBox(height: w * 0.08),
+        text('رمضان هذا العام', 0.1, Colors.white),
+        text('سيكون مختلفاً', 0.1, AppColors.gold),
+        SizedBox(height: w * 0.05),
+        text('رفيقٌ جديد للقرآن والذكر', 0.05, Colors.white.withValues(alpha: 0.75), weight: FontWeight.w500),
+        SizedBox(height: w * 0.1),
+        _pillText('قريباً', w),
+      ],
+    ),
+    _Social.soon || _Social.launch => Column(
+      children: [
+        SizedBox(height: w * (tall ? 0.16 : 0.07)),
+        _pillText(kind == _Social.soon ? 'قريباً على آيفون وأندرويد' : 'متاح الآن', w, filled: kind == _Social.launch),
+        SizedBox(height: w * 0.035),
+        text('رفيق رمضان', tall ? 0.13 : 0.11, Colors.white, height: 1.15),
+        SizedBox(height: w * 0.015),
+        text('رفيقك إلى القرآن والذكر في الشهر الكريم', 0.045, AppColors.gold, weight: FontWeight.w600),
+        if (tall) ...[
+          SizedBox(height: w * 0.05),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: w * 0.06),
+            child: features,
+          ),
+        ],
+        SizedBox(height: w * 0.06),
+        Expanded(
+          // The phone fades out at the bottom so the footer below never sits on it.
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (r) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: [0.7, 1],
+              colors: [Colors.white, Colors.transparent],
+            ).createShader(r),
+            child: ClipRect(
+              child: OverflowBox(
+                alignment: Alignment.topCenter,
+                maxHeight: double.infinity,
+                child: phoneShot(w * (tall ? 0.62 : 0.52)),
+              ),
+            ),
+          ),
+        ),
+        if (kind == _Social.launch) ...[
+          text('حمّله مجاناً من App Store و Google Play', 0.045, Colors.white),
+          SizedBox(height: w * 0.012),
+        ],
+        free,
+        SizedBox(height: w * (tall ? 0.1 : 0.05)),
+      ],
+    ),
+    _Social.videoFrame => Column(
+      children: [
+        SizedBox(height: w * (tall ? 0.12 : 0.05)),
+        text('رفيق رمضان', 0.1, Colors.white, height: 1.15),
+        SizedBox(height: w * 0.02),
+        _pillText('قريباً على آيفون وأندرويد', w),
+        if (caption != null) ...[SizedBox(height: w * 0.035), text(caption, 0.06, AppColors.gold, height: 1.2)],
+      ],
+    ),
+    _Social.videoEnd => Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        glow(tall ? 0.4 : 0.28),
+        SizedBox(height: w * 0.07),
+        text('رفيق رمضان', 0.13, Colors.white, height: 1.15),
+        SizedBox(height: w * 0.02),
+        text('رفيقك إلى القرآن والذكر في الشهر الكريم', 0.048, AppColors.gold, weight: FontWeight.w600),
+        SizedBox(height: w * 0.07),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: w * 0.06),
+          child: features,
+        ),
+        SizedBox(height: w * 0.08),
+        _pillText('قريباً على آيفون وأندرويد', w, filled: true),
+        SizedBox(height: w * 0.05),
+        free,
+      ],
+    ),
+  };
+
+  return _creativeRoot('ar', canvas, body);
+}
+
 void main() {
   setUpAll(() async {
     await _loadFont(_font, [
@@ -1238,6 +1433,52 @@ void main() {
         );
       });
     }
+  }
+
+  const social = {
+    'post_1080x1350': (pixels: Size(1080, 1350), ratio: 3.0),
+    'status_1080x1920': (pixels: Size(1080, 1920), ratio: 3.0),
+  };
+  for (final kind in [_Social.teaser, _Social.soon, _Social.launch]) {
+    for (final e in social.entries) {
+      testWidgets('social ${kind.name} ${e.key}', (tester) async {
+        addTearDown(tester.view.reset);
+        _lang = 'ar';
+        tester.view.physicalSize = e.value.pixels;
+        tester.view.devicePixelRatio = e.value.ratio;
+        final phone = kind == _Social.teaser ? null : await _captureApp(tester, 'ar');
+        await _render(
+          tester,
+          pixels: e.value.pixels,
+          ratio: e.value.ratio,
+          path: 'social/${kind.index + 1}_${kind.name}_${e.key}.png',
+          build: (_) => _socialAsset(kind, e.value.pixels / e.value.ratio, phone: phone),
+        );
+        phone?.dispose();
+      });
+    }
+  }
+  const captions = ['مواقيت وعدّاد للإفطار', 'المصحف مع التلاوة', 'خطة ختمة ذكية', 'السبحة والأذكار'];
+  // 9:16 for statuses and reels, 4:5 for the Facebook feed.
+  for (final (suffix, size) in [('', const Size(1080, 1920)), ('_4x5', const Size(1080, 1350))]) {
+    Future<void> render(WidgetTester tester, String name, _Social kind, {String? caption}) async {
+      addTearDown(tester.view.reset);
+      _lang = 'ar';
+      await _render(
+        tester,
+        pixels: size,
+        ratio: 3,
+        path: 'social/video/parts/$name$suffix.png',
+        build: (_) => _socialAsset(kind, size / 3, caption: caption),
+      );
+    }
+
+    for (var i = 0; i < captions.length; i++) {
+      testWidgets('social video frame ${i + 1}$suffix', (tester) async {
+        await render(tester, 'frame_${i + 1}', _Social.videoFrame, caption: captions[i]);
+      });
+    }
+    testWidgets('social video end$suffix', (tester) => render(tester, 'end', _Social.videoEnd));
   }
 
   const creative = 'app_store_creative';

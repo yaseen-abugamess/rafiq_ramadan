@@ -761,4 +761,259 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get playbackError => 'تلاوت نہیں چل سکی، اپنا انٹرنیٹ کنکشن چیک کریں';
+
+  @override
+  String get listenWird => 'سن کر ورد مکمل کریں';
+
+  @override
+  String listenWirdHint(String page) {
+    return 'صفحہ $page سے شروع ہو گا اور ورد مکمل ہونے پر رک جائے گا';
+  }
+
+  @override
+  String wirdReadAndHeard(String heard, String read) {
+    return 'آج: $read صفحات پڑھے، $heard سنے';
+  }
+
+  @override
+  String get completionCard => 'ختم کا کارڈ';
+
+  @override
+  String get completionCardHint => 'گھر والوں کے ساتھ شیئر کرنے کے لیے تصویر';
+
+  @override
+  String get cardTitle => 'الحمد للہ، قرآنِ کریم کا ختم مکمل ہوا';
+
+  @override
+  String get cardDedicatedTo => 'ہدیہ برائے';
+
+  @override
+  String get cardDua => 'اے اللہ اسے قبول فرما اور نور و رحمت بنا';
+
+  @override
+  String get cardFamily => 'خاندانی ختم';
+
+  @override
+  String get shareImage => 'تصویر شیئر کریں';
+
+  @override
+  String get shareFailed => 'شیئر نہیں ہو سکا، دوبارہ کوشش کریں';
+
+  @override
+  String get familyKhatma => 'خاندانی ختم';
+
+  @override
+  String get familyIntro =>
+      'تیس پارے آپس میں تقسیم کریں۔ اکاؤنٹ کے بغیر: ہر فرد کو اس کا حصہ لنک یا QR کوڈ سے ملتا ہے۔';
+
+  @override
+  String get familyNew => 'نیا خاندانی ختم';
+
+  @override
+  String get familyCreate => 'بنائیں';
+
+  @override
+  String get familyPaste => 'موصول شدہ لنک کھولیں';
+
+  @override
+  String get familyPasteHint => 'پیغام یا لنک یہاں پیسٹ کریں';
+
+  @override
+  String get familyOpen => 'کھولیں';
+
+  @override
+  String get familyUnnamed => 'خاندانی ختم';
+
+  @override
+  String familyFor(String name) {
+    return '$name کے لیے ختم';
+  }
+
+  @override
+  String familyProgress(String done, String total) {
+    return '$total میں سے $done پارے مکمل';
+  }
+
+  @override
+  String get familyPick => 'جو پارے دینے ہیں ان پر ٹیپ کریں';
+
+  @override
+  String get familyAssign => 'کسی کو دیں…';
+
+  @override
+  String get familyReaderName => 'پڑھنے والے کا نام';
+
+  @override
+  String get familyMe => 'میں';
+
+  @override
+  String get familyReaders => 'پڑھنے والے';
+
+  @override
+  String get familySendShare => 'ان کا حصہ بھیجیں';
+
+  @override
+  String get familyScan => 'فون کے کیمرے سے اسکین کریں، یا لنک بھیجیں';
+
+  @override
+  String get familySendLink => 'لنک بھیجیں';
+
+  @override
+  String familyInviteMessage(String juz) {
+    return 'خاندانی ختم میں آپ کا حصہ: پارہ $juz\nیہاں سے کھولیں:';
+  }
+
+  @override
+  String familyInviteMessageFor(String juz, String name) {
+    return '$name کے لیے ختم میں آپ کا حصہ: پارہ $juz\nیہاں سے کھولیں:';
+  }
+
+  @override
+  String familyDoneMessage(String juz) {
+    return 'الحمد للہ، میں نے خاندانی ختم کا پارہ $juz مکمل کر لیا۔\nدرج کرنے کے لیے یہ کھولیں:';
+  }
+
+  @override
+  String get familyTellOrganizer => 'منتظم کو بتائیں';
+
+  @override
+  String get familyRead => 'پڑھیں';
+
+  @override
+  String get familyMarkDone => 'مکمل نشان زد کریں';
+
+  @override
+  String get familyMarkNotDone => 'نامکمل نشان زد کریں';
+
+  @override
+  String get familyUnassign => 'یہ پارہ واپس لیں';
+
+  @override
+  String get familyJoined => 'آپ کا حصہ شامل ہو گیا';
+
+  @override
+  String get familyMarked => 'درج ہو گیا، اللہ قبول فرمائے';
+
+  @override
+  String get familyUnknown => 'یہ لنک کسی دوسرے فون کے ختم کا ہے';
+
+  @override
+  String get familyOwnInvite =>
+      'آپ اس ختم کے منتظم ہیں، لنک پڑھنے والے کو بھیجیں';
+
+  @override
+  String get familyBadLink => 'یہ درست لنک نہیں ہے';
+
+  @override
+  String get familyDelete => 'ختم حذف کریں';
+
+  @override
+  String get familyDeleteBody => 'یہ صرف اس فون سے حذف ہو گا۔';
+
+  @override
+  String get familyAssignAction => 'دیں';
+
+  @override
+  String nightOf(String n) {
+    return 'رمضان کی $nویں رات';
+  }
+
+  @override
+  String get lastTenLog => 'آخری عشرے کا ریکارڈ';
+
+  @override
+  String get lastTenHadithSource =>
+      'روایت بخاری: «لیلۃ القدر کو رمضان کے آخری عشرے کی طاق راتوں میں تلاش کرو»';
+
+  @override
+  String get lastTenOddHint =>
+      'نمایاں کنارہ طاق راتوں کا ہے، اور رات اپنے دن سے پہلے آتی ہے۔ تیسویں رات صرف تیس دن کے مہینے میں ہوگی۔';
+
+  @override
+  String get deedQiyam => 'قیام اللیل';
+
+  @override
+  String get deedQuran => 'تلاوتِ قرآن';
+
+  @override
+  String get deedDua => 'دعا';
+
+  @override
+  String get deedIstighfar => 'استغفار';
+
+  @override
+  String get deedSadaqah => 'صدقہ';
+
+  @override
+  String get myDuas => 'ان راتوں کے لیے میری دعائیں';
+
+  @override
+  String get myDuasHint =>
+      'لکھیں کہ کیا مانگنا ہے اور کن لوگوں کو دعا میں یاد رکھنا ہے';
+
+  @override
+  String get lastTenPrivate =>
+      'یہ ریکارڈ صرف آپ کے لیے ہے اور آپ کے فون ہی پر رہتا ہے۔';
+
+  @override
+  String get lastTenReminder => 'آخری عشرے کی راتیں';
+
+  @override
+  String get lastTenReminderHint =>
+      'عشاء کے ایک گھنٹے بعد، آخری عشرے کی راتوں میں';
+
+  @override
+  String get lastTenNotifyBody =>
+      'آج رات قیام، تلاوت اور دعا میں سے اپنا حصہ نہ بھولیں';
+
+  @override
+  String get taraweehTitle => 'تراویح کا ساتھی';
+
+  @override
+  String get taraweehCard => 'آج کی تراویح';
+
+  @override
+  String get taraweehChoose => 'امام صاحب آج رات کیا پڑھیں گے؟';
+
+  @override
+  String get taraweehCustom => 'منتخب صفحات';
+
+  @override
+  String get fromPage => 'صفحہ سے';
+
+  @override
+  String get toPage => 'صفحہ تک';
+
+  @override
+  String get nextPage => 'ایک صفحہ آگے';
+
+  @override
+  String get previousPage => 'ایک صفحہ پیچھے';
+
+  @override
+  String get taraweehOpen => 'مصحف یہاں سے کھولیں';
+
+  @override
+  String get taraweehDone => 'میں نے آج تراویح پڑھی';
+
+  @override
+  String get taraweehDoneHint =>
+      'کل کی تجویز وہیں سے شروع ہوگی جہاں آج ختم ہوا';
+
+  @override
+  String get meaningsWords => 'الفاظ کے معانی';
+
+  @override
+  String get meaningsVerses => 'آیات کا ترجمہ';
+
+  @override
+  String get meaningsBefore =>
+      'انہیں نماز سے پہلے پڑھیں اور نماز میں فون ایک طرف رکھیں';
+
+  @override
+  String get meaningsOffline =>
+      'معانی لوڈ نہیں ہو سکے۔ ایک بار انٹرنیٹ سے جڑیں، پھر یہ آپ کے فون پر محفوظ رہیں گے۔';
+
+  @override
+  String get retry => 'دوبارہ کوشش کریں';
 }

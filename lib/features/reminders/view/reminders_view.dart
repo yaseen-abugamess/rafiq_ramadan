@@ -139,6 +139,14 @@ class RemindersView extends StatelessWidget {
                 value: reminders.isOn(Reminder.iftar),
                 onChanged: (v) => reminders.toggle(Reminder.iftar, v),
               ),
+              _ReminderTile(
+                enabled: on,
+                icon: Icons.auto_awesome_outlined,
+                title: t.lastTenReminder,
+                subtitle: t.lastTenReminderHint,
+                value: reminders.isOn(Reminder.lastTen),
+                onChanged: (v) => reminders.toggle(Reminder.lastTen, v),
+              ),
               const SizedBox(height: 16),
               _Section(t.sectionQuranAdhkar),
               _ReminderTile(

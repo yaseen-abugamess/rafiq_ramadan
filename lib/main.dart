@@ -1,3 +1,4 @@
+import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,17 +10,22 @@ import 'core/services/home_widget_service.dart';
 import 'core/services/notification_service.dart';
 import 'core/state/app_scope.dart';
 import 'core/state/audio_download_manager.dart';
+import 'core/state/family_khatma_controller.dart';
 import 'core/state/khatma_controller.dart';
+import 'core/state/last_ten_controller.dart';
 import 'core/state/prayer_controller.dart';
 import 'core/state/recitation_controller.dart';
 import 'core/state/reminder_settings.dart';
 import 'core/state/settings_controller.dart';
+import 'core/state/taraweeh_controller.dart';
 import 'core/state/tasbeeh_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/arabic.dart';
 import 'features/adhkar/data/adhkar_data.dart';
 import 'features/adhkar/view/dhikr_list_view.dart';
+import 'features/family/view/family_khatma_view.dart';
 import 'features/mushaf/view/mushaf_reader_view.dart';
+import 'features/ramadan/view/last_ten_view.dart';
 import 'features/shell/home_shell.dart';
 import 'l10n/app_localizations.dart';
 
@@ -50,6 +56,7 @@ Future<void> main() async {
   await downloads.init();
 
   final khatma = KhatmaController(prefs);
+  final family = FamilyKhatmaController(prefs);
   final prayer = PrayerController(prefs);
   final reminders = ReminderSettings(prefs);
   final notifications = NotificationService(onTap: (payload) => _openFromNotification(payload, settings, khatma));
@@ -61,12 +68,15 @@ Future<void> main() async {
     RafiqRamadanApp(
       settings: settings,
       khatma: khatma,
+      family: family,
       prayer: prayer,
       recitation: RecitationController(prefs, downloads),
       downloads: downloads,
       reminders: reminders,
       notifications: notifications,
       tasbeeh: TasbeehController(prefs),
+      lastTen: LastTenController(prefs),
+      taraweeh: TaraweehController(prefs),
     ),
   );
 
@@ -78,6 +88,15 @@ Future<void> main() async {
     notifications: notifications,
     widget: widget,
   ).start();
+
+  // Family khatma links, including the one that launched the app.
+  AppLinks().uriLinkStream.listen((uri) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final navigator = navigatorKey.currentState;
+      if (navigator != null) openFamilyLink(navigator, family, uri.toString());
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  });
 
   final launch = await notifications.launchPayload();
   if (launch != null) {
@@ -93,6 +112,10 @@ void _openFromNotification(String payload, SettingsController settings, KhatmaCo
     navigator.push(MaterialPageRoute(builder: (_) => MushafReaderView(initialPage: page)));
     return;
   }
+  if (payload == 'lastTen') {
+    navigator.push(MaterialPageRoute(builder: (_) => const LastTenView()));
+    return;
+  }
   final category = adhkarCategories.where((c) => c.id == payload).firstOrNull;
   if (category != null) {
     navigator.push(MaterialPageRoute(builder: (_) => DhikrListView(category: category)));
@@ -104,34 +127,43 @@ class RafiqRamadanApp extends StatelessWidget {
     super.key,
     required this.settings,
     required this.khatma,
+    required this.family,
     required this.prayer,
     required this.recitation,
     required this.downloads,
     required this.reminders,
     required this.notifications,
     required this.tasbeeh,
+    required this.lastTen,
+    required this.taraweeh,
   });
 
   final SettingsController settings;
   final KhatmaController khatma;
+  final FamilyKhatmaController family;
   final PrayerController prayer;
   final RecitationController recitation;
   final AudioDownloadManager downloads;
   final ReminderSettings reminders;
   final NotificationService notifications;
   final TasbeehController tasbeeh;
+  final LastTenController lastTen;
+  final TaraweehController taraweeh;
 
   @override
   Widget build(BuildContext context) {
     return AppScope(
       settings: settings,
       khatma: khatma,
+      family: family,
       prayer: prayer,
       recitation: recitation,
       downloads: downloads,
       reminders: reminders,
       notifications: notifications,
       tasbeeh: tasbeeh,
+      lastTen: lastTen,
+      taraweeh: taraweeh,
       child: ListenableBuilder(
         listenable: settings,
         builder: (context, _) => MaterialApp(

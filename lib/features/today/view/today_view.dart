@@ -7,9 +7,13 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/arabic.dart';
 import '../../../core/utils/hijri_date.dart';
+import '../../../core/utils/ramadan_night.dart';
 import '../../adhkar/data/adhkar_data.dart';
 import '../../adhkar/view/dhikr_list_view.dart';
+import '../../khatma/view/listen_wird_button.dart';
 import '../../mushaf/view/surah_list_view.dart';
+import '../../ramadan/view/last_ten_view.dart';
+import '../../ramadan/view/taraweeh_view.dart';
 import '../../reminders/view/reminders_view.dart';
 import 'settings_sheet.dart';
 import '../../adhkar/data/adhkar_l10n.dart';
@@ -23,9 +27,11 @@ class TodayView extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([scope.settings, scope.prayer, scope.khatma, scope.reminders]),
+      listenable: Listenable.merge([scope.settings, scope.prayer, scope.khatma, scope.reminders, scope.taraweeh]),
       builder: (context, _) {
         final hijri = HijriDate(scope.settings.hijriOffset);
+        final now = DateTime.now();
+        final tonight = hijriNight(now, turnsAt: scope.prayer.fajr(now), offset: scope.settings.hijriOffset);
         return SafeArea(
           bottom: false,
           child: ListView(
@@ -38,12 +44,16 @@ class TodayView extends StatelessWidget {
                 const SizedBox(height: 12),
                 const _LocationPrompt(),
               ],
-              if (hijri.isLastTen) ...[
+              if (hijri.isLastTen || begunNightOf(scope).isLastTen) ...[
                 const SizedBox(height: 12),
                 const _LastTenBanner(),
               ],
               const SizedBox(height: 12),
               _WirdCard(onOpenKhatma: onOpenKhatma),
+              if (tonight.isRamadan) ...[
+                const SizedBox(height: 12),
+                _TaraweehCard(tonight: tonight),
+              ],
               const SizedBox(height: 12),
               const _AdhkarShortcut(),
               const SizedBox(height: 12),
@@ -268,10 +278,16 @@ class _LastTenBanner extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
+            laylatAlQadrDua,
             textAlign: TextAlign.center,
             textDirection: TextDirection.rtl,
             style: AppTheme.quran(context, size: 20).copyWith(height: 1.8),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LastTenView())),
+            icon: const Icon(Icons.checklist),
+            label: Text(context.l10n.lastTenLog),
           ),
         ],
       ),
@@ -350,7 +366,33 @@ class _WirdCard extends StatelessWidget {
             ],
             const SizedBox(height: 14),
             FilledButton(onPressed: () => openMushaf(context, page), child: Text(context.l10n.continueReading)),
+            if (active) ListenWirdButton(khatma: khatma),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TaraweehCard extends StatelessWidget {
+  const _TaraweehCard({required this.tonight});
+
+  final HijriDate tonight;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final portion = AppScope.of(context).taraweeh.portion(tonight.year, tonight.day);
+    final juz = portion.juz;
+    return Card(
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        leading: const Icon(Icons.mosque_outlined, color: AppColors.gold, size: 30),
+        title: Text(t.taraweehCard, style: const TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: Text(juz != null ? t.juzN(arNum(juz)) : t.pageRange(arNum(portion.from), arNum(portion.to))),
+        trailing: Icon(portion.done ? Icons.check_circle : Icons.chevron_right),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => TaraweehView(year: tonight.year, night: tonight.day)),
         ),
       ),
     );

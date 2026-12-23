@@ -5,7 +5,10 @@ import '../../../core/state/khatma_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/arabic.dart';
 import '../../../core/utils/hijri_date.dart';
+import '../../family/view/family_khatma_view.dart';
 import '../../mushaf/view/surah_list_view.dart';
+import 'completion_card.dart';
+import 'listen_wird_button.dart';
 
 class KhatmaView extends StatelessWidget {
   const KhatmaView({super.key});
@@ -17,8 +20,7 @@ class KhatmaView extends StatelessWidget {
       appBar: AppBar(title: Text(context.l10n.tabKhatma)),
       body: ListenableBuilder(
         listenable: khatma,
-        builder: (context, _) =>
-            khatma.isActive ? _KhatmaProgress(khatma: khatma) : const _KhatmaSetup(),
+        builder: (context, _) => khatma.isActive ? _KhatmaProgress(khatma: khatma) : const _KhatmaSetup(),
       ),
     );
   }
@@ -65,7 +67,9 @@ class _KhatmaSetupState extends State<_KhatmaSetup> {
         const SizedBox(height: 24),
         _Label(t.khatmaCount),
         SegmentedButton<int>(
-          segments: [for (final c in [1, 2, 3]) ButtonSegment(value: c, label: Text(arNum(c)))],
+          segments: [
+            for (final c in [1, 2, 3]) ButtonSegment(value: c, label: Text(arNum(c))),
+          ],
           selected: {_count},
           onSelectionChanged: (s) => setState(() => _count = s.first),
         ),
@@ -133,6 +137,8 @@ class _KhatmaSetupState extends State<_KhatmaSetup> {
           ),
           child: Text(t.startPlan),
         ),
+        const SizedBox(height: 24),
+        const _FamilyCard(),
       ],
     );
   }
@@ -237,9 +243,21 @@ class _KhatmaProgress extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 20),
-        if (khatma.isFinished)
-          _Message(icon: Icons.celebration_outlined, text: t.khatmaFinishedMessage)
-        else if (khatma.notStartedYet)
+        if (khatma.isFinished) ...[
+          _Message(icon: Icons.celebration_outlined, text: t.khatmaFinishedMessage),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.image_outlined, color: AppColors.gold),
+              title: Text(t.completionCard, style: const TextStyle(fontWeight: FontWeight.w700)),
+              subtitle: Text(t.completionCardHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () =>
+                  Navigator.of(context)
+                      .push(MaterialPageRoute(builder: (_) => CompletionCardView(dedication: plan.dedication))),
+            ),
+          ),
+        ] else if (khatma.notStartedYet)
           _Message(icon: Icons.hourglass_top, text: t.planStartsInRead(-khatma.dayIndex, arNum(-khatma.dayIndex)))
         else ...[
           Card(
@@ -267,6 +285,7 @@ class _KhatmaProgress extends StatelessWidget {
                     icon: const Icon(Icons.menu_book),
                     label: Text(t.continueReading),
                   ),
+                  ListenWirdButton(khatma: khatma),
                   const SizedBox(height: 8),
                   if (khatma.todayRatio < 1)
                     OutlinedButton(onPressed: khatma.markTodayDone, child: Text(t.readElsewhere)),
@@ -275,12 +294,33 @@ class _KhatmaProgress extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: 24),
+        const SizedBox(height: 16),
+        const _FamilyCard(),
+        const SizedBox(height: 16),
         TextButton(
           onPressed: () => _confirmReset(context),
           child: Text(t.cancelPlan, style: TextStyle(color: theme.colorScheme.error)),
         ),
       ],
+    );
+  }
+}
+
+class _FamilyCard extends StatelessWidget {
+  const _FamilyCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    return Card(
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        leading: const Icon(Icons.groups_outlined, color: AppColors.gold, size: 30),
+        title: Text(t.familyKhatma, style: const TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: Text(t.familyIntro),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FamilyKhatmaListView())),
+      ),
     );
   }
 }

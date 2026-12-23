@@ -2,3 +2,4 @@
 "CFBundleName" = "رفيق رمضان";
 "NSLocationWhenInUseUsageDescription" = "نستخدم موقعك لحساب مواقيت الصلاة والإمساك والإفطار بدقة. يبقى موقعك على جهازك ولا يُرسل لأي جهة.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "نستخدم موقعك لحساب مواقيت الصلاة والإمساك والإفطار بدقة. يبقى موقعك على جهازك ولا يُرسل لأي جهة.";
+"NSPhotoLibraryAddUsageDescription" = "لحفظ بطاقة الختمة في صورك عندما تختار ذلك.";

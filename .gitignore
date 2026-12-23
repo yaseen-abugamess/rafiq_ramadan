@@ -58,4 +58,5 @@ android/key.properties
 # Private release material
 docs/*
 !docs/index.html
+!docs/join.html
 store_assets/

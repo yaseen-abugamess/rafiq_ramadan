@@ -6,25 +6,12 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/quran_repository.dart';
+export '../data/quran_repository.dart' show AyahRef;
 import '../data/reciters.dart';
 import '../utils/arabic.dart';
 import 'audio_download_manager.dart';
-
-class AyahRef {
-  const AyahRef(this.surah, this.verse);
-
-  final int surah;
-  final int verse;
-
-  int get page => QuranRepository.pageOf(surah, verse);
-
-  @override
-  bool operator ==(Object other) =>
-      other is AyahRef && other.surah == surah && other.verse == verse;
-
-  @override
-  int get hashCode => Object.hash(surah, verse);
-}
+import 'khatma_controller.dart';
+import 'wird_listening.dart';
 
 class _Track {
   const _Track(this.ayah, {this.basmala = false});
@@ -39,6 +26,7 @@ class RecitationController extends ChangeNotifier {
     _repeat = _prefs.getInt('audio.repeat') ?? 1;
     _subs = [
       _player.currentIndexStream.listen(_onIndex),
+      _player.positionStream.listen(_onPosition),
       _player.playerStateStream.listen(_onState),
       _player.errorStream.listen((_) => _fail()),
     ];
@@ -58,6 +46,11 @@ class RecitationController extends ChangeNotifier {
   bool _active = false;
   bool _loading = false;
   String? _error;
+  WirdListening? _wird;
+  int _index = 0;
+
+  /// How much of each track has been played, from 0 to 1.
+  final Map<int, double> _played = {};
 
   Reciter get reciter => _reciter;
   int get repeat => _repeat;
@@ -67,14 +60,32 @@ class RecitationController extends ChangeNotifier {
   bool get isPlaying => _player.playing;
   String? get error => _error;
 
-  Future<void> playFrom(int surah, int verse) async {
+  /// Set while playing today's khatma wird; its pages count as they are heard.
+  WirdListening? get wird => _wird;
+
+  Future<void> playFrom(int surah, int verse) {
+    _wird = null;
+    return _play(surah, verse);
+  }
+
+  /// Plays today's wird from where the khatma stopped, and stops at its end.
+  Future<void> playWird(KhatmaController khatma) async {
+    final wird = WirdListening(khatma);
+    if (wird.isDone) return;
+    _wird = wird;
+    return _play(wird.start.surah, wird.start.verse);
+  }
+
+  Future<void> _play(int surah, int verse) async {
     _error = null;
     _active = true;
     _loading = true;
     _current = AyahRef(surah, verse);
     notifyListeners();
 
-    final count = QuranRepository.surahs[surah - 1].versesCount;
+    var count = QuranRepository.surahs[surah - 1].versesCount;
+    final end = _wird?.end;
+    if (end != null && end.surah == surah && end.verse >= verse) count = end.verse;
     final tracks = <_Track>[
       if (verse == 1 && QuranRepository.showBasmala(surah))
         _Track(AyahRef(surah, 1), basmala: true),
@@ -82,6 +93,8 @@ class RecitationController extends ChangeNotifier {
         for (var r = 0; r < _repeat; r++) _Track(AyahRef(surah, v)),
     ];
     _tracks = tracks;
+    _index = 0;
+    _played.clear();
 
     try {
       await _player.setAudioSources(
@@ -118,14 +131,48 @@ class RecitationController extends ChangeNotifier {
 
   void _onIndex(int? index) {
     if (index == null || index >= _tracks.length) return;
+    final previous = _index;
+    _index = index;
+    if (!_loading && index == previous + 1 && _markHeard(previous)) {
+      stop();
+      return;
+    }
     final t = _tracks[index];
     _current = t.ayah;
     notifyListeners();
   }
 
+  void _onPosition(Duration position) {
+    final duration = _player.duration;
+    final index = _player.currentIndex;
+    if (_wird == null || _loading || index == null || duration == null || duration == Duration.zero) return;
+    final ratio = position.inMilliseconds / duration.inMilliseconds;
+    if (ratio > (_played[index] ?? 0)) _played[index] = ratio;
+  }
+
+  /// Tells the wird that a track ended. Skipped tracks (from the lock screen, for
+  /// example) and verses about to be repeated do not count. Returns true when the wird is done.
+  bool _markHeard(int index) {
+    final wird = _wird;
+    if (wird == null || index >= _tracks.length) return false;
+    final track = _tracks[index];
+    final repeats = index + 1 < _tracks.length && _tracks[index + 1].ayah == track.ayah;
+    if (track.basmala || repeats || (_played[index] ?? 0) < 0.6) return wird.isDone;
+    return wird.heard(track.ayah);
+  }
+
   void _onState(PlayerState state) {
     if (state.processingState == ProcessingState.completed && _active) {
+      if (_loading) return;
       final last = _tracks.isEmpty ? null : _tracks.last.ayah;
+      if (_wird != null && last != null) {
+        if (_markHeard(_tracks.length - 1) || last == _wird!.end) {
+          stop();
+        } else {
+          _play(last.next.surah, last.next.verse);
+        }
+        return;
+      }
       if (last != null && last.surah < 114) {
         playFrom(last.surah + 1, 1);
         return;
@@ -150,7 +197,7 @@ class RecitationController extends ChangeNotifier {
       await _player.pause();
     } else {
       if (_error != null && _current != null) {
-        return playFrom(_current!.surah, _current!.verse);
+        return _play(_current!.surah, _current!.verse);
       }
       await _player.play();
     }
@@ -161,7 +208,7 @@ class RecitationController extends ChangeNotifier {
     if (c == null) return;
     final count = QuranRepository.surahs[c.surah - 1].versesCount;
     if (c.verse < count) return _jumpTo(AyahRef(c.surah, c.verse + 1));
-    if (c.surah < 114) return playFrom(c.surah + 1, 1);
+    if (c.surah < 114) return _play(c.surah + 1, 1);
   }
 
   Future<void> previous() async {
@@ -169,7 +216,7 @@ class RecitationController extends ChangeNotifier {
     if (c == null) return;
     if (c.verse > 1) return _jumpTo(AyahRef(c.surah, c.verse - 1));
     if (c.surah > 1) {
-      return playFrom(
+      return _play(
         c.surah - 1,
         QuranRepository.surahs[c.surah - 2].versesCount,
       );
@@ -178,7 +225,7 @@ class RecitationController extends ChangeNotifier {
 
   Future<void> _jumpTo(AyahRef target) async {
     final index = _tracks.indexWhere((t) => !t.basmala && t.ayah == target);
-    if (index == -1) return playFrom(target.surah, target.verse);
+    if (index == -1) return _play(target.surah, target.verse);
     await _player.seek(Duration.zero, index: index);
     if (!_player.playing) unawaited(_player.play());
   }
@@ -198,7 +245,7 @@ class RecitationController extends ChangeNotifier {
   Future<void> _restartIfActive() async {
     final c = _current;
     if (_active && c != null) {
-      await playFrom(c.surah, c.verse);
+      await _play(c.surah, c.verse);
     } else {
       notifyListeners();
     }
@@ -214,6 +261,7 @@ class RecitationController extends ChangeNotifier {
   Future<void> stop() async {
     _active = false;
     _current = null;
+    _wird = null;
     _tracks = const [];
     await _player.stop();
     notifyListeners();

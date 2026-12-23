@@ -767,4 +767,259 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get playbackError =>
       'Couldn\'t play the recitation. Check your internet connection.';
+
+  @override
+  String get listenWird => 'Continue by listening';
+
+  @override
+  String listenWirdHint(String page) {
+    return 'Starts at page $page and stops when today\'s wird is done';
+  }
+
+  @override
+  String wirdReadAndHeard(String heard, String read) {
+    return 'Today: $read pages read, $heard heard';
+  }
+
+  @override
+  String get completionCard => 'Completion card';
+
+  @override
+  String get completionCardHint => 'A picture to share with your family';
+
+  @override
+  String get cardTitle => 'The Quran has been completed';
+
+  @override
+  String get cardDedicatedTo => 'Dedicated to';
+
+  @override
+  String get cardDua => 'O Allah, accept it and make it light and mercy';
+
+  @override
+  String get cardFamily => 'A family khatma';
+
+  @override
+  String get shareImage => 'Share picture';
+
+  @override
+  String get shareFailed => 'Couldn\'t share. Please try again.';
+
+  @override
+  String get familyKhatma => 'Family khatma';
+
+  @override
+  String get familyIntro =>
+      'Share the 30 juz with your family. No accounts: everyone gets their share by link or QR code.';
+
+  @override
+  String get familyNew => 'New family khatma';
+
+  @override
+  String get familyCreate => 'Create';
+
+  @override
+  String get familyPaste => 'Open a link you received';
+
+  @override
+  String get familyPasteHint => 'Paste the message or link here';
+
+  @override
+  String get familyOpen => 'Open';
+
+  @override
+  String get familyUnnamed => 'Family khatma';
+
+  @override
+  String familyFor(String name) {
+    return 'Khatma for $name';
+  }
+
+  @override
+  String familyProgress(String done, String total) {
+    return '$done of $total juz completed';
+  }
+
+  @override
+  String get familyPick => 'Tap the juz to give to someone';
+
+  @override
+  String get familyAssign => 'Give to…';
+
+  @override
+  String get familyReaderName => 'Reader\'s name';
+
+  @override
+  String get familyMe => 'Me';
+
+  @override
+  String get familyReaders => 'Readers';
+
+  @override
+  String get familySendShare => 'Send their share';
+
+  @override
+  String get familyScan =>
+      'They scan this with the phone camera, or you send the link';
+
+  @override
+  String get familySendLink => 'Send link';
+
+  @override
+  String familyInviteMessage(String juz) {
+    return 'Your share of the family khatma: juz $juz\nOpen it here:';
+  }
+
+  @override
+  String familyInviteMessageFor(String juz, String name) {
+    return 'Your share of the khatma for $name: juz $juz\nOpen it here:';
+  }
+
+  @override
+  String familyDoneMessage(String juz) {
+    return 'Alhamdulillah, I finished juz $juz of the family khatma.\nOpen this to record it:';
+  }
+
+  @override
+  String get familyTellOrganizer => 'Tell the organizer';
+
+  @override
+  String get familyRead => 'Read';
+
+  @override
+  String get familyMarkDone => 'Mark as completed';
+
+  @override
+  String get familyMarkNotDone => 'Mark as not completed';
+
+  @override
+  String get familyUnassign => 'Take back this juz';
+
+  @override
+  String get familyJoined => 'Your share was added';
+
+  @override
+  String get familyMarked => 'Recorded, may Allah accept it';
+
+  @override
+  String get familyUnknown => 'This link is for a khatma on another phone';
+
+  @override
+  String get familyOwnInvite =>
+      'You organize this khatma. Send the link to the reader.';
+
+  @override
+  String get familyBadLink => 'This isn\'t a valid khatma link';
+
+  @override
+  String get familyDelete => 'Delete khatma';
+
+  @override
+  String get familyDeleteBody => 'It will be removed from this phone only.';
+
+  @override
+  String get familyAssignAction => 'Give';
+
+  @override
+  String nightOf(String n) {
+    return 'Night $n of Ramadan';
+  }
+
+  @override
+  String get lastTenLog => 'Last ten nights log';
+
+  @override
+  String get lastTenHadithSource =>
+      'Reported by al-Bukhari: \"Seek Laylat al-Qadr in the odd nights of the last ten of Ramadan.\"';
+
+  @override
+  String get lastTenOddHint =>
+      'The bold border marks the odd nights. The night comes before its day. Night 30 applies only if Ramadan is thirty days.';
+
+  @override
+  String get deedQiyam => 'Night prayer';
+
+  @override
+  String get deedQuran => 'Reciting the Quran';
+
+  @override
+  String get deedDua => 'Dua';
+
+  @override
+  String get deedIstighfar => 'Seeking forgiveness';
+
+  @override
+  String get deedSadaqah => 'Charity';
+
+  @override
+  String get myDuas => 'My duas for these nights';
+
+  @override
+  String get myDuasHint =>
+      'Write what you want to ask Allah for, and the people you want to remember';
+
+  @override
+  String get lastTenPrivate =>
+      'This log is for you alone. It stays on your device.';
+
+  @override
+  String get lastTenReminder => 'Last ten nights';
+
+  @override
+  String get lastTenReminderHint =>
+      'An hour after Isha, on the last ten nights';
+
+  @override
+  String get lastTenNotifyBody => 'Your share of prayer, Quran and dua tonight';
+
+  @override
+  String get taraweehTitle => 'Taraweeh companion';
+
+  @override
+  String get taraweehCard => 'Tonight\'s taraweeh';
+
+  @override
+  String get taraweehChoose => 'What will the imam recite tonight?';
+
+  @override
+  String get taraweehCustom => 'Custom pages';
+
+  @override
+  String get fromPage => 'From page';
+
+  @override
+  String get toPage => 'To page';
+
+  @override
+  String get nextPage => 'one page forward';
+
+  @override
+  String get previousPage => 'one page back';
+
+  @override
+  String get taraweehOpen => 'Open the mushaf here';
+
+  @override
+  String get taraweehDone => 'I prayed taraweeh tonight';
+
+  @override
+  String get taraweehDoneHint =>
+      'Tomorrow\'s suggestion starts where tonight ends';
+
+  @override
+  String get meaningsWords => 'Word meanings';
+
+  @override
+  String get meaningsVerses => 'Meaning of the verses';
+
+  @override
+  String get meaningsBefore =>
+      'Read them before the prayer, and put the phone away during it';
+
+  @override
+  String get meaningsOffline =>
+      'The meanings could not be loaded. Connect to the internet once; they then stay on your device.';
+
+  @override
+  String get retry => 'Try again';
 }

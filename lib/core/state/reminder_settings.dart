@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum Reminder { suhoor, iftar, wird, morning, evening, adhan }
+enum Reminder { suhoor, iftar, wird, morning, evening, adhan, lastTen }
 
 class ReminderSettings extends ChangeNotifier {
   ReminderSettings(this._prefs) {

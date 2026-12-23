@@ -1365,6 +1365,462 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t play the recitation. Check your internet connection.'**
   String get playbackError;
+
+  /// No description provided for @listenWird.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue by listening'**
+  String get listenWird;
+
+  /// No description provided for @listenWirdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts at page {page} and stops when today\'s wird is done'**
+  String listenWirdHint(String page);
+
+  /// No description provided for @wirdReadAndHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {read} pages read, {heard} heard'**
+  String wirdReadAndHeard(String heard, String read);
+
+  /// No description provided for @completionCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion card'**
+  String get completionCard;
+
+  /// No description provided for @completionCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A picture to share with your family'**
+  String get completionCardHint;
+
+  /// No description provided for @cardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Quran has been completed'**
+  String get cardTitle;
+
+  /// No description provided for @cardDedicatedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedicated to'**
+  String get cardDedicatedTo;
+
+  /// No description provided for @cardDua.
+  ///
+  /// In en, this message translates to:
+  /// **'O Allah, accept it and make it light and mercy'**
+  String get cardDua;
+
+  /// No description provided for @cardFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'A family khatma'**
+  String get cardFamily;
+
+  /// No description provided for @shareImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share picture'**
+  String get shareImage;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t share. Please try again.'**
+  String get shareFailed;
+
+  /// No description provided for @familyKhatma.
+  ///
+  /// In en, this message translates to:
+  /// **'Family khatma'**
+  String get familyKhatma;
+
+  /// No description provided for @familyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the 30 juz with your family. No accounts: everyone gets their share by link or QR code.'**
+  String get familyIntro;
+
+  /// No description provided for @familyNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New family khatma'**
+  String get familyNew;
+
+  /// No description provided for @familyCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get familyCreate;
+
+  /// No description provided for @familyPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a link you received'**
+  String get familyPaste;
+
+  /// No description provided for @familyPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the message or link here'**
+  String get familyPasteHint;
+
+  /// No description provided for @familyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get familyOpen;
+
+  /// No description provided for @familyUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Family khatma'**
+  String get familyUnnamed;
+
+  /// No description provided for @familyFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatma for {name}'**
+  String familyFor(String name);
+
+  /// No description provided for @familyProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} juz completed'**
+  String familyProgress(String done, String total);
+
+  /// No description provided for @familyPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the juz to give to someone'**
+  String get familyPick;
+
+  /// No description provided for @familyAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Give to…'**
+  String get familyAssign;
+
+  /// No description provided for @familyReaderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Reader\'s name'**
+  String get familyReaderName;
+
+  /// No description provided for @familyMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get familyMe;
+
+  /// No description provided for @familyReaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Readers'**
+  String get familyReaders;
+
+  /// No description provided for @familySendShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Send their share'**
+  String get familySendShare;
+
+  /// No description provided for @familyScan.
+  ///
+  /// In en, this message translates to:
+  /// **'They scan this with the phone camera, or you send the link'**
+  String get familyScan;
+
+  /// No description provided for @familySendLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get familySendLink;
+
+  /// No description provided for @familyInviteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share of the family khatma: juz {juz}\nOpen it here:'**
+  String familyInviteMessage(String juz);
+
+  /// No description provided for @familyInviteMessageFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share of the khatma for {name}: juz {juz}\nOpen it here:'**
+  String familyInviteMessageFor(String juz, String name);
+
+  /// No description provided for @familyDoneMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Alhamdulillah, I finished juz {juz} of the family khatma.\nOpen this to record it:'**
+  String familyDoneMessage(String juz);
+
+  /// No description provided for @familyTellOrganizer.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the organizer'**
+  String get familyTellOrganizer;
+
+  /// No description provided for @familyRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get familyRead;
+
+  /// No description provided for @familyMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as completed'**
+  String get familyMarkDone;
+
+  /// No description provided for @familyMarkNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as not completed'**
+  String get familyMarkNotDone;
+
+  /// No description provided for @familyUnassign.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back this juz'**
+  String get familyUnassign;
+
+  /// No description provided for @familyJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share was added'**
+  String get familyJoined;
+
+  /// No description provided for @familyMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded, may Allah accept it'**
+  String get familyMarked;
+
+  /// No description provided for @familyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is for a khatma on another phone'**
+  String get familyUnknown;
+
+  /// No description provided for @familyOwnInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'You organize this khatma. Send the link to the reader.'**
+  String get familyOwnInvite;
+
+  /// No description provided for @familyBadLink.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t a valid khatma link'**
+  String get familyBadLink;
+
+  /// No description provided for @familyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete khatma'**
+  String get familyDelete;
+
+  /// No description provided for @familyDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed from this phone only.'**
+  String get familyDeleteBody;
+
+  /// No description provided for @familyAssignAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Give'**
+  String get familyAssignAction;
+
+  /// No description provided for @nightOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Night {n} of Ramadan'**
+  String nightOf(String n);
+
+  /// No description provided for @lastTenLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Last ten nights log'**
+  String get lastTenLog;
+
+  /// No description provided for @lastTenHadithSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by al-Bukhari: \"Seek Laylat al-Qadr in the odd nights of the last ten of Ramadan.\"'**
+  String get lastTenHadithSource;
+
+  /// No description provided for @lastTenOddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The bold border marks the odd nights. The night comes before its day. Night 30 applies only if Ramadan is thirty days.'**
+  String get lastTenOddHint;
+
+  /// No description provided for @deedQiyam.
+  ///
+  /// In en, this message translates to:
+  /// **'Night prayer'**
+  String get deedQiyam;
+
+  /// No description provided for @deedQuran.
+  ///
+  /// In en, this message translates to:
+  /// **'Reciting the Quran'**
+  String get deedQuran;
+
+  /// No description provided for @deedDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua'**
+  String get deedDua;
+
+  /// No description provided for @deedIstighfar.
+  ///
+  /// In en, this message translates to:
+  /// **'Seeking forgiveness'**
+  String get deedIstighfar;
+
+  /// No description provided for @deedSadaqah.
+  ///
+  /// In en, this message translates to:
+  /// **'Charity'**
+  String get deedSadaqah;
+
+  /// No description provided for @myDuas.
+  ///
+  /// In en, this message translates to:
+  /// **'My duas for these nights'**
+  String get myDuas;
+
+  /// No description provided for @myDuasHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what you want to ask Allah for, and the people you want to remember'**
+  String get myDuasHint;
+
+  /// No description provided for @lastTenPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'This log is for you alone. It stays on your device.'**
+  String get lastTenPrivate;
+
+  /// No description provided for @lastTenReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Last ten nights'**
+  String get lastTenReminder;
+
+  /// No description provided for @lastTenReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An hour after Isha, on the last ten nights'**
+  String get lastTenReminderHint;
+
+  /// No description provided for @lastTenNotifyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share of prayer, Quran and dua tonight'**
+  String get lastTenNotifyBody;
+
+  /// No description provided for @taraweehTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Taraweeh companion'**
+  String get taraweehTitle;
+
+  /// No description provided for @taraweehCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight\'s taraweeh'**
+  String get taraweehCard;
+
+  /// No description provided for @taraweehChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'What will the imam recite tonight?'**
+  String get taraweehChoose;
+
+  /// No description provided for @taraweehCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom pages'**
+  String get taraweehCustom;
+
+  /// No description provided for @fromPage.
+  ///
+  /// In en, this message translates to:
+  /// **'From page'**
+  String get fromPage;
+
+  /// No description provided for @toPage.
+  ///
+  /// In en, this message translates to:
+  /// **'To page'**
+  String get toPage;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'one page forward'**
+  String get nextPage;
+
+  /// No description provided for @previousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'one page back'**
+  String get previousPage;
+
+  /// No description provided for @taraweehOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the mushaf here'**
+  String get taraweehOpen;
+
+  /// No description provided for @taraweehDone.
+  ///
+  /// In en, this message translates to:
+  /// **'I prayed taraweeh tonight'**
+  String get taraweehDone;
+
+  /// No description provided for @taraweehDoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow\'s suggestion starts where tonight ends'**
+  String get taraweehDoneHint;
+
+  /// No description provided for @meaningsWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Word meanings'**
+  String get meaningsWords;
+
+  /// No description provided for @meaningsVerses.
+  ///
+  /// In en, this message translates to:
+  /// **'Meaning of the verses'**
+  String get meaningsVerses;
+
+  /// No description provided for @meaningsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Read them before the prayer, and put the phone away during it'**
+  String get meaningsBefore;
+
+  /// No description provided for @meaningsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The meanings could not be loaded. Connect to the internet once; they then stay on your device.'**
+  String get meaningsOffline;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
 }
 
 class _AppLocalizationsDelegate

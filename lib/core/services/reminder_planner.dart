@@ -104,6 +104,20 @@ List<PlannedReminder> planReminders({
       );
     }
 
+    // The night of the 21st is the evening before the 21st day.
+    if (HijriDate.forDate(day.add(const Duration(days: 1)), hijriOffset).isLastTen) {
+      final isha = prayer.timesFor(day).last.time;
+      // Adhan slots take the ids right after its index, so this one sits past them.
+      add(
+        Reminder.lastTen,
+        isha.add(const Duration(hours: 1)),
+        t.lastTenTitle,
+        t.lastTenNotifyBody,
+        'lastTen',
+        slot: 5,
+      );
+    }
+
     add(Reminder.morning, fajr.add(const Duration(minutes: 20)), t.morningTitle, t.morningBody, 'morning');
     add(Reminder.evening, prayer.asr(day).add(const Duration(minutes: 30)), t.eveningTitle, t.eveningBody, 'evening');
 

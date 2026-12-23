@@ -5,12 +5,7 @@ import '../data/quran_repository.dart';
 import '../utils/arabic.dart';
 
 class KhatmaPlan {
-  const KhatmaPlan({
-    required this.count,
-    required this.days,
-    required this.startDate,
-    this.dedication = '',
-  });
+  const KhatmaPlan({required this.count, required this.days, required this.startDate, this.dedication = ''});
 
   final int count;
   final int days;
@@ -34,6 +29,8 @@ class KhatmaController extends ChangeNotifier {
     _progress = _prefs.getInt('k.progress') ?? 0;
     _dayStartProgress = _prefs.getInt('k.dayStartProgress') ?? 0;
     _dayStartDate = _prefs.getString('k.dayStartDate');
+    _listenedToday = _prefs.getInt('k.listenedToday') ?? 0;
+    _lastByReading = _prefs.getBool('k.lastByReading') ?? false;
   }
 
   final SharedPreferences _prefs;
@@ -42,6 +39,8 @@ class KhatmaController extends ChangeNotifier {
   int _progress = 0;
   int _dayStartProgress = 0;
   String? _dayStartDate;
+  int _listenedToday = 0;
+  bool _lastByReading = false;
 
   KhatmaPlan? get plan => _plan;
   bool get isActive => _plan != null;
@@ -83,6 +82,29 @@ class KhatmaController extends ChangeNotifier {
     return _toPage(_dayStartProgress + todayTarget);
   }
 
+  /// Pages of today's wird completed by listening rather than reading.
+  int get listenedToday {
+    _syncDay();
+    return _listenedToday.clamp(0, todayDone);
+  }
+
+  /// The page counted last, if it was counted by opening it in the mushaf.
+  int? get lastReadPage => _lastByReading && _progress > 0 ? _toPage(_progress) : null;
+
+  /// The next verse to hear, if listening stopped partway through the next page.
+  AyahRef? get listenResume {
+    final parts = _prefs.getString('k.listenAt')?.split(':').map(int.parse).toList();
+    if (parts == null) return null;
+    final ayah = AyahRef(parts[0], parts[1]);
+    return ayah.page == nextPage && !_lastByReading ? ayah : null;
+  }
+
+  void saveListenPosition(AyahRef next) {
+    _lastByReading = false;
+    _prefs.setBool('k.lastByReading', false);
+    _prefs.setString('k.listenAt', '${next.surah}:${next.verse}');
+  }
+
   int get nextPage => _toPage(_progress + 1);
 
   int _toPage(int absolute) => ((absolute - 1) % QuranRepository.totalPages) + 1;
@@ -92,6 +114,8 @@ class KhatmaController extends ChangeNotifier {
     if (_dayStartDate == today) return;
     _dayStartDate = today;
     _dayStartProgress = _progress;
+    _listenedToday = 0;
+    _prefs.setInt('k.listenedToday', 0);
     _prefs.setString('k.dayStartDate', today);
     _prefs.setInt('k.dayStartProgress', _dayStartProgress);
   }
@@ -100,6 +124,9 @@ class KhatmaController extends ChangeNotifier {
     _plan = plan;
     _progress = 0;
     _dayStartProgress = 0;
+    _listenedToday = 0;
+    _lastByReading = false;
+    await _prefs.remove('k.listenAt');
     _dayStartDate = dateOnly(DateTime.now()).toIso8601String();
     await _prefs.setString('k.start', dateOnly(plan.startDate).toIso8601String());
     await _prefs.setInt('k.count', plan.count);
@@ -111,17 +138,36 @@ class KhatmaController extends ChangeNotifier {
   Future<void> reset() async {
     _plan = null;
     _progress = 0;
-    for (final key in ['k.start', 'k.count', 'k.days', 'k.dedication', 'k.progress', 'k.dayStartProgress', 'k.dayStartDate']) {
+    _listenedToday = 0;
+    _lastByReading = false;
+    for (final key in [
+      'k.listenAt',
+      'k.listenedToday',
+      'k.lastByReading',
+      'k.start',
+      'k.count',
+      'k.days',
+      'k.dedication',
+      'k.progress',
+      'k.dayStartProgress',
+      'k.dayStartDate',
+    ]) {
       await _prefs.remove(key);
     }
     notifyListeners();
   }
 
-  void onPageRead(int page) {
+  void onPageRead(int page) => _onPageDone(page, listened: false);
+
+  void onPageListened(int page) => _onPageDone(page, listened: true);
+
+  void _onPageDone(int page, {required bool listened}) {
     if (_plan == null || notStartedYet || isFinished) return;
     if (page != nextPage) return;
     _syncDay();
     _progress++;
+    if (listened) _listenedToday++;
+    _lastByReading = !listened;
     _save();
   }
 
@@ -131,6 +177,7 @@ class KhatmaController extends ChangeNotifier {
     final target = _dayStartProgress + todayTarget;
     if (_progress < target) {
       _progress = target;
+      _lastByReading = false;
       _save();
     }
   }
@@ -138,6 +185,8 @@ class KhatmaController extends ChangeNotifier {
   void _save() {
     _prefs.setInt('k.progress', _progress);
     _prefs.setInt('k.dayStartProgress', _dayStartProgress);
+    _prefs.setInt('k.listenedToday', _listenedToday);
+    _prefs.setBool('k.lastByReading', _lastByReading);
     notifyListeners();
   }
 }

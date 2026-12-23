@@ -21,6 +21,7 @@ class RecitationPlayerBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final current = controller.current;
     final t = context.l10n;
+    final wird = controller.wird;
     // Verses run right to left, so "previous" points right in RTL and left in LTR.
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final title = current == null
@@ -57,7 +58,9 @@ class RecitationPlayerBar extends StatelessWidget {
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
                   ),
                   Text(
-                    controller.reciter.name,
+                    wird == null
+                        ? controller.reciter.name
+                        : '${t.wirdProgress(arNum(wird.pagesDone), arNum(wird.pagesTotal))} • ${controller.reciter.name}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: AppColors.gold, fontSize: 12),

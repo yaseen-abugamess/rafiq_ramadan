@@ -543,5 +543,146 @@
       }
     }
   },
-  "playbackError": "Couldn't play the recitation. Check your internet connection."
+  "playbackError": "Couldn't play the recitation. Check your internet connection.",
+  "listenWird": "Continue by listening",
+  "listenWirdHint": "Starts at page {page} and stops when today's wird is done",
+  "@listenWirdHint": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "wirdReadAndHeard": "Today: {read} pages read, {heard} heard",
+  "@wirdReadAndHeard": {
+    "placeholders": {
+      "heard": {
+        "type": "String"
+      },
+      "read": {
+        "type": "String"
+      }
+    }
+  },
+  "completionCard": "Completion card",
+  "completionCardHint": "A picture to share with your family",
+  "cardTitle": "The Quran has been completed",
+  "cardDedicatedTo": "Dedicated to",
+  "cardDua": "O Allah, accept it and make it light and mercy",
+  "cardFamily": "A family khatma",
+  "shareImage": "Share picture",
+  "shareFailed": "Couldn't share. Please try again.",
+  "familyKhatma": "Family khatma",
+  "familyIntro": "Share the 30 juz with your family. No accounts: everyone gets their share by link or QR code.",
+  "familyNew": "New family khatma",
+  "familyCreate": "Create",
+  "familyPaste": "Open a link you received",
+  "familyPasteHint": "Paste the message or link here",
+  "familyOpen": "Open",
+  "familyUnnamed": "Family khatma",
+  "familyFor": "Khatma for {name}",
+  "@familyFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyProgress": "{done} of {total} juz completed",
+  "@familyProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "familyPick": "Tap the juz to give to someone",
+  "familyAssign": "Give to…",
+  "familyReaderName": "Reader's name",
+  "familyMe": "Me",
+  "familyReaders": "Readers",
+  "familySendShare": "Send their share",
+  "familyScan": "They scan this with the phone camera, or you send the link",
+  "familySendLink": "Send link",
+  "familyInviteMessage": "Your share of the family khatma: juz {juz}\nOpen it here:",
+  "@familyInviteMessage": {
+    "placeholders": {
+      "juz": {
+        "type": "String"
+      }
+    }
+  },
+  "familyInviteMessageFor": "Your share of the khatma for {name}: juz {juz}\nOpen it here:",
+  "@familyInviteMessageFor": {
+    "placeholders": {
+      "juz": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyDoneMessage": "Alhamdulillah, I finished juz {juz} of the family khatma.\nOpen this to record it:",
+  "@familyDoneMessage": {
+    "placeholders": {
+      "juz": {
+        "type": "String"
+      }
+    }
+  },
+  "familyTellOrganizer": "Tell the organizer",
+  "familyRead": "Read",
+  "familyMarkDone": "Mark as completed",
+  "familyMarkNotDone": "Mark as not completed",
+  "familyUnassign": "Take back this juz",
+  "familyJoined": "Your share was added",
+  "familyMarked": "Recorded, may Allah accept it",
+  "familyUnknown": "This link is for a khatma on another phone",
+  "familyOwnInvite": "You organize this khatma. Send the link to the reader.",
+  "familyBadLink": "This isn't a valid khatma link",
+  "familyDelete": "Delete khatma",
+  "familyDeleteBody": "It will be removed from this phone only.",
+  "familyAssignAction": "Give",
+  "nightOf": "Night {n} of Ramadan",
+  "@nightOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "lastTenLog": "Last ten nights log",
+  "lastTenHadithSource": "Reported by al-Bukhari: \"Seek Laylat al-Qadr in the odd nights of the last ten of Ramadan.\"",
+  "lastTenOddHint": "The bold border marks the odd nights. The night comes before its day. Night 30 applies only if Ramadan is thirty days.",
+  "deedQiyam": "Night prayer",
+  "deedQuran": "Reciting the Quran",
+  "deedDua": "Dua",
+  "deedIstighfar": "Seeking forgiveness",
+  "deedSadaqah": "Charity",
+  "myDuas": "My duas for these nights",
+  "myDuasHint": "Write what you want to ask Allah for, and the people you want to remember",
+  "lastTenPrivate": "This log is for you alone. It stays on your device.",
+  "lastTenReminder": "Last ten nights",
+  "lastTenReminderHint": "An hour after Isha, on the last ten nights",
+  "lastTenNotifyBody": "Your share of prayer, Quran and dua tonight",
+  "taraweehTitle": "Taraweeh companion",
+  "taraweehCard": "Tonight's taraweeh",
+  "taraweehChoose": "What will the imam recite tonight?",
+  "taraweehCustom": "Custom pages",
+  "fromPage": "From page",
+  "toPage": "To page",
+  "nextPage": "one page forward",
+  "previousPage": "one page back",
+  "taraweehOpen": "Open the mushaf here",
+  "taraweehDone": "I prayed taraweeh tonight",
+  "taraweehDoneHint": "Tomorrow's suggestion starts where tonight ends",
+  "meaningsWords": "Word meanings",
+  "meaningsVerses": "Meaning of the verses",
+  "meaningsBefore": "Read them before the prayer, and put the phone away during it",
+  "meaningsOffline": "The meanings could not be loaded. Connect to the internet once; they then stay on your device.",
+  "retry": "Try again"
 }

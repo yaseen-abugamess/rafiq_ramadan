@@ -24,6 +24,28 @@ class PageSegment {
   bool get startsSurah => start == 1;
 }
 
+class AyahRef {
+  const AyahRef(this.surah, this.verse);
+
+  final int surah;
+  final int verse;
+
+  int get page => QuranRepository.pageOf(surah, verse);
+
+  /// The verse after this one; the end of the Quran wraps to its beginning.
+  AyahRef get next {
+    if (verse < QuranRepository.surahs[surah - 1].versesCount) return AyahRef(surah, verse + 1);
+    return surah < 114 ? AyahRef(surah + 1, 1) : const AyahRef(1, 1);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is AyahRef && other.surah == surah && other.verse == verse;
+
+  @override
+  int get hashCode => Object.hash(surah, verse);
+}
+
 class QuranRepository {
   QuranRepository._();
 

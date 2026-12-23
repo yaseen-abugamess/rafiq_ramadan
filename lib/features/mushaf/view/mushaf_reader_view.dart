@@ -72,7 +72,8 @@ class _MushafReaderViewState extends State<MushafReaderView> {
     setState(() => _page = page);
     final scope = AppScope.read(context);
     scope.settings.setLastPage(page);
-    scope.khatma.onPageRead(page);
+    // While the wird is being played, its pages count when they are heard, not when they turn.
+    if (_recitation.wird == null) scope.khatma.onPageRead(page);
   }
 
   void _toggleChrome() {

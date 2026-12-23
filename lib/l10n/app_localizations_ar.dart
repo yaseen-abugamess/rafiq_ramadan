@@ -754,4 +754,253 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get playbackError => 'تعذّر تشغيل التلاوة، تأكد من اتصالك بالإنترنت';
+
+  @override
+  String get listenWird => 'أكمل وِردك سماعًا';
+
+  @override
+  String listenWirdHint(String page) {
+    return 'يبدأ من صفحة $page ويتوقف عند تمام الوِرد';
+  }
+
+  @override
+  String wirdReadAndHeard(String heard, String read) {
+    return 'اليوم: $read قراءةً، و$heard سماعًا (صفحات)';
+  }
+
+  @override
+  String get completionCard => 'بطاقة الختمة';
+
+  @override
+  String get completionCardHint => 'صورة تشاركها مع أهلك وأحبابك';
+
+  @override
+  String get cardTitle => 'تمّ بحمد الله ختم القرآن الكريم';
+
+  @override
+  String get cardDedicatedTo => 'مُهداة إلى';
+
+  @override
+  String get cardDua => 'اللهم تقبّلها واجعلها نورًا ورحمة';
+
+  @override
+  String get cardFamily => 'ختمة العائلة';
+
+  @override
+  String get shareImage => 'مشاركة الصورة';
+
+  @override
+  String get shareFailed => 'تعذّرت المشاركة، حاول مرة أخرى';
+
+  @override
+  String get familyKhatma => 'ختمة العائلة';
+
+  @override
+  String get familyIntro =>
+      'وزّعوا الأجزاء الثلاثين بينكم. بلا حسابات: يصل نصيب كل فرد برابط أو رمز QR.';
+
+  @override
+  String get familyNew => 'ختمة عائلية جديدة';
+
+  @override
+  String get familyCreate => 'إنشاء';
+
+  @override
+  String get familyPaste => 'افتح رابطًا وصلك';
+
+  @override
+  String get familyPasteHint => 'الصق الرسالة أو الرابط هنا';
+
+  @override
+  String get familyOpen => 'فتح';
+
+  @override
+  String get familyUnnamed => 'ختمة العائلة';
+
+  @override
+  String familyFor(String name) {
+    return 'ختمة مهداة إلى $name';
+  }
+
+  @override
+  String familyProgress(String done, String total) {
+    return 'الأجزاء المكتملة: $done من $total';
+  }
+
+  @override
+  String get familyPick => 'اضغط على الأجزاء التي تريد إسنادها';
+
+  @override
+  String get familyAssign => 'إسناد إلى…';
+
+  @override
+  String get familyReaderName => 'اسم القارئ';
+
+  @override
+  String get familyMe => 'أنا';
+
+  @override
+  String get familyReaders => 'القرّاء';
+
+  @override
+  String get familySendShare => 'أرسل نصيبه';
+
+  @override
+  String get familyScan => 'يُمسح بكاميرا الهاتف، أو أرسل الرابط';
+
+  @override
+  String get familySendLink => 'إرسال الرابط';
+
+  @override
+  String familyInviteMessage(String juz) {
+    return 'نصيبك من ختمة العائلة: الجزء $juz\nافتحه من هنا:';
+  }
+
+  @override
+  String familyInviteMessageFor(String juz, String name) {
+    return 'نصيبك من الختمة المهداة إلى $name: الجزء $juz\nافتحه من هنا:';
+  }
+
+  @override
+  String familyDoneMessage(String juz) {
+    return 'الحمد لله، أتممت الجزء $juz من ختمة العائلة.\nافتح الرابط لتسجيله:';
+  }
+
+  @override
+  String get familyTellOrganizer => 'أخبر منظّم الختمة';
+
+  @override
+  String get familyRead => 'اقرأ';
+
+  @override
+  String get familyMarkDone => 'تمّت قراءته';
+
+  @override
+  String get familyMarkNotDone => 'لم يكتمل بعد';
+
+  @override
+  String get familyUnassign => 'إلغاء الإسناد';
+
+  @override
+  String get familyJoined => 'أُضيف نصيبك من الختمة';
+
+  @override
+  String get familyMarked => 'تم التسجيل، تقبّل الله';
+
+  @override
+  String get familyUnknown => 'هذا الرابط لختمة على هاتف آخر';
+
+  @override
+  String get familyOwnInvite => 'أنت منظّم هذه الختمة، أرسل الرابط إلى القارئ';
+
+  @override
+  String get familyBadLink => 'الرابط غير صحيح';
+
+  @override
+  String get familyDelete => 'حذف الختمة';
+
+  @override
+  String get familyDeleteBody => 'ستُحذف من هذا الهاتف فقط.';
+
+  @override
+  String get familyAssignAction => 'إسناد';
+
+  @override
+  String nightOf(String n) {
+    return 'ليلة $n رمضان';
+  }
+
+  @override
+  String get lastTenLog => 'سجل ليالي العشر';
+
+  @override
+  String get lastTenHadithSource => 'رواه البخاري';
+
+  @override
+  String get lastTenOddHint =>
+      'الإطار البارز لليالي الوتر، والليلة تسبق نهارها. وليلة الثلاثين إن تمّ الشهر.';
+
+  @override
+  String get deedQiyam => 'القيام';
+
+  @override
+  String get deedQuran => 'تلاوة القرآن';
+
+  @override
+  String get deedDua => 'الدعاء';
+
+  @override
+  String get deedIstighfar => 'الاستغفار';
+
+  @override
+  String get deedSadaqah => 'الصدقة';
+
+  @override
+  String get myDuas => 'دعواتي لهذه الليالي';
+
+  @override
+  String get myDuasHint =>
+      'اكتب ما تريد أن تدعو به، ومن تحب أن تذكرهم في دعائك';
+
+  @override
+  String get lastTenPrivate => 'هذا السجل لك وحدك، ويبقى على جهازك.';
+
+  @override
+  String get lastTenReminder => 'ليالي العشر الأواخر';
+
+  @override
+  String get lastTenReminderHint => 'بعد العشاء بساعة، في ليالي العشر';
+
+  @override
+  String get lastTenNotifyBody =>
+      'لا تنسَ نصيبك الليلة من القيام والتلاوة والدعاء';
+
+  @override
+  String get taraweehTitle => 'رفيق التراويح';
+
+  @override
+  String get taraweehCard => 'تراويح الليلة';
+
+  @override
+  String get taraweehChoose => 'ماذا سيقرأ الإمام الليلة؟';
+
+  @override
+  String get taraweehCustom => 'صفحات محددة';
+
+  @override
+  String get fromPage => 'من صفحة';
+
+  @override
+  String get toPage => 'إلى صفحة';
+
+  @override
+  String get nextPage => 'صفحة بعدها';
+
+  @override
+  String get previousPage => 'صفحة قبلها';
+
+  @override
+  String get taraweehOpen => 'افتح المصحف عند البداية';
+
+  @override
+  String get taraweehDone => 'صلّيت التراويح الليلة';
+
+  @override
+  String get taraweehDoneHint => 'يبدأ اقتراح الغد من حيث انتهيتم';
+
+  @override
+  String get meaningsWords => 'معاني الكلمات';
+
+  @override
+  String get meaningsVerses => 'معاني الآيات';
+
+  @override
+  String get meaningsBefore => 'اقرأها قبل الصلاة، ودع الهاتف أثناءها';
+
+  @override
+  String get meaningsOffline =>
+      'تعذّر تحميل المعاني. اتصل بالإنترنت مرة واحدة، ثم تبقى على جهازك.';
+
+  @override
+  String get retry => 'أعد المحاولة';
 }
