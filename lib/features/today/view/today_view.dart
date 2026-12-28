@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/state/app_scope.dart';
+import '../../../core/state/dua_notebook_controller.dart';
+import '../../../core/state/prayer_controller.dart';
 import '../../../core/state/prayer_stage.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
@@ -11,11 +13,14 @@ import '../../../core/utils/hijri_date.dart';
 import '../../../core/utils/ramadan_night.dart';
 import '../../adhkar/data/adhkar_data.dart';
 import '../../adhkar/view/dhikr_list_view.dart';
+import '../../duas/view/dua_notebook_view.dart';
 import '../../khatma/view/listen_wird_button.dart';
+import '../../khatma/view/plan_adjustment_card.dart';
 import '../../mushaf/view/surah_list_view.dart';
 import '../../ramadan/view/last_ten_view.dart';
 import '../../ramadan/view/taraweeh_view.dart';
 import '../../reminders/view/reminders_view.dart';
+import 'location_update.dart';
 import 'ramadan_countdown_card.dart';
 import 'settings_sheet.dart';
 import '../../adhkar/data/adhkar_l10n.dart';
@@ -34,6 +39,12 @@ class TodayView extends StatelessWidget {
         final hijri = HijriDate(scope.settings.hijriOffset);
         final now = DateTime.now();
         final tonight = hijriNight(now, turnsAt: scope.prayer.fajr(now), offset: scope.settings.hijriOffset);
+        final moment = duaMomentAt(
+          now,
+          fajr: scope.prayer.fajr(now),
+          maghrib: scope.prayer.maghrib(now),
+          fasting: hijri.isRamadan,
+        );
         return SafeArea(
           bottom: false,
           child: ListView(
@@ -42,6 +53,7 @@ class TodayView extends StatelessWidget {
               _Header(hijri: hijri),
               const SizedBox(height: 16),
               const _CountdownCard(),
+              if (moment != null) ...[const SizedBox(height: 12), DuaMomentCard(moment: moment)],
               if (!hijri.isRamadan) ...[
                 const SizedBox(height: 12),
                 _RamadanCountdown(hijri: hijri, tonightIsRamadan: begunNightOf(scope).isRamadan),
@@ -53,6 +65,7 @@ class TodayView extends StatelessWidget {
               ],
               const SizedBox(height: 12),
               _WirdCard(onOpenKhatma: onOpenKhatma),
+              PlanAdjustmentCard(khatma: scope.khatma, padding: const EdgeInsets.only(top: 12)),
               if (tonight.isRamadan) ...[const SizedBox(height: 12), _TaraweehCard(tonight: tonight)],
               const SizedBox(height: 12),
               const _AdhkarShortcut(),
@@ -146,6 +159,8 @@ class _CountdownCardState extends State<_CountdownCard> {
       hijriOffset: scope.settings.hijriOffset,
     ).first;
     final target = stage.target;
+    // With a time of its own the Friday prayer stands above, and dhuhr stays in the row.
+    final mosqueFriday = mosqueFridayTime(now, scope.prayer, scope.reminders) != null;
 
     return Container(
       decoration: BoxDecoration(
@@ -212,7 +227,10 @@ class _CountdownCardState extends State<_CountdownCard> {
                       children: [
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(p.name, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                          child: Text(
+                            isFridayPrayer(p.prayer, now) && !mosqueFriday ? context.l10n.prayerJumuah : p.name,
+                            style: const TextStyle(color: Colors.white70, fontSize: 12),
+                          ),
                         ),
                         const SizedBox(height: 4),
                         FittedBox(
@@ -240,17 +258,23 @@ class _PlaceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final prayer = AppScope.of(context).prayer;
+    // Listens by itself: as a const child it is not rebuilt with its parent.
+    return ListenableBuilder(listenable: prayer, builder: (context, _) => _build(context, prayer));
+  }
+
+  Widget _build(BuildContext context, PrayerController prayer) {
     final place = prayer.placeName;
+    final locating = prayer.locating;
     return Semantics(
       button: true,
-      label: context.l10n.placeUpdate(place),
+      label: locating ? context.l10n.locating : context.l10n.placeUpdate(place),
       excludeSemantics: true,
       child: Material(
         color: Colors.white.withValues(alpha: 0.12),
         shape: const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
-          onTap: prayer.locating ? null : () => _locate(context),
+          onTap: locating ? null : () => updateLocation(context),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
             child: Padding(
@@ -258,18 +282,14 @@ class _PlaceChip extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (prayer.locating)
-                    const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.gold),
-                    )
+                  if (locating)
+                    const LocatingSpinner(size: 16)
                   else
                     const Icon(Icons.location_on, size: 18, color: AppColors.gold),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      place,
+                      locating ? context.l10n.locating : place,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
@@ -283,14 +303,6 @@ class _PlaceChip extends StatelessWidget {
       ),
     );
   }
-}
-
-Future<void> _locate(BuildContext context) async {
-  final prayer = AppScope.read(context).prayer;
-  final done = context.l10n.locationUpdated;
-  final error = await prayer.locate();
-  if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error ?? '$done: ${prayer.placeName}')));
 }
 
 class _RamadanCountdown extends StatelessWidget {
@@ -325,15 +337,18 @@ class _LocationPrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final prayer = AppScope.of(context).prayer;
+    // Listens by itself: as a const child it is not rebuilt with its parent.
+    return ListenableBuilder(listenable: prayer, builder: (context, _) => _build(context, prayer));
+  }
+
+  Widget _build(BuildContext context, PrayerController prayer) {
     return Card(
       child: ListTile(
         leading: const Icon(Icons.location_on_outlined, color: AppColors.gold),
         title: Text(context.l10n.locationMeccaTitle),
-        subtitle: Text(context.l10n.locationMeccaHint),
-        trailing: prayer.locating
-            ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.chevron_right),
-        onTap: prayer.locating ? null : () => _locate(context),
+        subtitle: Text(prayer.locating ? context.l10n.locating : context.l10n.locationMeccaHint),
+        trailing: prayer.locating ? const LocatingSpinner(size: 22) : const Icon(Icons.chevron_right),
+        onTap: prayer.locating ? null : () => updateLocation(context),
       ),
     );
   }

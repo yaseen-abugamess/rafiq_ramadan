@@ -88,7 +88,13 @@ List<PlannedReminder> planReminders({
     final iftarReplacesMaghrib = ramadan && settings.isOn(Reminder.iftar);
     const maghribIndex = 3;
 
-    final times = prayer.timesFor(day).where((p) => p.prayer != Prayer.sunrise).toList();
+    final times = [
+      for (final p in prayer.timesFor(day))
+        if (p.prayer != Prayer.sunrise)
+          isFridayPrayer(p.prayer, day)
+              ? (prayer: p.prayer, name: t.prayerJumuah, time: mosqueFridayTime(day, prayer, settings) ?? p.time)
+              : (prayer: p.prayer, name: p.name, time: p.time),
+    ];
     if (adhanOn) {
       for (var i = 0; i < times.length; i++) {
         if (!settings.isAdhanOn(i) || (i == maghribIndex && iftarReplacesMaghrib)) continue;
@@ -161,7 +167,7 @@ List<PlannedReminder> planReminders({
 
     final plan = khatma.plan;
     if (plan != null && !khatma.isFinished) {
-      final index = day.difference(dateOnly(plan.startDate)).inDays;
+      final index = daysBetween(plan.startDate, day);
       final inPlan = index >= 0 && index < plan.days;
       final doneToday = d == 0 && !khatma.notStartedYet && khatma.todayRatio >= 1;
       if (inPlan && !doneToday) {

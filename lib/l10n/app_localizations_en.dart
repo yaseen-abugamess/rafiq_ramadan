@@ -86,13 +86,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerIsha => 'Isha';
 
   @override
-  String get locationServiceOff => 'Location services are turned off';
+  String get locationServiceOff => 'Location is turned off on your phone';
 
   @override
   String get locationDenied => 'Location access was not allowed';
 
   @override
-  String get locationFailed => 'Could not determine your location';
+  String get locationFailed =>
+      'Could not find your location. Try near a window or outdoors';
 
   @override
   String get enableReminders => 'Turn on reminders';
@@ -498,7 +499,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhkarFooter =>
-      'All adhkar and duas are from the Quran or authentic Sunnah, with their sources.';
+      'Duas from the Quran and Sunnah show their source. General duas are marked as not being hadith.';
 
   @override
   String get once => 'Once';
@@ -952,13 +953,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deedSadaqah => 'Charity';
 
   @override
-  String get myDuas => 'My duas for these nights';
-
-  @override
-  String get myDuasHint =>
-      'Write what you want to ask Allah for, and the people you want to remember';
-
-  @override
   String get lastTenPrivate =>
       'This log is for you alone. It stays on your device.';
 
@@ -1187,4 +1181,273 @@ class AppLocalizationsEn extends AppLocalizations {
   String adhanAt(String time) {
     return 'Adhan $time';
   }
+
+  @override
+  String get locating => 'Finding your location…';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get adhkarDaily => 'Daily adhkar';
+
+  @override
+  String get duasByNeed => 'Duas for every need';
+
+  @override
+  String get duasCollected => 'Comprehensive duas';
+
+  @override
+  String get generalDuas => 'General duas';
+
+  @override
+  String get generalDuasHint => 'Good words to pray with, not from hadith';
+
+  @override
+  String duaCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n duas',
+      one: '$n dua',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catPrayer => 'After-prayer adhkar';
+
+  @override
+  String get catForgiveness => 'Forgiveness';
+
+  @override
+  String get catProvision => 'Provision & blessing';
+
+  @override
+  String get catEase => 'Ease & success';
+
+  @override
+  String get catRelief => 'Worry & peace of heart';
+
+  @override
+  String get catFamily => 'Parents & family';
+
+  @override
+  String get catHealth => 'Healing & wellbeing';
+
+  @override
+  String get catGuidance => 'Guidance';
+
+  @override
+  String get catProtection => 'Protection';
+
+  @override
+  String get catHereafter => 'The Hereafter';
+
+  @override
+  String get catLong => 'Longer duas';
+
+  @override
+  String get prayerJumuah => 'Jumu\'ah';
+
+  @override
+  String get fridayTime => 'Friday prayer at my mosque';
+
+  @override
+  String fridayTimeUnset(String time) {
+    return 'Adhan at the start of Dhuhr, $time. Tap to set your mosque\'s time';
+  }
+
+  @override
+  String fridayTimeSet(String time) {
+    return 'Friday adhan at $time';
+  }
+
+  @override
+  String fridayTimeOutside(String time, String dhuhr, String asr) {
+    return '$time is outside Dhuhr this Friday ($dhuhr to $asr), so the adhan comes when Dhuhr begins';
+  }
+
+  @override
+  String get fridayTimeClear => 'Back to Dhuhr time';
+
+  @override
+  String get myMosque => 'My mosque';
+
+  @override
+  String get myMosqueHint =>
+      'Share its times by QR code, or show them on a screen';
+
+  @override
+  String get mosqueName => 'Mosque name';
+
+  @override
+  String get mosqueNameHint => 'For example: Al-Noor Mosque';
+
+  @override
+  String get mosqueNameAdd => 'Add the mosque name';
+
+  @override
+  String get mosqueSave => 'Save';
+
+  @override
+  String get mosqueEditTimes => 'Edit iqama and Friday times';
+
+  @override
+  String get mosqueFridayDhuhr => 'At the start of Dhuhr';
+
+  @override
+  String get mosqueShare => 'Share the mosque times';
+
+  @override
+  String get mosqueShareHint =>
+      'Worshippers scan the code and get the same iqama and Friday times';
+
+  @override
+  String mosqueShareMessage(String name) {
+    return 'Iqama and Friday times at $name\nOpen them here:';
+  }
+
+  @override
+  String get mosqueUnnamed => 'our mosque';
+
+  @override
+  String get mosqueBadLink => 'This isn\'t a valid mosque link';
+
+  @override
+  String mosqueApplyTitle(String name) {
+    return 'Use the times of $name?';
+  }
+
+  @override
+  String get mosqueApplyBody =>
+      'They replace your current iqama and Friday times. The adhan still follows your location.';
+
+  @override
+  String get mosqueApply => 'Use them';
+
+  @override
+  String get mosqueApplied => 'Mosque times set';
+
+  @override
+  String mosqueAfterAdhan(String n) {
+    return '$n min after adhan';
+  }
+
+  @override
+  String get mosqueScreen => 'Mosque screen';
+
+  @override
+  String get mosqueScreenHint =>
+      'Prayer times and iqama countdown in large type, for a tablet or a connected display';
+
+  @override
+  String get mosqueScreenOpen => 'Show the screen';
+
+  @override
+  String get mosqueScreenNoLocation =>
+      'Set your location first: the times are for Makkah now';
+
+  @override
+  String get mosqueScreenTips =>
+      'The display stays on while this is open, so keep the device plugged in. Touch the screen to show the close button.';
+
+  @override
+  String get mosqueScreenClose => 'Close the screen';
+
+  @override
+  String get mosqueAdhan => 'Adhan';
+
+  @override
+  String get mosqueIqama => 'Iqama';
+
+  @override
+  String get mosqueSilence => 'Please silence your phones';
+
+  @override
+  String mosqueFridayAt(String time) {
+    return 'Jumu\'ah $time';
+  }
+
+  @override
+  String get planBehindTitle => 'No worries, carry on from here';
+
+  @override
+  String planBehindBody(String missed, String now, String usual) {
+    return 'You missed $missed pages, so we spread them over the days left. Your wird is now $now pages a day instead of $usual.';
+  }
+
+  @override
+  String planOverdueBody(String left) {
+    return 'The plan\'s days are over and $left pages are left. Carry on with your usual wird, or add days to keep the reminders.';
+  }
+
+  @override
+  String get planKeepEnd => 'Keep the same end date';
+
+  @override
+  String planAddDays(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $n days',
+      one: 'Add $n day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planFewer(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aim for $n khatmas',
+      one: 'Aim for $n khatma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get duaNotebook => 'My dua notebook';
+
+  @override
+  String get duaNotebookHint => 'Your duas and the people you pray for';
+
+  @override
+  String get duaNotebookEmpty =>
+      'Write what you want to ask Allah for, and the people you want to remember. Your notebook appears on the Today page in the last third of the night, and at iftar in Ramadan.';
+
+  @override
+  String get duaNotebookPrivate =>
+      'Your notebook stays on this device only and never appears in notifications.';
+
+  @override
+  String get duaAdd => 'Add a dua';
+
+  @override
+  String get duaEdit => 'Edit dua';
+
+  @override
+  String get duaText => 'Dua';
+
+  @override
+  String get duaPerson => 'For whom? (optional)';
+
+  @override
+  String duaFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String get duaDelete => 'Delete dua';
+
+  @override
+  String get duaDeleted => 'Dua deleted';
+
+  @override
+  String get duaMomentIftar => 'Iftar time: remember your duas';
+
+  @override
+  String get duaMomentNight =>
+      'The last third of the night: a time for your duas';
 }

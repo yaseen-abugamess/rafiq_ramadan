@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/family_link.dart';
+import '../data/mosque_link.dart';
+
 enum Reminder { suhoor, iftar, wird, morning, evening, adhan, lastTen, beforeAdhan, beforeIqama }
 
 class ReminderSettings extends ChangeNotifier {
@@ -53,7 +56,7 @@ class ReminderSettings extends ChangeNotifier {
   }
 
   static const maxBefore = 30;
-  static const maxIqama = 60;
+  static const maxIqama = MosqueLink.maxIqama;
 
   /// Minutes from adhan to iqama, in the order of [Prayer.obligatory].
   static const _iqamaDefaults = [20, 20, 20, 10, 20];
@@ -71,6 +74,48 @@ class ReminderSettings extends ChangeNotifier {
   void setIqamaDelay(int prayer, int minutes) {
     _prefs.setInt('n.iqama.$prayer', minutes.clamp(1, maxIqama));
     notifyListeners();
+  }
+
+  /// When the user's mosque calls the Friday prayer; null for the time of dhuhr.
+  TimeOfDay? get fridayTime {
+    final minutes = _prefs.getInt('n.fridayTime');
+    return minutes == null ? null : TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
+  }
+
+  void setFridayTime(TimeOfDay? time) {
+    if (time == null) {
+      _prefs.remove('n.fridayTime');
+    } else {
+      _prefs.setInt('n.fridayTime', time.hour * 60 + time.minute);
+    }
+    notifyListeners();
+  }
+
+  /// The mosque these times are for; empty until the user names one.
+  String get mosqueName => _prefs.getString('n.mosqueName') ?? '';
+
+  void setMosqueName(String name) {
+    _prefs.setString('n.mosqueName', FamilyLink.cleanName(name));
+    notifyListeners();
+  }
+
+  /// The user's mosque times, ready to share.
+  MosqueLink get mosque {
+    final friday = fridayTime;
+    return MosqueLink(
+      name: mosqueName,
+      iqama: [for (var i = 0; i < _iqamaDefaults.length; i++) iqamaDelay(i)],
+      friday: friday == null ? null : friday.hour * 60 + friday.minute,
+    );
+  }
+
+  void applyMosque(MosqueLink mosque) {
+    for (final (i, minutes) in mosque.iqama.indexed) {
+      _prefs.setInt('n.iqama.$i', minutes);
+    }
+    _prefs.setString('n.mosqueName', mosque.name);
+    final friday = mosque.friday;
+    setFridayTime(friday == null ? null : TimeOfDay(hour: friday ~/ 60, minute: friday % 60));
   }
 
   /// Null when the alert would come no later than the adhan itself.

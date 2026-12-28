@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:qr_flutter/qr_flutter.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../core/data/family_link.dart';
 import '../../../core/data/quran_repository.dart';
@@ -9,6 +6,7 @@ import '../../../core/state/app_scope.dart';
 import '../../../core/state/family_khatma_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/arabic.dart';
+import '../../../core/widgets/link_sharing.dart';
 import '../../khatma/view/completion_card.dart';
 import '../../mushaf/view/surah_list_view.dart';
 
@@ -44,7 +42,7 @@ class FamilyKhatmaListView extends StatelessWidget {
 
   Future<void> _create(BuildContext context) async {
     final t = context.l10n;
-    final name = await _askText(
+    final name = await askText(
       context,
       title: t.familyNew,
       hint: t.dedicateHint,
@@ -58,7 +56,7 @@ class FamilyKhatmaListView extends StatelessWidget {
 
   Future<void> _paste(BuildContext context) async {
     final t = context.l10n;
-    final text = await _askText(context, title: t.familyPaste, hint: t.familyPasteHint, action: t.familyOpen, lines: 4);
+    final text = await askText(context, title: t.familyPaste, hint: t.familyPasteHint, action: t.familyOpen, lines: 4);
     if (text == null || text.isEmpty || !context.mounted) return;
     openFamilyLink(Navigator.of(context), AppScope.read(context).family, text);
   }
@@ -122,7 +120,7 @@ class _FamilyKhatmaDetailViewState extends State<FamilyKhatmaDetailView> {
 
   Future<void> _assign(FamilyKhatma khatma) async {
     final t = context.l10n;
-    final name = await _askText(
+    final name = await askText(
       context,
       title: t.familyAssign,
       hint: t.familyReaderName,
@@ -318,7 +316,7 @@ class _FamilyKhatmaDetailViewState extends State<FamilyKhatmaDetailView> {
                   builder: (context) => FilledButton.icon(
                     onPressed: () {
                       final link = _family.doneLink(khatma);
-                      _shareText(context, '${t.familyDoneMessage(_juzList(link.juz))}\n${link.url}');
+                      shareText(context, '${t.familyDoneMessage(_juzList(link.juz))}\n${link.url}');
                     },
                     icon: const Icon(Icons.send_outlined),
                     label: Text(t.familyTellOrganizer),
@@ -442,142 +440,10 @@ class _InviteSheet extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 14),
-            // Always dark on white, so cameras can read it in dark mode too.
-            Container(
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-              padding: const EdgeInsets.all(12),
-              child: QrImageView(data: link.url, size: 230, padding: EdgeInsets.zero),
-            ),
-            const SizedBox(height: 12),
-            Text(t.familyScan, textAlign: TextAlign.center),
-            const SizedBox(height: 14),
-            SizedBox(
-              width: double.infinity,
-              child: Builder(
-                builder: (context) => FilledButton.icon(
-                  onPressed: () => _shareText(context, '$message\n${link.url}'),
-                  icon: const Icon(Icons.send_outlined),
-                  label: Text(t.familySendLink),
-                ),
-              ),
-            ),
+            ShareLink(url: link.url, message: message),
           ],
         ),
       ),
-    );
-  }
-}
-
-Future<void> _shareText(BuildContext context, String text) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final failed = context.l10n.shareFailed;
-  final box = context.findRenderObject()! as RenderBox;
-  try {
-    await SharePlus.instance.share(
-      ShareParams(text: text, sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size),
-    );
-  } catch (_) {
-    messenger.showSnackBar(SnackBar(content: Text(failed)));
-  }
-}
-
-Future<String?> _askText(
-  BuildContext context, {
-  required String title,
-  required String hint,
-  required String action,
-  String? label,
-  String? quickAnswer,
-  Set<String> suggestions = const {},
-  bool required = false,
-  int lines = 1,
-}) => showDialog<String>(
-  context: context,
-  builder: (_) => _TextDialog(
-    title: title,
-    hint: hint,
-    action: action,
-    label: label,
-    answers: [?quickAnswer, ...suggestions],
-    required: required,
-    lines: lines,
-  ),
-);
-
-class _TextDialog extends StatefulWidget {
-  const _TextDialog({
-    required this.title,
-    required this.hint,
-    required this.action,
-    required this.label,
-    required this.answers,
-    required this.required,
-    required this.lines,
-  });
-
-  final String title;
-  final String hint;
-  final String action;
-  final String? label;
-  final List<String> answers;
-  final bool required;
-  final int lines;
-
-  @override
-  State<_TextDialog> createState() => _TextDialogState();
-}
-
-class _TextDialogState extends State<_TextDialog> {
-  final _text = TextEditingController();
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final value = _text.text.trim();
-    if (widget.required && value.isEmpty) return;
-    Navigator.pop(context, value);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (widget.label != null) ...[Text(widget.label!), const SizedBox(height: 8)],
-            TextField(
-              controller: _text,
-              autofocus: true,
-              minLines: 1,
-              maxLines: widget.lines,
-              inputFormatters: [if (widget.lines == 1) LengthLimitingTextInputFormatter(FamilyLink.maxName)],
-              decoration: InputDecoration(hintText: widget.hint),
-              onSubmitted: (_) => _submit(),
-            ),
-            if (widget.answers.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final a in widget.answers)
-                    ActionChip(label: Text(a), onPressed: () => Navigator.pop(context, a)),
-                ],
-              ),
-            ],
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.dialogCancel)),
-        TextButton(onPressed: _submit, child: Text(widget.action)),
-      ],
     );
   }
 }

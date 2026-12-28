@@ -45,13 +45,11 @@ void main() {
       ..toggle(1448, 21, NightDeed.qiyam)
       ..toggle(1448, 21, NightDeed.dua)
       ..toggle(1448, 21, NightDeed.dua)
-      ..toggle(1448, 23, NightDeed.sadaqah)
-      ..setDuas('والدي');
+      ..toggle(1448, 23, NightDeed.sadaqah);
     final again = LastTenController(prefs);
     expect(again.deedsOf(1448, 21), {NightDeed.qiyam});
     expect(again.deedsOf(1448, 22), isEmpty);
     expect(again.deedsOf(1449, 21), isEmpty);
-    expect(again.duas, 'والدي');
   });
 
   test('taraweeh carries on from the last night prayed', () async {

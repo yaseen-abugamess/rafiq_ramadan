@@ -7,6 +7,7 @@ import '../../../core/state/reminder_settings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/arabic.dart';
 import '../../../core/state/prayer_controller.dart';
+import '../../../core/state/prayer_stage.dart';
 import '../../../l10n/app_localizations.dart';
 
 void openReminders(BuildContext context) {
@@ -120,6 +121,8 @@ class RemindersView extends StatelessWidget {
               // Also used by the Today card and the widget, so shown whether or not reminders are on.
               const SizedBox(height: 8),
               _IqamaTimes(reminders: reminders, prayer: scope.prayer),
+              const SizedBox(height: 8),
+              _FridayTime(reminders: reminders, prayer: scope.prayer),
               if (on && [Reminder.adhan, Reminder.beforeAdhan, Reminder.beforeIqama].any(reminders.isOn)) ...[
                 const SizedBox(height: 12),
                 Padding(
@@ -335,6 +338,53 @@ class _IqamaTimes extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The time of the Friday adhan in the user's mosque, which no location can tell.
+class _FridayTime extends StatelessWidget {
+  const _FridayTime({required this.reminders, required this.prayer});
+
+  final ReminderSettings reminders;
+  final PrayerController prayer;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final set = reminders.fridayTime;
+    final now = DateTime.now();
+    final friday = DateTime(now.year, now.month, now.day + (DateTime.friday - now.weekday) % 7);
+    final dhuhr = prayer.timesFor(friday).firstWhere((p) => p.prayer == Prayer.dhuhr).time;
+    final time = set == null ? '' : formatTime(DateTime(friday.year, friday.month, friday.day, set.hour, set.minute));
+
+    Future<void> pick() async {
+      final picked = await showTimePicker(context: context, initialTime: set ?? TimeOfDay.fromDateTime(dhuhr));
+      if (picked != null) reminders.setFridayTime(picked);
+    }
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 4, 8, 4),
+        leading: const Icon(Icons.mosque_outlined, color: AppColors.gold),
+        title: Text(t.fridayTime, style: const TextStyle(fontWeight: FontWeight.w700)),
+        subtitle: Text(
+          set == null
+              ? t.fridayTimeUnset(formatTime(dhuhr))
+              : mosqueFridayTime(friday, prayer, reminders) == null
+              ? t.fridayTimeOutside(time, formatTime(dhuhr), formatTime(prayer.asr(friday)))
+              : t.fridayTimeSet(time),
+        ),
+        trailing: set == null
+            ? const Icon(Icons.chevron_right)
+            : IconButton(
+                tooltip: t.fridayTimeClear,
+                icon: const Icon(Icons.close),
+                onPressed: () => reminders.setFridayTime(null),
+              ),
+        onTap: pick,
       ),
     );
   }

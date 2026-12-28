@@ -41,9 +41,9 @@
   "prayerAsr": "Asr",
   "prayerMaghrib": "Maghrib",
   "prayerIsha": "Isha",
-  "locationServiceOff": "Location services are turned off",
+  "locationServiceOff": "Location is turned off on your phone",
   "locationDenied": "Location access was not allowed",
-  "locationFailed": "Could not determine your location",
+  "locationFailed": "Could not find your location. Try near a window or outdoors",
   "enableReminders": "Turn on reminders",
   "enableRemindersHint": "Adhan, suhoor, iftar and daily wird alerts",
   "greetingRamadan": "Ramadan Kareem",
@@ -339,7 +339,7 @@
   },
   "tasbeeh": "Tasbeeh",
   "tasbeehHint": "Dhikr counter",
-  "adhkarFooter": "All adhkar and duas are from the Quran or authentic Sunnah, with their sources.",
+  "adhkarFooter": "Duas from the Quran and Sunnah show their source. General duas are marked as not being hadith.",
   "once": "Once",
   "catMorning": "Morning adhkar",
   "catEvening": "Evening adhkar",
@@ -663,8 +663,6 @@
   "deedDua": "Dua",
   "deedIstighfar": "Seeking forgiveness",
   "deedSadaqah": "Charity",
-  "myDuas": "My duas for these nights",
-  "myDuasHint": "Write what you want to ask Allah for, and the people you want to remember",
   "lastTenPrivate": "This log is for you alone. It stays on your device.",
   "lastTenReminder": "Last ten nights",
   "lastTenReminderHint": "An hour after Isha, on the last ten nights",
@@ -865,5 +863,189 @@
         "type": "String"
       }
     }
-  }
+  },
+  "locating": "Finding your location…",
+  "openSettings": "Open settings",
+  "adhkarDaily": "Daily adhkar",
+  "duasByNeed": "Duas for every need",
+  "duasCollected": "Comprehensive duas",
+  "generalDuas": "General duas",
+  "generalDuasHint": "Good words to pray with, not from hadith",
+  "duaCount": "{count, plural, =1{{n} dua} other{{n} duas}}",
+  "catPrayer": "After-prayer adhkar",
+  "catForgiveness": "Forgiveness",
+  "catProvision": "Provision & blessing",
+  "catEase": "Ease & success",
+  "catRelief": "Worry & peace of heart",
+  "catFamily": "Parents & family",
+  "catHealth": "Healing & wellbeing",
+  "catGuidance": "Guidance",
+  "catProtection": "Protection",
+  "catHereafter": "The Hereafter",
+  "catLong": "Longer duas",
+  "@duaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerJumuah": "Jumu'ah",
+  "fridayTime": "Friday prayer at my mosque",
+  "fridayTimeUnset": "Adhan at the start of Dhuhr, {time}. Tap to set your mosque's time",
+  "@fridayTimeUnset": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fridayTimeSet": "Friday adhan at {time}",
+  "@fridayTimeSet": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fridayTimeOutside": "{time} is outside Dhuhr this Friday ({dhuhr} to {asr}), so the adhan comes when Dhuhr begins",
+  "@fridayTimeOutside": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "dhuhr": {
+        "type": "String"
+      },
+      "asr": {
+        "type": "String"
+      }
+    }
+  },
+  "fridayTimeClear": "Back to Dhuhr time",
+  "myMosque": "My mosque",
+  "myMosqueHint": "Share its times by QR code, or show them on a screen",
+  "mosqueName": "Mosque name",
+  "mosqueNameHint": "For example: Al-Noor Mosque",
+  "mosqueNameAdd": "Add the mosque name",
+  "mosqueSave": "Save",
+  "mosqueEditTimes": "Edit iqama and Friday times",
+  "mosqueFridayDhuhr": "At the start of Dhuhr",
+  "mosqueShare": "Share the mosque times",
+  "mosqueShareHint": "Worshippers scan the code and get the same iqama and Friday times",
+  "mosqueShareMessage": "Iqama and Friday times at {name}\nOpen them here:",
+  "@mosqueShareMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mosqueUnnamed": "our mosque",
+  "mosqueBadLink": "This isn't a valid mosque link",
+  "mosqueApplyTitle": "Use the times of {name}?",
+  "@mosqueApplyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mosqueApplyBody": "They replace your current iqama and Friday times. The adhan still follows your location.",
+  "mosqueApply": "Use them",
+  "mosqueApplied": "Mosque times set",
+  "mosqueAfterAdhan": "{n} min after adhan",
+  "@mosqueAfterAdhan": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "mosqueScreen": "Mosque screen",
+  "mosqueScreenHint": "Prayer times and iqama countdown in large type, for a tablet or a connected display",
+  "mosqueScreenOpen": "Show the screen",
+  "mosqueScreenNoLocation": "Set your location first: the times are for Makkah now",
+  "mosqueScreenTips": "The display stays on while this is open, so keep the device plugged in. Touch the screen to show the close button.",
+  "mosqueScreenClose": "Close the screen",
+  "mosqueAdhan": "Adhan",
+  "mosqueIqama": "Iqama",
+  "mosqueSilence": "Please silence your phones",
+  "mosqueFridayAt": "Jumu'ah {time}",
+  "@mosqueFridayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "planBehindTitle": "No worries, carry on from here",
+  "planBehindBody": "You missed {missed} pages, so we spread them over the days left. Your wird is now {now} pages a day instead of {usual}.",
+  "@planBehindBody": {
+    "placeholders": {
+      "missed": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      },
+      "usual": {
+        "type": "String"
+      }
+    }
+  },
+  "planOverdueBody": "The plan's days are over and {left} pages are left. Carry on with your usual wird, or add days to keep the reminders.",
+  "@planOverdueBody": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "planKeepEnd": "Keep the same end date",
+  "planAddDays": "{count, plural, =1{Add {n} day} other{Add {n} days}}",
+  "@planAddDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "planFewer": "{count, plural, =1{Aim for {n} khatma} other{Aim for {n} khatmas}}",
+  "@planFewer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "duaNotebook": "My dua notebook",
+  "duaNotebookHint": "Your duas and the people you pray for",
+  "duaNotebookEmpty": "Write what you want to ask Allah for, and the people you want to remember. Your notebook appears on the Today page in the last third of the night, and at iftar in Ramadan.",
+  "duaNotebookPrivate": "Your notebook stays on this device only and never appears in notifications.",
+  "duaAdd": "Add a dua",
+  "duaEdit": "Edit dua",
+  "duaText": "Dua",
+  "duaPerson": "For whom? (optional)",
+  "duaFor": "For {name}",
+  "@duaFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duaDelete": "Delete dua",
+  "duaDeleted": "Dua deleted",
+  "duaMomentIftar": "Iftar time: remember your duas",
+  "duaMomentNight": "The last third of the night: a time for your duas"
 }

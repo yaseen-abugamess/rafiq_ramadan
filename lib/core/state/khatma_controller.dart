@@ -16,6 +16,9 @@ class KhatmaPlan {
   final String dedication;
 
   int get totalPages => QuranRepository.totalPages * count;
+
+  KhatmaPlan copyWith({int? count, int? days}) =>
+      KhatmaPlan(count: count ?? this.count, days: days ?? this.days, startDate: startDate, dedication: dedication);
 }
 
 class KhatmaController extends ChangeNotifier {
@@ -54,17 +57,88 @@ class KhatmaController extends ChangeNotifier {
 
   int get dayIndex {
     if (_plan == null) return 0;
-    return dateOnly(DateTime.now()).difference(dateOnly(_plan!.startDate)).inDays;
+    return daysBetween(_plan!.startDate, DateTime.now());
   }
 
   bool get notStartedYet => dayIndex < 0;
-  int get daysLeft => _plan == null ? 0 : (_plan!.days - dayIndex).clamp(1, _plan!.days);
+
+  /// The plan's days have passed and pages are left.
+  bool get isOverdue => _plan != null && !isFinished && dayIndex >= _plan!.days;
+  int get daysLeft => _plan == null || isOverdue ? 0 : (_plan!.days - dayIndex).clamp(1, _plan!.days);
+
+  // Where the current pace was agreed: the start of the plan, or the last time
+  // the user adjusted it after missing days.
+  int get _baseDay => _prefs.getInt('k.baseDay') ?? 0;
+  int get _baseProgress => _prefs.getInt('k.baseProgress') ?? 0;
+
+  /// Pages a day when nothing is missed.
+  int get usualPace {
+    final plan = _plan;
+    if (plan == null) return 0;
+    final days = plan.days - _baseDay;
+    return days <= 0 ? plan.totalPages : ((plan.totalPages - _baseProgress) / days).ceil();
+  }
+
+  /// Pages that should have been done before today and were not.
+  int get missedPages {
+    _syncDay();
+    final plan = _plan;
+    if (plan == null || notStartedYet || isFinished) return 0;
+    if (isOverdue) return plan.totalPages - _dayStartProgress;
+    final days = plan.days - _baseDay;
+    if (days <= 0) return 0;
+    final expected = _baseProgress + (plan.totalPages - _baseProgress) * (dayIndex - _baseDay) ~/ days;
+    return (expected - _dayStartProgress).clamp(0, plan.totalPages);
+  }
+
+  /// Worth telling the user: at least a whole day behind.
+  bool get needsAdjusting => missedPages > 0 && (isOverdue || missedPages >= usualPace) && todayRatio < 1;
+
+  /// Days to add for the wird to go back to its usual size.
+  int get extraDays {
+    final plan = _plan;
+    if (plan == null || missedPages == 0) return 0;
+    final needed = ((plan.totalPages - _dayStartProgress) / usualPace).ceil();
+    return (dayIndex + needed - plan.days).clamp(0, 3650);
+  }
+
+  /// Fewer khatmas that fit the days left at the usual pace, or null.
+  int? get fewerKhatmas {
+    final plan = _plan;
+    if (plan == null || isOverdue || missedPages == 0) return null;
+    final reachable = (_dayStartProgress + usualPace * daysLeft) ~/ QuranRepository.totalPages;
+    return reachable >= 1 && reachable < plan.count && reachable * QuranRepository.totalPages > _progress
+        ? reachable
+        : null;
+  }
+
+  /// Keeps the end date: what was missed stays spread over the days left.
+  Future<void> acceptPace() => _adjust(_plan!);
+
+  Future<void> addExtraDays() => _adjust(_plan!.copyWith(days: _plan!.days + extraDays));
+
+  Future<void> reduceKhatmas() async {
+    final count = fewerKhatmas;
+    if (count != null) await _adjust(_plan!.copyWith(count: count));
+  }
+
+  Future<void> _adjust(KhatmaPlan plan) async {
+    _syncDay();
+    _plan = plan;
+    await _prefs.setInt('k.count', plan.count);
+    await _prefs.setInt('k.days', plan.days);
+    await _prefs.setInt('k.baseDay', dayIndex);
+    await _prefs.setInt('k.baseProgress', _dayStartProgress);
+    notifyListeners();
+  }
 
   int get todayTarget {
     _syncDay();
     if (_plan == null || notStartedYet) return 0;
     final remaining = _plan!.totalPages - _dayStartProgress;
     if (remaining <= 0) return 0;
+    // Past the end the wird keeps its usual size instead of taking all that is left.
+    if (isOverdue) return remaining < usualPace ? remaining : usualPace;
     return (remaining / daysLeft).ceil();
   }
 
@@ -137,7 +211,9 @@ class KhatmaController extends ChangeNotifier {
     _dayStartProgress = 0;
     _listenedToday = 0;
     _lastByReading = false;
-    await _prefs.remove('k.listenAt');
+    for (final key in ['k.listenAt', 'k.baseDay', 'k.baseProgress']) {
+      await _prefs.remove(key);
+    }
     _dayStartDate = dateOnly(DateTime.now()).toIso8601String();
     await _prefs.setString('k.start', dateOnly(plan.startDate).toIso8601String());
     await _prefs.setInt('k.count', plan.count);
@@ -153,6 +229,8 @@ class KhatmaController extends ChangeNotifier {
     _lastByReading = false;
     for (final key in [
       'k.listenAt',
+      'k.baseDay',
+      'k.baseProgress',
       'k.listenedToday',
       'k.lastByReading',
       'k.start',

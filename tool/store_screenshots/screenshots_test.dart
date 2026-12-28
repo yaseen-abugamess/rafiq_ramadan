@@ -13,6 +13,7 @@ import 'package:rafiq_ramadan/core/data/quran_repository.dart';
 import 'package:rafiq_ramadan/core/services/notification_service.dart';
 import 'package:rafiq_ramadan/core/state/app_scope.dart';
 import 'package:rafiq_ramadan/core/state/audio_download_manager.dart';
+import 'package:rafiq_ramadan/core/state/dua_notebook_controller.dart';
 import 'package:rafiq_ramadan/core/state/family_khatma_controller.dart';
 import 'package:rafiq_ramadan/core/state/khatma_controller.dart';
 import 'package:rafiq_ramadan/core/state/last_ten_controller.dart';
@@ -137,6 +138,7 @@ class _Env {
     required this.tasbeeh,
     required this.lastTen,
     required this.taraweeh,
+    required this.duas,
   });
 
   final SettingsController settings;
@@ -150,6 +152,7 @@ class _Env {
   final TasbeehController tasbeeh;
   final LastTenController lastTen;
   final TaraweehController taraweeh;
+  final DuaNotebookController duas;
 
   Widget scope(Widget child) => AppScope(
     settings: settings,
@@ -163,6 +166,7 @@ class _Env {
     tasbeeh: tasbeeh,
     lastTen: lastTen,
     taraweeh: taraweeh,
+    duas: duas,
     child: child,
   );
 }
@@ -250,6 +254,7 @@ Future<_Env> _makeEnv({String? lang, bool beforeRamadan = false}) async {
     tasbeeh: TasbeehController(prefs),
     lastTen: LastTenController(prefs),
     taraweeh: TaraweehController(prefs),
+    duas: DuaNotebookController(prefs),
   );
 }
 

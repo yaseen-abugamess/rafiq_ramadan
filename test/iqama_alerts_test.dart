@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafiq_ramadan/core/services/reminder_planner.dart';
 import 'package:rafiq_ramadan/core/state/khatma_controller.dart';
@@ -79,6 +80,22 @@ void main() {
     expect(alerts.length, 4);
     final dhuhr = adhans(friday)[1];
     expect(alerts.any((r) => r.at.isAfter(dhuhr) && r.at.isBefore(dhuhr.add(const Duration(hours: 1)))), isFalse);
+  });
+
+  test('the friday adhan and its alert come at the time of the mosque, once', () {
+    final friday = DateTime(2026, 12, 25, 0, 30);
+    List<PlannedReminder> jumuah(Reminder type) =>
+        on(plan(friday), friday, type).where((r) => r.title.contains('الجمعة')).toList();
+    expect(jumuah(Reminder.adhan).single.at, adhans(friday)[1]);
+    expect(on(plan(monday), monday, Reminder.adhan).any((r) => r.title.contains('الجمعة')), isFalse);
+
+    settings.setFridayTime(const TimeOfDay(hour: 13, minute: 15));
+    final mosque = DateTime(2026, 12, 25, 13, 15);
+    expect(jumuah(Reminder.adhan).single.at, mosque);
+    expect(jumuah(Reminder.adhan).single.title, 'أذان الجمعة');
+    expect(jumuah(Reminder.beforeAdhan).single.at, mosque.subtract(const Duration(minutes: 5)));
+    expect(on(plan(friday), friday, Reminder.adhan), hasLength(5));
+    expect(on(plan(friday), friday, Reminder.beforeIqama), hasLength(4));
   });
 
   test('values stay within their limits', () {

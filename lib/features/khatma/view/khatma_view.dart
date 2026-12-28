@@ -10,6 +10,7 @@ import '../../family/view/family_khatma_view.dart';
 import '../../mushaf/view/surah_list_view.dart';
 import 'completion_card.dart';
 import 'listen_wird_button.dart';
+import 'plan_adjustment_card.dart';
 
 class KhatmaView extends StatelessWidget {
   const KhatmaView({super.key});
@@ -311,6 +312,7 @@ class _KhatmaProgress extends StatelessWidget {
         ] else if (khatma.notStartedYet)
           _Message(icon: Icons.hourglass_top, text: t.planStartsInRead(-khatma.dayIndex, arNum(-khatma.dayIndex)))
         else ...[
+          PlanAdjustmentCard(khatma: khatma, padding: const EdgeInsets.only(bottom: 16)),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(18),

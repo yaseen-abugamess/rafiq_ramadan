@@ -247,7 +247,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationServiceOff.
   ///
   /// In en, this message translates to:
-  /// **'Location services are turned off'**
+  /// **'Location is turned off on your phone'**
   String get locationServiceOff;
 
   /// No description provided for @locationDenied.
@@ -259,7 +259,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not determine your location'**
+  /// **'Could not find your location. Try near a window or outdoors'**
   String get locationFailed;
 
   /// No description provided for @enableReminders.
@@ -925,7 +925,7 @@ abstract class AppLocalizations {
   /// No description provided for @adhkarFooter.
   ///
   /// In en, this message translates to:
-  /// **'All adhkar and duas are from the Quran or authentic Sunnah, with their sources.'**
+  /// **'Duas from the Quran and Sunnah show their source. General duas are marked as not being hadith.'**
   String get adhkarFooter;
 
   /// No description provided for @once.
@@ -1690,18 +1690,6 @@ abstract class AppLocalizations {
   /// **'Charity'**
   String get deedSadaqah;
 
-  /// No description provided for @myDuas.
-  ///
-  /// In en, this message translates to:
-  /// **'My duas for these nights'**
-  String get myDuas;
-
-  /// No description provided for @myDuasHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Write what you want to ask Allah for, and the people you want to remember'**
-  String get myDuasHint;
-
   /// No description provided for @lastTenPrivate.
   ///
   /// In en, this message translates to:
@@ -2025,6 +2013,438 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adhan {time}'**
   String adhanAt(String time);
+
+  /// No description provided for @locating.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your location…'**
+  String get locating;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @adhkarDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily adhkar'**
+  String get adhkarDaily;
+
+  /// No description provided for @duasByNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Duas for every need'**
+  String get duasByNeed;
+
+  /// No description provided for @duasCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Comprehensive duas'**
+  String get duasCollected;
+
+  /// No description provided for @generalDuas.
+  ///
+  /// In en, this message translates to:
+  /// **'General duas'**
+  String get generalDuas;
+
+  /// No description provided for @generalDuasHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Good words to pray with, not from hadith'**
+  String get generalDuasHint;
+
+  /// No description provided for @duaCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{n} dua} other{{n} duas}}'**
+  String duaCount(int count, String n);
+
+  /// No description provided for @catPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'After-prayer adhkar'**
+  String get catPrayer;
+
+  /// No description provided for @catForgiveness.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgiveness'**
+  String get catForgiveness;
+
+  /// No description provided for @catProvision.
+  ///
+  /// In en, this message translates to:
+  /// **'Provision & blessing'**
+  String get catProvision;
+
+  /// No description provided for @catEase.
+  ///
+  /// In en, this message translates to:
+  /// **'Ease & success'**
+  String get catEase;
+
+  /// No description provided for @catRelief.
+  ///
+  /// In en, this message translates to:
+  /// **'Worry & peace of heart'**
+  String get catRelief;
+
+  /// No description provided for @catFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents & family'**
+  String get catFamily;
+
+  /// No description provided for @catHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Healing & wellbeing'**
+  String get catHealth;
+
+  /// No description provided for @catGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Guidance'**
+  String get catGuidance;
+
+  /// No description provided for @catProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Protection'**
+  String get catProtection;
+
+  /// No description provided for @catHereafter.
+  ///
+  /// In en, this message translates to:
+  /// **'The Hereafter'**
+  String get catHereafter;
+
+  /// No description provided for @catLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Longer duas'**
+  String get catLong;
+
+  /// No description provided for @prayerJumuah.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu\'ah'**
+  String get prayerJumuah;
+
+  /// No description provided for @fridayTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday prayer at my mosque'**
+  String get fridayTime;
+
+  /// No description provided for @fridayTimeUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan at the start of Dhuhr, {time}. Tap to set your mosque\'s time'**
+  String fridayTimeUnset(String time);
+
+  /// No description provided for @fridayTimeSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday adhan at {time}'**
+  String fridayTimeSet(String time);
+
+  /// No description provided for @fridayTimeOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} is outside Dhuhr this Friday ({dhuhr} to {asr}), so the adhan comes when Dhuhr begins'**
+  String fridayTimeOutside(String time, String dhuhr, String asr);
+
+  /// No description provided for @fridayTimeClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Dhuhr time'**
+  String get fridayTimeClear;
+
+  /// No description provided for @myMosque.
+  ///
+  /// In en, this message translates to:
+  /// **'My mosque'**
+  String get myMosque;
+
+  /// No description provided for @myMosqueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share its times by QR code, or show them on a screen'**
+  String get myMosqueHint;
+
+  /// No description provided for @mosqueName.
+  ///
+  /// In en, this message translates to:
+  /// **'Mosque name'**
+  String get mosqueName;
+
+  /// No description provided for @mosqueNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Al-Noor Mosque'**
+  String get mosqueNameHint;
+
+  /// No description provided for @mosqueNameAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the mosque name'**
+  String get mosqueNameAdd;
+
+  /// No description provided for @mosqueSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get mosqueSave;
+
+  /// No description provided for @mosqueEditTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit iqama and Friday times'**
+  String get mosqueEditTimes;
+
+  /// No description provided for @mosqueFridayDhuhr.
+  ///
+  /// In en, this message translates to:
+  /// **'At the start of Dhuhr'**
+  String get mosqueFridayDhuhr;
+
+  /// No description provided for @mosqueShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the mosque times'**
+  String get mosqueShare;
+
+  /// No description provided for @mosqueShareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Worshippers scan the code and get the same iqama and Friday times'**
+  String get mosqueShareHint;
+
+  /// No description provided for @mosqueShareMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Iqama and Friday times at {name}\nOpen them here:'**
+  String mosqueShareMessage(String name);
+
+  /// No description provided for @mosqueUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'our mosque'**
+  String get mosqueUnnamed;
+
+  /// No description provided for @mosqueBadLink.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t a valid mosque link'**
+  String get mosqueBadLink;
+
+  /// No description provided for @mosqueApplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the times of {name}?'**
+  String mosqueApplyTitle(String name);
+
+  /// No description provided for @mosqueApplyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They replace your current iqama and Friday times. The adhan still follows your location.'**
+  String get mosqueApplyBody;
+
+  /// No description provided for @mosqueApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Use them'**
+  String get mosqueApply;
+
+  /// No description provided for @mosqueApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Mosque times set'**
+  String get mosqueApplied;
+
+  /// No description provided for @mosqueAfterAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min after adhan'**
+  String mosqueAfterAdhan(String n);
+
+  /// No description provided for @mosqueScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Mosque screen'**
+  String get mosqueScreen;
+
+  /// No description provided for @mosqueScreenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times and iqama countdown in large type, for a tablet or a connected display'**
+  String get mosqueScreenHint;
+
+  /// No description provided for @mosqueScreenOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the screen'**
+  String get mosqueScreenOpen;
+
+  /// No description provided for @mosqueScreenNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your location first: the times are for Makkah now'**
+  String get mosqueScreenNoLocation;
+
+  /// No description provided for @mosqueScreenTips.
+  ///
+  /// In en, this message translates to:
+  /// **'The display stays on while this is open, so keep the device plugged in. Touch the screen to show the close button.'**
+  String get mosqueScreenTips;
+
+  /// No description provided for @mosqueScreenClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the screen'**
+  String get mosqueScreenClose;
+
+  /// No description provided for @mosqueAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhan'**
+  String get mosqueAdhan;
+
+  /// No description provided for @mosqueIqama.
+  ///
+  /// In en, this message translates to:
+  /// **'Iqama'**
+  String get mosqueIqama;
+
+  /// No description provided for @mosqueSilence.
+  ///
+  /// In en, this message translates to:
+  /// **'Please silence your phones'**
+  String get mosqueSilence;
+
+  /// No description provided for @mosqueFridayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumu\'ah {time}'**
+  String mosqueFridayAt(String time);
+
+  /// No description provided for @planBehindTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No worries, carry on from here'**
+  String get planBehindTitle;
+
+  /// No description provided for @planBehindBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You missed {missed} pages, so we spread them over the days left. Your wird is now {now} pages a day instead of {usual}.'**
+  String planBehindBody(String missed, String now, String usual);
+
+  /// No description provided for @planOverdueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan\'s days are over and {left} pages are left. Carry on with your usual wird, or add days to keep the reminders.'**
+  String planOverdueBody(String left);
+
+  /// No description provided for @planKeepEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the same end date'**
+  String get planKeepEnd;
+
+  /// No description provided for @planAddDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add {n} day} other{Add {n} days}}'**
+  String planAddDays(int count, String n);
+
+  /// No description provided for @planFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Aim for {n} khatma} other{Aim for {n} khatmas}}'**
+  String planFewer(int count, String n);
+
+  /// No description provided for @duaNotebook.
+  ///
+  /// In en, this message translates to:
+  /// **'My dua notebook'**
+  String get duaNotebook;
+
+  /// No description provided for @duaNotebookHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your duas and the people you pray for'**
+  String get duaNotebookHint;
+
+  /// No description provided for @duaNotebookEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what you want to ask Allah for, and the people you want to remember. Your notebook appears on the Today page in the last third of the night, and at iftar in Ramadan.'**
+  String get duaNotebookEmpty;
+
+  /// No description provided for @duaNotebookPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notebook stays on this device only and never appears in notifications.'**
+  String get duaNotebookPrivate;
+
+  /// No description provided for @duaAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a dua'**
+  String get duaAdd;
+
+  /// No description provided for @duaEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit dua'**
+  String get duaEdit;
+
+  /// No description provided for @duaText.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua'**
+  String get duaText;
+
+  /// No description provided for @duaPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'For whom? (optional)'**
+  String get duaPerson;
+
+  /// No description provided for @duaFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String duaFor(String name);
+
+  /// No description provided for @duaDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete dua'**
+  String get duaDelete;
+
+  /// No description provided for @duaDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua deleted'**
+  String get duaDeleted;
+
+  /// No description provided for @duaMomentIftar.
+  ///
+  /// In en, this message translates to:
+  /// **'Iftar time: remember your duas'**
+  String get duaMomentIftar;
+
+  /// No description provided for @duaMomentNight.
+  ///
+  /// In en, this message translates to:
+  /// **'The last third of the night: a time for your duas'**
+  String get duaMomentNight;
 }
 
 class _AppLocalizationsDelegate

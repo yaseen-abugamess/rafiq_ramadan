@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../services/notification_service.dart';
 import 'audio_download_manager.dart';
+import 'dua_notebook_controller.dart';
 import 'family_khatma_controller.dart';
 import 'khatma_controller.dart';
 import 'last_ten_controller.dart';
@@ -26,6 +27,7 @@ class AppScope extends InheritedWidget {
     required this.tasbeeh,
     required this.lastTen,
     required this.taraweeh,
+    required this.duas,
     required super.child,
   });
 
@@ -40,6 +42,7 @@ class AppScope extends InheritedWidget {
   final TasbeehController tasbeeh;
   final LastTenController lastTen;
   final TaraweehController taraweeh;
+  final DuaNotebookController duas;
 
   static AppScope of(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<AppScope>()!;

@@ -7,6 +7,12 @@ import 'adhkar_data.dart';
 // labels around them (titles, sources, notes) are translated.
 
 const _sourcesEn = {
+  Dhikr.generalSource: 'General dua, not a hadith',
+  'رواه أحمد': 'Reported by Ahmad',
+  'رواه ابن ماجه': 'Reported by Ibn Majah',
+  'رواه ابن حبان': 'Reported by Ibn Hibban',
+  'رواه النسائي': "Reported by al-Nasa'i",
+  'رواه البخاري في الأدب المفرد': 'Reported by al-Bukhari in al-Adab al-Mufrad',
   'آية الكرسي — رواه النسائي في الكبرى والحاكم': "Ayat al-Kursi. Reported by al-Nasa'i (al-Kubra) and al-Hakim",
   'رواه أبو داود والترمذي': 'Reported by Abu Dawud and al-Tirmidhi',
   'رواه أبو داود والنسائي': "Reported by Abu Dawud and al-Nasa'i",
@@ -21,6 +27,28 @@ const _sourcesEn = {
 };
 
 const _notesEn = {
+  'عند الاستيقاظ من النوم': 'On waking up',
+  'تمام المائة': 'To complete the hundred',
+  'في الصلاة': 'In prayer',
+  'في السجود': 'In prostration',
+  'بين التشهد والتسليم': 'Between the tashahhud and the salam',
+  'بعد صلاة الفجر': 'After the Fajr prayer',
+  'لقضاء الدين': 'For paying off debt',
+  'دعاء الاستخارة: بعد ركعتين، وتسمّي حاجتك': 'Istikhara: after two rakahs, naming your need',
+  'عند الهم والحزن': 'In worry and sorrow',
+  'للوالدين': 'For parents',
+  'لطلب الذرية': 'Asking for children',
+  'عند المريض، تمسحه بيدك اليمنى': 'For a sick person, wiping them with your right hand',
+  'من دعاء استفتاح الصلاة': 'From the opening dua of the prayer',
+  'بعد التشهد': 'After the tashahhud',
+  'الصلاة على النبي ﷺ': 'Blessings on the Prophet ﷺ',
+  'لخير الدنيا والآخرة': 'For good in this life and the next',
+  'للفرج وتبديل الأحوال': 'For relief and a change of state',
+  'لبركة العمر': 'For a blessed life',
+  'للأبناء': 'For your children',
+  'في جوف الليل': 'In the depth of the night',
+  'للمسلمين': 'For all Muslims',
+  'لختم الدعاء': 'To close your dua',
   'عند الإفطار': 'When breaking the fast',
   'قبل الطعام، فإن نسي قال: بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ':
       'Before eating. If you forget, say: بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ',
@@ -32,6 +60,12 @@ const _notesEn = {
 };
 
 const _sourcesUr = {
+  Dhikr.generalSource: 'عمومی دعا، حدیث نہیں',
+  'رواه أحمد': 'روایت احمد',
+  'رواه ابن ماجه': 'روایت ابن ماجہ',
+  'رواه ابن حبان': 'روایت ابن حبان',
+  'رواه النسائي': 'روایت نسائی',
+  'رواه البخاري في الأدب المفرد': 'روایت بخاری (الادب المفرد)',
   'آية الكرسي — رواه النسائي في الكبرى والحاكم': 'آیت الکرسی — روایت نسائی (السنن الکبریٰ) و حاکم',
   'رواه أبو داود والترمذي': 'روایت ابو داؤد و ترمذی',
   'رواه أبو داود والنسائي': 'روایت ابو داؤد و نسائی',
@@ -46,6 +80,28 @@ const _sourcesUr = {
 };
 
 const _notesUr = {
+  'عند الاستيقاظ من النوم': 'نیند سے جاگنے پر',
+  'تمام المائة': 'سو کی گنتی پوری کرنے کے لیے',
+  'في الصلاة': 'نماز میں',
+  'في السجود': 'سجدے میں',
+  'بين التشهد والتسليم': 'تشہد اور سلام کے درمیان',
+  'بعد صلاة الفجر': 'نمازِ فجر کے بعد',
+  'لقضاء الدين': 'قرض کی ادائیگی کے لیے',
+  'دعاء الاستخارة: بعد ركعتين، وتسمّي حاجتك': 'دعائے استخارہ: دو رکعت کے بعد، اپنی حاجت کا نام لے کر',
+  'عند الهم والحزن': 'غم اور پریشانی میں',
+  'للوالدين': 'والدین کے لیے',
+  'لطلب الذرية': 'اولاد کی طلب کے لیے',
+  'عند المريض، تمسحه بيدك اليمنى': 'مریض کے لیے، دایاں ہاتھ پھیرتے ہوئے',
+  'من دعاء استفتاح الصلاة': 'نماز کی دعائے استفتاح سے',
+  'بعد التشهد': 'تشہد کے بعد',
+  'الصلاة على النبي ﷺ': 'نبی ﷺ پر درود',
+  'لخير الدنيا والآخرة': 'دنیا و آخرت کی بھلائی کے لیے',
+  'للفرج وتبديل الأحوال': 'کشادگی اور حالات کی بہتری کے لیے',
+  'لبركة العمر': 'عمر کی برکت کے لیے',
+  'للأبناء': 'اولاد کے لیے',
+  'في جوف الليل': 'رات کی تنہائی میں',
+  'للمسلمين': 'تمام مسلمانوں کے لیے',
+  'لختم الدعاء': 'دعا کے اختتام پر',
   'عند الإفطار': 'افطار کے وقت',
   'قبل الطعام، فإن نسي قال: بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ':
       'کھانے سے پہلے، اور اگر بھول جائیں تو کہیں: بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ',
@@ -88,6 +144,17 @@ extension AdhkarCategoryL10n on AdhkarCategory {
     'quranic' => t.catQuranic,
     'prophetic' => t.catProphetic,
     'deceased' => t.catDeceased,
+    'prayer' => t.catPrayer,
+    'forgiveness' => t.catForgiveness,
+    'provision' => t.catProvision,
+    'ease' => t.catEase,
+    'relief' => t.catRelief,
+    'family' => t.catFamily,
+    'health' => t.catHealth,
+    'guidance' => t.catGuidance,
+    'protection' => t.catProtection,
+    'hereafter' => t.catHereafter,
+    'long' => t.catLong,
     _ => title,
   };
 }

@@ -7,6 +7,7 @@ import 'package:rafiq_ramadan/core/data/quran_meanings.dart';
 import 'package:rafiq_ramadan/core/services/notification_service.dart';
 import 'package:rafiq_ramadan/core/state/app_scope.dart';
 import 'package:rafiq_ramadan/core/state/audio_download_manager.dart';
+import 'package:rafiq_ramadan/core/state/dua_notebook_controller.dart';
 import 'package:rafiq_ramadan/core/state/family_khatma_controller.dart';
 import 'package:rafiq_ramadan/core/state/khatma_controller.dart';
 import 'package:rafiq_ramadan/core/state/last_ten_controller.dart';
@@ -17,9 +18,12 @@ import 'package:rafiq_ramadan/core/state/settings_controller.dart';
 import 'package:rafiq_ramadan/core/state/taraweeh_controller.dart';
 import 'package:rafiq_ramadan/core/state/tasbeeh_controller.dart';
 import 'package:rafiq_ramadan/core/utils/arabic.dart';
+import 'package:rafiq_ramadan/features/duas/view/dua_notebook_view.dart';
 import 'package:rafiq_ramadan/features/family/view/family_khatma_view.dart';
 import 'package:rafiq_ramadan/features/khatma/view/completion_card.dart';
 import 'package:rafiq_ramadan/features/khatma/view/khatma_view.dart';
+import 'package:rafiq_ramadan/features/khatma/view/plan_adjustment_card.dart';
+import 'package:rafiq_ramadan/features/mosque/view/mosque_view.dart';
 import 'package:rafiq_ramadan/features/ramadan/view/last_ten_view.dart';
 import 'package:rafiq_ramadan/features/ramadan/view/taraweeh_view.dart';
 import 'package:rafiq_ramadan/features/reminders/view/reminders_view.dart';
@@ -78,6 +82,7 @@ void main() {
             tasbeeh: TasbeehController(prefs),
             lastTen: LastTenController(prefs),
             taraweeh: TaraweehController(prefs, meanings: _FakeMeanings()),
+            duas: DuaNotebookController(prefs),
             child: MaterialApp(
               key: UniqueKey(),
               theme: ThemeData(fontFamily: 'IBMPlexSansArabic'),
@@ -132,10 +137,84 @@ void main() {
 
       reminders.setEnabled(true);
       await show(const RemindersView());
+      final list = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.text(AppLang.tr.fridayTime), 200, scrollable: list);
+      for (final time in const [TimeOfDay(hour: 13, minute: 15), TimeOfDay(hour: 3, minute: 0)]) {
+        reminders.setFridayTime(time);
+        await tester.pump();
+        await tester.ensureVisible(find.byIcon(Icons.close));
+        expect(tester.takeException(), isNull);
+      }
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pump();
+      expect(reminders.fridayTime, isNull);
+      await tester.ensureVisible(find.text(AppLang.tr.fridayTime));
+      await tester.pump();
+      await tester.tap(find.text(AppLang.tr.fridayTime));
+      await tester.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(
+        find.text(MaterialLocalizations.of(tester.element(find.byType(TimePickerDialog))).okButtonLabel),
+      );
+      await tester.pumpAndSettle();
+      expect(reminders.fridayTime, isNotNull);
       for (var i = 0; i < 6; i++) {
         await tester.drag(find.byType(ListView), const Offset(0, -350));
         await tester.pump();
         expect(tester.takeException(), isNull);
+      }
+
+      await show(const MosqueView());
+      for (var i = 0; i < 4; i++) {
+        await tester.drag(find.byType(ListView), const Offset(0, -350));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      }
+
+      final duas = DuaNotebookController(
+        prefs,
+      )..add(const OwnDua(text: 'اللهم اشف أمي وارحم أبي وأصلح أولادي وبارك لنا فيما رزقتنا', person: 'والدي ووالدتي'));
+      expect(duas.duas, hasLength(1));
+      await show(const DuaNotebookView());
+      expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'دعاء جديد');
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text(AppLang.tr.mosqueSave));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.delete_outline), findsNWidgets(2));
+      await tester.tap(find.byIcon(Icons.delete_outline).first);
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+      await tester.tap(find.text(AppLang.tr.undo));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.delete_outline), findsNWidgets(2));
+      await show(
+        const Scaffold(
+          body: SingleChildScrollView(child: DuaMomentCard(moment: DuaMoment.lastThird)),
+        ),
+      );
+
+      // Ten days missed out of thirty, then a plan whose days are over.
+      for (final (count, ago) in [(3, 10), (1, 45)]) {
+        await khatma.start(
+          KhatmaPlan(
+            count: count,
+            days: 30,
+            startDate: dateOnly(DateTime.now().subtract(Duration(days: ago))),
+          ),
+        );
+        await show(
+          Scaffold(
+            body: SingleChildScrollView(
+              child: PlanAdjustmentCard(khatma: khatma, padding: EdgeInsets.zero),
+            ),
+          ),
+        );
+        expect(find.byType(OutlinedButton), count == 3 ? findsNWidgets(3) : findsOneWidget);
       }
 
       await show(const LastTenView());

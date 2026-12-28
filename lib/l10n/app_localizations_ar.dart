@@ -86,13 +86,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerIsha => 'العشاء';
 
   @override
-  String get locationServiceOff => 'خدمة الموقع غير مفعّلة';
+  String get locationServiceOff => 'خدمة الموقع مغلقة في هاتفك';
 
   @override
-  String get locationDenied => 'لم يتم السماح بالوصول للموقع';
+  String get locationDenied => 'لم يُسمح بالوصول إلى الموقع';
 
   @override
-  String get locationFailed => 'تعذّر تحديد الموقع';
+  String get locationFailed =>
+      'تعذّر تحديد موقعك. جرّب قرب نافذة أو في مكان مفتوح';
 
   @override
   String get enableReminders => 'فعّل التذكيرات';
@@ -479,7 +480,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$n أذكار',
+      other: '$n ذكر',
+      many: '$n ذكرًا',
+      few: '$n أذكار',
+      two: 'ذكران',
+      one: 'ذكر واحد',
     );
     return '$_temp0';
   }
@@ -492,7 +497,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhkarFooter =>
-      'جميع الأذكار والأدعية من القرآن الكريم أو السنة الصحيحة مع ذكر مصدرها.';
+      'الأذكار والأدعية المأثورة من القرآن الكريم والسنة مع ذكر مصدرها، والأدعية العامة مكتوب تحتها أنها ليست أحاديث.';
 
   @override
   String get once => 'مرة';
@@ -936,13 +941,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deedSadaqah => 'الصدقة';
 
   @override
-  String get myDuas => 'دعواتي لهذه الليالي';
-
-  @override
-  String get myDuasHint =>
-      'اكتب ما تريد أن تدعو به، ومن تحب أن تذكرهم في دعائك';
-
-  @override
   String get lastTenPrivate => 'هذا السجل لك وحدك، ويبقى على جهازك.';
 
   @override
@@ -1175,4 +1173,280 @@ class AppLocalizationsAr extends AppLocalizations {
   String adhanAt(String time) {
     return 'الأذان $time';
   }
+
+  @override
+  String get locating => 'جارٍ تحديد موقعك…';
+
+  @override
+  String get openSettings => 'فتح الإعدادات';
+
+  @override
+  String get adhkarDaily => 'الأذكار اليومية';
+
+  @override
+  String get duasByNeed => 'أدعية لكل حاجة';
+
+  @override
+  String get duasCollected => 'أدعية جامعة';
+
+  @override
+  String get generalDuas => 'أدعية عامة';
+
+  @override
+  String get generalDuasHint => 'صيغ طيبة تدعو بها، وليست من الأحاديث';
+
+  @override
+  String duaCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n دعاء',
+      many: '$n دعاءً',
+      few: '$n أدعية',
+      two: 'دعاءان',
+      one: 'دعاء واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catPrayer => 'أذكار بعد الصلاة';
+
+  @override
+  String get catForgiveness => 'المغفرة والتوبة';
+
+  @override
+  String get catProvision => 'الرزق والبركة';
+
+  @override
+  String get catEase => 'التيسير والنجاح';
+
+  @override
+  String get catRelief => 'الهم وراحة القلب';
+
+  @override
+  String get catFamily => 'الوالدان والأسرة';
+
+  @override
+  String get catHealth => 'الشفاء والعافية';
+
+  @override
+  String get catGuidance => 'الهداية والثبات';
+
+  @override
+  String get catProtection => 'الحفظ من الشر';
+
+  @override
+  String get catHereafter => 'الآخرة والجنة';
+
+  @override
+  String get catLong => 'أدعية طويلة شاملة';
+
+  @override
+  String get prayerJumuah => 'الجمعة';
+
+  @override
+  String get fridayTime => 'وقت الجمعة في مسجدي';
+
+  @override
+  String fridayTimeUnset(String time) {
+    return 'الأذان مع دخول وقت الظهر $time. اضغط لتحديد وقت مسجدك';
+  }
+
+  @override
+  String fridayTimeSet(String time) {
+    return 'أذان الجمعة $time';
+  }
+
+  @override
+  String fridayTimeOutside(String time, String dhuhr, String asr) {
+    return '$time خارج وقت الظهر هذه الجمعة (من $dhuhr إلى $asr)، فيُرفع الأذان مع دخول الظهر';
+  }
+
+  @override
+  String get fridayTimeClear => 'العودة إلى وقت الظهر';
+
+  @override
+  String get myMosque => 'مسجدي';
+
+  @override
+  String get myMosqueHint => 'شارك أوقاته برمز QR، أو اعرضها على شاشة';
+
+  @override
+  String get mosqueName => 'اسم المسجد';
+
+  @override
+  String get mosqueNameHint => 'مثل: مسجد النور';
+
+  @override
+  String get mosqueNameAdd => 'أضف اسم المسجد';
+
+  @override
+  String get mosqueSave => 'حفظ';
+
+  @override
+  String get mosqueEditTimes => 'تعديل أوقات الإقامة والجمعة';
+
+  @override
+  String get mosqueFridayDhuhr => 'مع دخول وقت الظهر';
+
+  @override
+  String get mosqueShare => 'مشاركة أوقات المسجد';
+
+  @override
+  String get mosqueShareHint =>
+      'يمسح المصلّون الرمز، فتُضبط عندهم أوقات الإقامة والجمعة نفسها';
+
+  @override
+  String mosqueShareMessage(String name) {
+    return 'أوقات الإقامة والجمعة في $name\nافتحها من هنا:';
+  }
+
+  @override
+  String get mosqueUnnamed => 'مسجدنا';
+
+  @override
+  String get mosqueBadLink => 'رابط المسجد غير صحيح';
+
+  @override
+  String mosqueApplyTitle(String name) {
+    return 'اعتماد أوقات $name؟';
+  }
+
+  @override
+  String get mosqueApplyBody =>
+      'ستحل محل أوقات الإقامة والجمعة المضبوطة عندك. أما الأذان فيبقى حسب موقعك.';
+
+  @override
+  String get mosqueApply => 'اعتماد';
+
+  @override
+  String get mosqueApplied => 'ضُبطت أوقات المسجد';
+
+  @override
+  String mosqueAfterAdhan(String n) {
+    return 'بعد الأذان بـ $n د';
+  }
+
+  @override
+  String get mosqueScreen => 'شاشة المسجد';
+
+  @override
+  String get mosqueScreenHint =>
+      'المواقيت وعدّاد الإقامة بخط كبير، لجهاز لوحي أو شاشة موصولة';
+
+  @override
+  String get mosqueScreenOpen => 'عرض الشاشة';
+
+  @override
+  String get mosqueScreenNoLocation =>
+      'حدّد موقعك أولًا، فالمواقيت الآن لمكة المكرمة';
+
+  @override
+  String get mosqueScreenTips =>
+      'تبقى الشاشة مضاءة ما دامت مفتوحة، فأبقِ الجهاز موصولًا بالكهرباء. المس الشاشة لإظهار زر الإغلاق.';
+
+  @override
+  String get mosqueScreenClose => 'إغلاق الشاشة';
+
+  @override
+  String get mosqueAdhan => 'الأذان';
+
+  @override
+  String get mosqueIqama => 'الإقامة';
+
+  @override
+  String get mosqueSilence => 'نرجو إغلاق الهواتف';
+
+  @override
+  String mosqueFridayAt(String time) {
+    return 'الجمعة $time';
+  }
+
+  @override
+  String get planBehindTitle => 'لا بأس، نكمل من هنا';
+
+  @override
+  String planBehindBody(String missed, String now, String usual) {
+    return 'فاتك $missed صفحة، فوزّعناها على الأيام الباقية. وِردك الآن $now صفحة يوميًا بدل $usual.';
+  }
+
+  @override
+  String planOverdueBody(String left) {
+    return 'انتهت مدة الخطة وبقي $left صفحة. تابع بوِردك المعتاد، أو أضف أيامًا ليستمر التذكير.';
+  }
+
+  @override
+  String get planKeepEnd => 'أُكمل في الموعد نفسه';
+
+  @override
+  String planAddDays(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'إضافة $n يوم',
+      many: 'إضافة $n يومًا',
+      few: 'إضافة $n أيام',
+      two: 'إضافة يومين',
+      one: 'إضافة يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planFewer(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أكتفي بـ $n ختمة',
+      many: 'أكتفي بـ $n ختمة',
+      few: 'أكتفي بـ $n ختمات',
+      two: 'أكتفي بختمتين',
+      one: 'أكتفي بختمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get duaNotebook => 'دفتر أدعيتي';
+
+  @override
+  String get duaNotebookHint => 'أدعيتك وأسماء من تدعو لهم';
+
+  @override
+  String get duaNotebookEmpty =>
+      'اكتب ما تريد أن تدعو به، ومن تحب أن تذكرهم. ويظهر دفترك في صفحة اليوم في الثلث الأخير من الليل، وعند الإفطار في رمضان.';
+
+  @override
+  String get duaNotebookPrivate =>
+      'يبقى دفترك على هذا الجهاز وحده، ولا يظهر في الإشعارات.';
+
+  @override
+  String get duaAdd => 'أضف دعاء';
+
+  @override
+  String get duaEdit => 'تعديل الدعاء';
+
+  @override
+  String get duaText => 'الدعاء';
+
+  @override
+  String get duaPerson => 'لمن؟ (اختياري)';
+
+  @override
+  String duaFor(String name) {
+    return 'لأجل $name';
+  }
+
+  @override
+  String get duaDelete => 'حذف الدعاء';
+
+  @override
+  String get duaDeleted => 'حُذف الدعاء';
+
+  @override
+  String get duaMomentIftar => 'وقت الإفطار، لا تنسَ دعاءك';
+
+  @override
+  String get duaMomentNight => 'الثلث الأخير من الليل، هذا وقت دعائك';
 }

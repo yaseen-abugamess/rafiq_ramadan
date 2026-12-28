@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/arabic.dart';
 import '../../../core/utils/hijri_date.dart';
 import '../../../core/utils/ramadan_night.dart';
+import '../../duas/view/dua_notebook_view.dart';
 
 const laylatAlQadrDua = 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي';
 
@@ -25,19 +26,6 @@ class LastTenView extends StatefulWidget {
 
 class _LastTenViewState extends State<LastTenView> {
   int? _selected;
-  TextEditingController? _duas;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _duas ??= TextEditingController(text: AppScope.of(context).lastTen.duas);
-  }
-
-  @override
-  void dispose() {
-    _duas?.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -128,19 +116,10 @@ class _LastTenViewState extends State<LastTenView> {
                         style: AppTheme.quran(context, size: 20).copyWith(height: 1.8),
                       ),
                       const SizedBox(height: 12),
-                      TextField(
-                        controller: _duas,
-                        minLines: 3,
-                        maxLines: null,
-                        maxLength: 2000,
-                        onChanged: scope.lastTen.setDuas,
-                        decoration: InputDecoration(
-                          labelText: t.myDuas,
-                          hintText: t.myDuasHint,
-                          alignLabelWithHint: true,
-                          counterText: '',
-                          border: const OutlineInputBorder(),
-                        ),
+                      OutlinedButton.icon(
+                        onPressed: () => openDuaNotebook(context),
+                        icon: const Icon(Icons.edit_note),
+                        label: Text(t.duaNotebook),
                       ),
                     ],
                   ),

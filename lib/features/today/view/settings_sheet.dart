@@ -4,14 +4,17 @@ import '../../../core/state/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/arabic.dart';
 import '../../downloads/view/downloads_view.dart';
+import '../../mosque/view/mosque_view.dart';
 import '../../mushaf/view/recitation_widgets.dart';
 import '../../reminders/view/reminders_view.dart';
+import 'location_update.dart';
 
 void showSettingsSheet(BuildContext context) {
   showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
+    useSafeArea: true,
     builder: (_) => const _SettingsSheet(),
   );
 }
@@ -23,13 +26,12 @@ class _SettingsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final settings = scope.settings;
-    final prayer = scope.prayer;
     final recitation = scope.recitation;
     final theme = Theme.of(context);
     final t = context.l10n;
 
     return ListenableBuilder(
-      listenable: Listenable.merge([settings, prayer, recitation]),
+      listenable: Listenable.merge([settings, recitation]),
       builder: (context, _) => SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -90,19 +92,7 @@ class _SettingsSheet extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: prayer.locating
-                    ? null
-                    : () async {
-                        final error = await prayer.locate();
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(SnackBar(content: Text(error ?? t.locationUpdated)));
-                        }
-                      },
-                icon: const Icon(Icons.my_location),
-                label: Text(prayer.hasLocation ? t.updateLocation : t.setLocation),
-              ),
+              const LocationButton(),
               const SizedBox(height: 8),
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -127,6 +117,14 @@ class _SettingsSheet extends StatelessWidget {
                 subtitle: Text(t.remindersSubtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => openReminders(context),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.mosque_outlined),
+                title: Text(t.myMosque),
+                subtitle: Text(t.myMosqueHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => openMosque(context),
               ),
               const SizedBox(height: 24),
               Container(

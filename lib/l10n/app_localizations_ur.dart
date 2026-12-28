@@ -86,13 +86,14 @@ class AppLocalizationsUr extends AppLocalizations {
   String get prayerIsha => 'عشاء';
 
   @override
-  String get locationServiceOff => 'لوکیشن سروس بند ہے';
+  String get locationServiceOff => 'آپ کے فون میں لوکیشن بند ہے';
 
   @override
   String get locationDenied => 'لوکیشن تک رسائی کی اجازت نہیں دی گئی';
 
   @override
-  String get locationFailed => 'آپ کی لوکیشن معلوم نہیں ہو سکی';
+  String get locationFailed =>
+      'آپ کی لوکیشن معلوم نہیں ہو سکی۔ کھڑکی کے قریب یا کھلی جگہ پر کوشش کریں';
 
   @override
   String get enableReminders => 'یاد دہانیاں آن کریں';
@@ -495,7 +496,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get adhkarFooter =>
-      'تمام اذکار اور دعائیں قرآنِ کریم یا صحیح احادیث سے، حوالوں کے ساتھ ہیں۔';
+      'قرآن و سنت کی دعاؤں کے ساتھ حوالہ درج ہے، اور عمومی دعاؤں پر لکھا ہے کہ وہ حدیث نہیں ہیں۔';
 
   @override
   String get once => 'ایک بار';
@@ -945,13 +946,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get deedSadaqah => 'صدقہ';
 
   @override
-  String get myDuas => 'ان راتوں کے لیے میری دعائیں';
-
-  @override
-  String get myDuasHint =>
-      'لکھیں کہ کیا مانگنا ہے اور کن لوگوں کو دعا میں یاد رکھنا ہے';
-
-  @override
   String get lastTenPrivate =>
       'یہ ریکارڈ صرف آپ کے لیے ہے اور آپ کے فون ہی پر رہتا ہے۔';
 
@@ -1172,4 +1166,273 @@ class AppLocalizationsUr extends AppLocalizations {
   String adhanAt(String time) {
     return 'اذان $time';
   }
+
+  @override
+  String get locating => 'آپ کی لوکیشن معلوم کی جا رہی ہے…';
+
+  @override
+  String get openSettings => 'سیٹنگز کھولیں';
+
+  @override
+  String get adhkarDaily => 'روزانہ کے اذکار';
+
+  @override
+  String get duasByNeed => 'ہر ضرورت کی دعائیں';
+
+  @override
+  String get duasCollected => 'جامع دعائیں';
+
+  @override
+  String get generalDuas => 'عمومی دعائیں';
+
+  @override
+  String get generalDuasHint => 'دعا کے اچھے الفاظ، حدیث سے نہیں';
+
+  @override
+  String duaCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n دعائیں',
+      one: '$n دعا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catPrayer => 'نماز کے بعد کے اذکار';
+
+  @override
+  String get catForgiveness => 'مغفرت اور توبہ';
+
+  @override
+  String get catProvision => 'رزق اور برکت';
+
+  @override
+  String get catEase => 'آسانی اور کامیابی';
+
+  @override
+  String get catRelief => 'غم اور دل کا سکون';
+
+  @override
+  String get catFamily => 'والدین اور گھر والے';
+
+  @override
+  String get catHealth => 'شفا اور عافیت';
+
+  @override
+  String get catGuidance => 'ہدایت اور ثابت قدمی';
+
+  @override
+  String get catProtection => 'شر سے حفاظت';
+
+  @override
+  String get catHereafter => 'آخرت اور جنت';
+
+  @override
+  String get catLong => 'طویل جامع دعائیں';
+
+  @override
+  String get prayerJumuah => 'جمعہ';
+
+  @override
+  String get fridayTime => 'میری مسجد میں جمعہ کا وقت';
+
+  @override
+  String fridayTimeUnset(String time) {
+    return 'اذان ظہر کا وقت شروع ہونے پر، $time۔ اپنی مسجد کا وقت مقرر کرنے کے لیے دبائیں';
+  }
+
+  @override
+  String fridayTimeSet(String time) {
+    return 'جمعہ کی اذان $time';
+  }
+
+  @override
+  String fridayTimeOutside(String time, String dhuhr, String asr) {
+    return '$time اس جمعہ ظہر کے وقت ($dhuhr تا $asr) سے باہر ہے، اس لیے اذان ظہر شروع ہونے پر ہوگی';
+  }
+
+  @override
+  String get fridayTimeClear => 'ظہر کے وقت پر واپس';
+
+  @override
+  String get myMosque => 'میری مسجد';
+
+  @override
+  String get myMosqueHint =>
+      'اس کے اوقات QR کوڈ سے بھیجیں یا اسکرین پر دکھائیں';
+
+  @override
+  String get mosqueName => 'مسجد کا نام';
+
+  @override
+  String get mosqueNameHint => 'مثلاً: مسجد نور';
+
+  @override
+  String get mosqueNameAdd => 'مسجد کا نام شامل کریں';
+
+  @override
+  String get mosqueSave => 'محفوظ کریں';
+
+  @override
+  String get mosqueEditTimes => 'اقامت اور جمعہ کے اوقات بدلیں';
+
+  @override
+  String get mosqueFridayDhuhr => 'ظہر کا وقت شروع ہونے پر';
+
+  @override
+  String get mosqueShare => 'مسجد کے اوقات بھیجیں';
+
+  @override
+  String get mosqueShareHint =>
+      'نمازی کوڈ اسکین کریں تو ان کے ہاں بھی اقامت اور جمعہ کے یہی اوقات آ جائیں گے';
+
+  @override
+  String mosqueShareMessage(String name) {
+    return '$name میں اقامت اور جمعہ کے اوقات\nیہاں سے کھولیں:';
+  }
+
+  @override
+  String get mosqueUnnamed => 'ہماری مسجد';
+
+  @override
+  String get mosqueBadLink => 'یہ مسجد کا درست لنک نہیں ہے';
+
+  @override
+  String mosqueApplyTitle(String name) {
+    return '$name کے اوقات اختیار کریں؟';
+  }
+
+  @override
+  String get mosqueApplyBody =>
+      'یہ آپ کے موجودہ اقامت اور جمعہ کے اوقات کی جگہ لیں گے۔ اذان آپ کے مقام کے مطابق ہی رہے گی۔';
+
+  @override
+  String get mosqueApply => 'اختیار کریں';
+
+  @override
+  String get mosqueApplied => 'مسجد کے اوقات مقرر ہو گئے';
+
+  @override
+  String mosqueAfterAdhan(String n) {
+    return 'اذان کے $n منٹ بعد';
+  }
+
+  @override
+  String get mosqueScreen => 'مسجد کی اسکرین';
+
+  @override
+  String get mosqueScreenHint =>
+      'نماز کے اوقات اور اقامت کی الٹی گنتی بڑے حروف میں، ٹیبلٹ یا منسلک اسکرین کے لیے';
+
+  @override
+  String get mosqueScreenOpen => 'اسکرین دکھائیں';
+
+  @override
+  String get mosqueScreenNoLocation =>
+      'پہلے اپنا مقام مقرر کریں، ابھی اوقات مکہ مکرمہ کے ہیں';
+
+  @override
+  String get mosqueScreenTips =>
+      'جب تک یہ کھلی ہے اسکرین روشن رہے گی، اس لیے آلہ بجلی سے لگا رکھیں۔ بند کرنے کا بٹن دیکھنے کے لیے اسکرین کو چھوئیں۔';
+
+  @override
+  String get mosqueScreenClose => 'اسکرین بند کریں';
+
+  @override
+  String get mosqueAdhan => 'اذان';
+
+  @override
+  String get mosqueIqama => 'اقامت';
+
+  @override
+  String get mosqueSilence => 'براہِ کرم فون خاموش کر دیں';
+
+  @override
+  String mosqueFridayAt(String time) {
+    return 'جمعہ $time';
+  }
+
+  @override
+  String get planBehindTitle => 'کوئی بات نہیں، یہیں سے آگے بڑھیں';
+
+  @override
+  String planBehindBody(String missed, String now, String usual) {
+    return 'آپ کے $missed صفحات رہ گئے، ہم نے انہیں باقی دنوں پر تقسیم کر دیا۔ اب آپ کا ورد روزانہ $usual کے بجائے $now صفحات ہے۔';
+  }
+
+  @override
+  String planOverdueBody(String left) {
+    return 'منصوبے کی مدت ختم ہو گئی اور $left صفحات باقی ہیں۔ اپنا معمول کا ورد جاری رکھیں، یا یاد دہانی جاری رکھنے کے لیے دن بڑھائیں۔';
+  }
+
+  @override
+  String get planKeepEnd => 'اسی تاریخ پر مکمل کروں گا';
+
+  @override
+  String planAddDays(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n دن بڑھائیں',
+      one: '$n دن بڑھائیں',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planFewer(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n ختم پر اکتفا',
+      one: '$n ختم پر اکتفا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get duaNotebook => 'میری دعاؤں کی ڈائری';
+
+  @override
+  String get duaNotebookHint =>
+      'آپ کی دعائیں اور وہ لوگ جن کے لیے آپ دعا کرتے ہیں';
+
+  @override
+  String get duaNotebookEmpty =>
+      'لکھیں کہ کیا مانگنا ہے اور کن لوگوں کو یاد رکھنا ہے۔ آپ کی ڈائری رات کے آخری تہائی حصے میں، اور رمضان میں افطار کے وقت، آج کے صفحے پر سامنے آ جائے گی۔';
+
+  @override
+  String get duaNotebookPrivate =>
+      'آپ کی ڈائری صرف اسی آلے پر رہتی ہے اور اطلاعات میں کبھی ظاہر نہیں ہوتی۔';
+
+  @override
+  String get duaAdd => 'دعا شامل کریں';
+
+  @override
+  String get duaEdit => 'دعا میں ترمیم';
+
+  @override
+  String get duaText => 'دعا';
+
+  @override
+  String get duaPerson => 'کس کے لیے؟ (اختیاری)';
+
+  @override
+  String duaFor(String name) {
+    return '$name کے لیے';
+  }
+
+  @override
+  String get duaDelete => 'دعا حذف کریں';
+
+  @override
+  String get duaDeleted => 'دعا حذف ہو گئی';
+
+  @override
+  String get duaMomentIftar => 'افطار کا وقت ہے، اپنی دعائیں نہ بھولیں';
+
+  @override
+  String get duaMomentNight => 'رات کا آخری تہائی حصہ، دعا کا وقت ہے';
 }

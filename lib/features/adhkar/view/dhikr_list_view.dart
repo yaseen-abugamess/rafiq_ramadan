@@ -35,6 +35,7 @@ class _DhikrListViewState extends State<DhikrListView> {
   @override
   Widget build(BuildContext context) {
     final items = widget.category.items;
+    final firstGeneral = items.indexWhere((d) => d.isGeneral);
     final done = _remaining.where((e) => e == 0).length;
     return Scaffold(
       appBar: AppBar(
@@ -53,24 +54,53 @@ class _DhikrListViewState extends State<DhikrListView> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         itemCount: items.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (context, i) => _DhikrCard(
-          dhikr: items[i],
-          remaining: _remaining[i],
-          onTap: () => _tap(i),
-          onLongPress: () => _copy(items[i]),
-        ),
+        itemBuilder: (context, i) {
+          final card = _DhikrCard(
+            dhikr: items[i],
+            remaining: _remaining[i],
+            onTap: () => _tap(i),
+            onLongPress: () => _copy(items[i]),
+          );
+          if (i != firstGeneral) return card;
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const _GeneralHeader(), card]);
+        },
+      ),
+    );
+  }
+}
+
+/// Separates the general duas from those of the Quran and the Sunnah.
+class _GeneralHeader extends StatelessWidget {
+  const _GeneralHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              context.l10n.generalDuas,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            context.l10n.generalDuasHint,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _DhikrCard extends StatelessWidget {
-  const _DhikrCard({
-    required this.dhikr,
-    required this.remaining,
-    required this.onTap,
-    required this.onLongPress,
-  });
+  const _DhikrCard({required this.dhikr, required this.remaining, required this.onTap, required this.onLongPress});
 
   final Dhikr dhikr;
   final int remaining;

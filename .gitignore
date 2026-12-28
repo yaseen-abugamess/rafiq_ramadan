@@ -59,4 +59,5 @@ android/key.properties
 docs/*
 !docs/index.html
 !docs/join.html
+!docs/mosque.html
 store_assets/

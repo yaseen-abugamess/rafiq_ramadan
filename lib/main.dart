@@ -5,11 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/data/mosque_link.dart';
 import 'core/services/app_sync.dart';
 import 'core/services/home_widget_service.dart';
 import 'core/services/notification_service.dart';
 import 'core/state/app_scope.dart';
 import 'core/state/audio_download_manager.dart';
+import 'core/state/dua_notebook_controller.dart';
 import 'core/state/family_khatma_controller.dart';
 import 'core/state/khatma_controller.dart';
 import 'core/state/last_ten_controller.dart';
@@ -24,6 +26,7 @@ import 'core/utils/arabic.dart';
 import 'features/adhkar/data/adhkar_data.dart';
 import 'features/adhkar/view/dhikr_list_view.dart';
 import 'features/family/view/family_khatma_view.dart';
+import 'features/mosque/view/mosque_view.dart';
 import 'features/mushaf/view/mushaf_reader_view.dart';
 import 'features/ramadan/view/last_ten_view.dart';
 import 'features/shell/home_shell.dart';
@@ -77,6 +80,7 @@ Future<void> main() async {
       tasbeeh: TasbeehController(prefs),
       lastTen: LastTenController(prefs),
       taraweeh: TaraweehController(prefs),
+      duas: DuaNotebookController(prefs),
     ),
   );
 
@@ -89,11 +93,17 @@ Future<void> main() async {
     widget: widget,
   ).start();
 
-  // Family khatma links, including the one that launched the app.
+  // Family khatma and mosque links, including the one that launched the app.
   AppLinks().uriLinkStream.listen((uri) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final navigator = navigatorKey.currentState;
-      if (navigator != null) openFamilyLink(navigator, family, uri.toString());
+      if (navigator == null) return;
+      final link = uri.toString();
+      if (MosqueLink.matches(link)) {
+        openMosqueLink(navigator, reminders, link);
+      } else {
+        openFamilyLink(navigator, family, link);
+      }
     });
     WidgetsBinding.instance.scheduleFrame();
   });
@@ -136,6 +146,7 @@ class RafiqRamadanApp extends StatelessWidget {
     required this.tasbeeh,
     required this.lastTen,
     required this.taraweeh,
+    required this.duas,
   });
 
   final SettingsController settings;
@@ -149,6 +160,7 @@ class RafiqRamadanApp extends StatelessWidget {
   final TasbeehController tasbeeh;
   final LastTenController lastTen;
   final TaraweehController taraweeh;
+  final DuaNotebookController duas;
 
   @override
   Widget build(BuildContext context) {
@@ -164,6 +176,7 @@ class RafiqRamadanApp extends StatelessWidget {
       tasbeeh: tasbeeh,
       lastTen: lastTen,
       taraweeh: taraweeh,
+      duas: duas,
       child: ListenableBuilder(
         listenable: settings,
         builder: (context, _) => MaterialApp(

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafiq_ramadan/core/services/home_widget_service.dart';
 import 'package:rafiq_ramadan/core/state/prayer_controller.dart';
@@ -66,6 +67,31 @@ void main() {
     expect(stage.label, 'وقت صلاة الجمعة');
     expect(stage.end, plus(dhuhr, 50));
     expect(at(adhan(friday, Prayer.asr)).kind, StageKind.iqama);
+  });
+
+  test('friday is called jumuah and follows the time of the mosque', () {
+    final friday = DateTime(2026, 12, 25);
+    final dhuhr = adhan(friday, Prayer.dhuhr);
+    final asr = adhan(friday, Prayer.asr);
+    expect(at(plus(dhuhr, -5)).label, 'الصلاة القادمة: الجمعة');
+    expect(at(plus(adhan(monday, Prayer.dhuhr), -5)).label, 'الصلاة القادمة: الظهر');
+
+    final mosque = DateTime(2026, 12, 25, 13, 15);
+    expect(mosque.isAfter(dhuhr) && mosque.isBefore(asr), isTrue);
+    reminders.setFridayTime(const TimeOfDay(hour: 13, minute: 15));
+    final waiting = at(plus(dhuhr, 5));
+    expect((waiting.kind, waiting.target, waiting.adhan), (StageKind.adhan, mosque, dhuhr));
+    final praying = at(mosque);
+    expect((praying.kind, praying.at, praying.end), (StageKind.praying, mosque, plus(mosque, 50)));
+    expect(at(plus(adhan(monday, Prayer.dhuhr), 5)).kind, StageKind.iqama, reason: 'other days keep dhuhr');
+
+    // Before dhuhr begins, or once asr has: the time of dhuhr.
+    for (final wrong in [plus(dhuhr, -10), plus(asr, 5)]) {
+      reminders.setFridayTime(TimeOfDay.fromDateTime(wrong));
+      expect(at(plus(dhuhr, -5)).target, dhuhr);
+    }
+    reminders.setFridayTime(null);
+    expect(at(plus(dhuhr, -5)).target, dhuhr);
   });
 
   test('never runs past sunrise or the next adhan', () {
