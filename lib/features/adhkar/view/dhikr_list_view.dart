@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/utils/safe_bottom.dart';
 import '../../../core/state/app_scope.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/arabic.dart';
+import '../../duas/view/share_dua_view.dart';
 import '../data/adhkar_data.dart';
 import '../data/adhkar_l10n.dart';
 
@@ -35,11 +37,21 @@ class _DhikrListViewState extends State<DhikrListView> {
   @override
   Widget build(BuildContext context) {
     final items = widget.category.items;
-    final firstGeneral = items.indexWhere((d) => d.isGeneral);
+    final t = context.l10n;
+    final headers = <int, Widget>{};
+    if (widget.category.sections.isEmpty) {
+      headers[items.indexWhere((d) => d.isGeneral)] = _Header(t.generalDuas, hint: t.generalDuasHint);
+    } else {
+      var start = 0;
+      for (final section in widget.category.sections) {
+        headers[start] = _Header(section.localizedTitle(t));
+        start += section.items.length;
+      }
+    }
     final done = _remaining.where((e) => e == 0).length;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.category.localizedTitle(context.l10n)),
+        title: Text(widget.category.localizedTitle(t)),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(4),
           child: LinearProgressIndicator(
@@ -51,7 +63,7 @@ class _DhikrListViewState extends State<DhikrListView> {
         ),
       ),
       body: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32).safeBottom(context),
         itemCount: items.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, i) {
@@ -61,17 +73,22 @@ class _DhikrListViewState extends State<DhikrListView> {
             onTap: () => _tap(i),
             onLongPress: () => _copy(items[i]),
           );
-          if (i != firstGeneral) return card;
-          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const _GeneralHeader(), card]);
+          final header = headers[i];
+          if (header == null) return card;
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [header, card]);
         },
       ),
     );
   }
 }
 
-/// Separates the general duas from those of the Quran and the Sunnah.
-class _GeneralHeader extends StatelessWidget {
-  const _GeneralHeader();
+/// Separates the general duas from those of the Quran and the Sunnah, or the
+/// sections of a list that gathers several.
+class _Header extends StatelessWidget {
+  const _Header(this.title, {this.hint});
+
+  final String title;
+  final String? hint;
 
   @override
   Widget build(BuildContext context) {
@@ -83,16 +100,12 @@ class _GeneralHeader extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(
-              context.l10n.generalDuas,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
+            child: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
           ),
-          const SizedBox(height: 2),
-          Text(
-            context.l10n.generalDuasHint,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
+          if (hint != null) ...[
+            const SizedBox(height: 2),
+            Text(hint!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ],
         ],
       ),
     );
@@ -147,6 +160,8 @@ class _DhikrCard extends StatelessWidget {
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                     ),
+                    ShareDuaButton(text: dhikr.text, source: dhikr.localizedSource),
+                    const SizedBox(width: 4),
                     _CountBadge(remaining: remaining, total: dhikr.count),
                   ],
                 ),

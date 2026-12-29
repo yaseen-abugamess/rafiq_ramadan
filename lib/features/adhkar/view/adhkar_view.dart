@@ -42,6 +42,13 @@ class AdhkarView extends StatelessWidget {
             const SizedBox(height: 10),
           ],
           _SectionTitle(t.duasByNeed),
+          _CategoryTile(
+            icon: allDuas.icon,
+            title: allDuas.localizedTitle(t),
+            subtitle: t.duaCount(allDuas.items.length, arNum(allDuas.items.length)),
+            onTap: () => _open(context, allDuas),
+          ),
+          const SizedBox(height: 10),
           _NeedGrid(categories: _of(AdhkarGroup.need)),
           _SectionTitle(t.duasCollected),
           for (final c in _of(AdhkarGroup.collected)) ...[

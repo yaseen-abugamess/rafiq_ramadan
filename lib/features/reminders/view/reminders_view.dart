@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/safe_bottom.dart';
 import '../../../core/state/app_scope.dart';
 import '../../../core/state/reminder_settings.dart';
 import '../../../core/theme/app_colors.dart';
@@ -51,7 +52,7 @@ class RemindersView extends StatelessWidget {
           final on = reminders.enabled;
           final wird = reminders.wirdTime;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32).safeBottom(context),
             children: [
               Card(
                 child: SwitchListTile(

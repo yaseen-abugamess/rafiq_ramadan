@@ -23,6 +23,7 @@ import 'package:rafiq_ramadan/core/state/taraweeh_controller.dart';
 import 'package:rafiq_ramadan/core/state/tasbeeh_controller.dart';
 import 'package:rafiq_ramadan/core/utils/arabic.dart';
 import 'package:rafiq_ramadan/features/adhkar/data/adhkar_data.dart';
+import 'package:rafiq_ramadan/features/adhkar/data/adhkar_l10n.dart';
 import 'package:rafiq_ramadan/features/adhkar/view/adhkar_view.dart';
 import 'package:rafiq_ramadan/features/adhkar/view/dhikr_list_view.dart';
 import 'package:rafiq_ramadan/features/today/view/location_update.dart';
@@ -246,8 +247,9 @@ void main() {
 
       await show(const AdhkarView());
       await scrollThrough();
-      for (final c in adhkarCategories) {
+      for (final c in [allDuas, ...adhkarCategories]) {
         await show(DhikrListView(category: c));
+        if (c == allDuas) expect(find.text(c.sections.first.localizedTitle(AppLang.tr)), findsOneWidget);
         await scrollThrough();
       }
     });

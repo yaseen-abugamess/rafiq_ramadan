@@ -2445,6 +2445,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The last third of the night: a time for your duas'**
   String get duaMomentNight;
+
+  /// No description provided for @shareDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Share dua'**
+  String get shareDua;
+
+  /// No description provided for @pictureStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get pictureStatus;
+
+  /// No description provided for @pictureSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get pictureSquare;
+
+  /// No description provided for @shareAsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as text'**
+  String get shareAsText;
+
+  /// No description provided for @pictureGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get pictureGreen;
+
+  /// No description provided for @pictureNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get pictureNight;
+
+  /// No description provided for @pictureLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get pictureLight;
+
+  /// No description provided for @catAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All duas'**
+  String get catAll;
 }
 
 class _AppLocalizationsDelegate

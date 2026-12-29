@@ -82,4 +82,18 @@ void main() {
       }
     }
   });
+
+  test('the list of all duas holds each one once, under its own section', () {
+    final duas = [
+      for (final c in adhkarCategories)
+        if (c.group != AdhkarGroup.daily) ...c.items,
+    ];
+    expect(allDuas.items, duas);
+    expect(allDuas.items.map((d) => d.text).toSet(), hasLength(duas.length));
+    expect(allDuas.sections.map((c) => c.id), containsAll(['forgiveness', 'quranic', 'prophetic', 'deceased']));
+    for (final code in ['en', 'ur']) {
+      AppLang.locale = Locale(code);
+      expect(allDuas.localizedTitle(AppLang.tr), isNot(allDuas.title));
+    }
+  });
 }

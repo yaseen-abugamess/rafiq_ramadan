@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/safe_bottom.dart';
 import '../../../core/state/app_scope.dart';
 import '../../../core/state/last_ten_controller.dart';
 import '../../../core/theme/app_colors.dart';
@@ -47,7 +48,7 @@ class _LastTenViewState extends State<LastTenView> {
         builder: (context, _) {
           final deeds = scope.lastTen.deedsOf(year, night);
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32).safeBottom(context),
             children: [
               Text(
                 'تَحَرَّوْا لَيْلَةَ الْقَدْرِ فِي الْوِتْرِ مِنَ الْعَشْرِ الْأَوَاخِرِ مِنْ رَمَضَانَ',

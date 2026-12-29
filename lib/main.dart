@@ -42,9 +42,9 @@ Future<void> main() async {
     }
     yield LicenseEntryWithLineBreaks(
       [AppLang.isArabic ? 'صوت الأذان' : 'Adhan audio'],
-      '${AppLang.isArabic ? 'الأذان بصوت عاقب عزيز (Aaqib Azeez)، من ويكيميديا كومنز' : 'Adhan recited by Aaqib Azeez, from Wikimedia Commons'}:\n'
-      'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3\n\n'
-      'Released into the public domain under CC0 1.0 Universal.',
+      '${AppLang.isArabic ? 'أذان مكة المكرمة، من أرشيف الإنترنت' : 'Makkah adhan, from the Internet Archive'}:\n'
+      'https://archive.org/details/MakkahAzan_20171111\n\n'
+      'Listed there as CC0 1.0 Universal.',
     );
   });
   final prefs = await SharedPreferences.getInstance();

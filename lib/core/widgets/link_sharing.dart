@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
@@ -43,13 +46,35 @@ class ShareLink extends StatelessWidget {
   }
 }
 
-Future<void> shareText(BuildContext context, String text) async {
+Future<void> shareText(BuildContext context, String text) => _share(context, () async => ShareParams(text: text));
+
+/// Shares what the [RepaintBoundary] at [picture] shows, as an image 1080 pixels wide.
+Future<void> sharePicture(BuildContext context, GlobalKey picture, String fileName) => _share(context, () async {
+  final boundary = picture.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final image = await boundary.toImage(pixelRatio: 1080 / boundary.size.width);
+  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  return ShareParams(
+    files: [XFile.fromData(bytes!.buffer.asUint8List(), mimeType: 'image/png')],
+    fileNameOverrides: [fileName],
+  );
+});
+
+/// Opens the share sheet, from the widget of [context] on an iPad.
+Future<void> _share(BuildContext context, Future<ShareParams> Function() content) async {
   final messenger = ScaffoldMessenger.of(context);
   final failed = context.l10n.shareFailed;
   final box = context.findRenderObject()! as RenderBox;
+  final origin = box.localToGlobal(Offset.zero) & box.size;
   try {
+    final params = await content();
     await SharePlus.instance.share(
-      ShareParams(text: text, sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size),
+      ShareParams(
+        text: params.text,
+        files: params.files,
+        fileNameOverrides: params.fileNameOverrides,
+        sharePositionOrigin: origin,
+      ),
     );
   } catch (_) {
     messenger.showSnackBar(SnackBar(content: Text(failed)));

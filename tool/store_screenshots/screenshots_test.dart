@@ -2,6 +2,7 @@
 
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data' show BytesBuilder;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -43,6 +44,9 @@ const _phone = Size(393, 852);
 /// Language of the set being rendered: 'ar' (the default store page), 'en' or 'ur'.
 /// Tests run one after another, so each test sets it before rendering.
 var _lang = 'ar';
+
+/// Google Play images show an Android phone, and are saved without transparency.
+var _android = false;
 
 bool get _rtl => _lang != 'en';
 
@@ -326,7 +330,9 @@ final _scenes = <_Scene>[
     file: '05_family',
     light: true,
     build: (env) {
-      final khatma = env.family.create(_tr(const {'ar': 'جدتي رحمها الله', 'en': 'Grandmother', 'ur': 'دادی جان مرحومہ'}));
+      final khatma = env.family.create(
+        _tr(const {'ar': 'جدتي رحمها الله', 'en': 'Grandmother', 'ur': 'دادی جان مرحومہ'}),
+      );
       final names = switch (_lang) {
         'ar' => ['أحمد', 'فاطمة', 'يوسف', 'مريم'],
         'ur' => ['احمد', 'فاطمہ', 'یوسف', 'مریم'],
@@ -527,7 +533,7 @@ class _PhoneFrame extends StatelessWidget {
       padding: EdgeInsets.all(bezel),
       decoration: BoxDecoration(
         color: const Color(0xFF0A0D0C),
-        borderRadius: BorderRadius.circular(width * 0.155),
+        borderRadius: BorderRadius.circular(width * (_android ? 0.115 : 0.155)),
         border: Border.all(color: const Color(0xFF4A504D), width: width * 0.006),
         boxShadow: [
           BoxShadow(
@@ -538,7 +544,7 @@ class _PhoneFrame extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(width * 0.125),
+        borderRadius: BorderRadius.circular(width * (_android ? 0.085 : 0.125)),
         child: FittedBox(
           child: SizedBox.fromSize(
             size: _phone,
@@ -557,31 +563,40 @@ class _PhoneFrame extends StatelessWidget {
                       child: Row(
                         children: [
                           Text(
-                            '9:41',
+                            _android ? '9:30' : '9:41',
                             style: TextStyle(
                               fontFamily: _font,
                               color: statusColor,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
+                              fontSize: _android ? 15 : 17,
+                              fontWeight: _android ? FontWeight.w500 : FontWeight.w600,
                             ),
                           ),
                           const Spacer(),
-                          Icon(Icons.signal_cellular_alt, size: 18, color: statusColor),
-                          const SizedBox(width: 5),
-                          Icon(Icons.wifi, size: 18, color: statusColor),
-                          const SizedBox(width: 5),
-                          RotatedBox(quarterTurns: 1, child: Icon(Icons.battery_full, size: 22, color: statusColor)),
+                          if (_android) ...[
+                            Icon(Icons.network_wifi, size: 17, color: statusColor),
+                            const SizedBox(width: 3),
+                            Icon(Icons.signal_cellular_4_bar, size: 16, color: statusColor),
+                            const SizedBox(width: 3),
+                            Icon(Icons.battery_full, size: 17, color: statusColor),
+                          ] else ...[
+                            Icon(Icons.signal_cellular_alt, size: 18, color: statusColor),
+                            const SizedBox(width: 5),
+                            Icon(Icons.wifi, size: 18, color: statusColor),
+                            const SizedBox(width: 5),
+                            RotatedBox(quarterTurns: 1, child: Icon(Icons.battery_full, size: 22, color: statusColor)),
+                          ],
                         ],
                       ),
                     ),
                   ),
                 ),
                 Positioned(
-                  top: 11,
-                  left: (_phone.width - 124) / 2,
+                  // The punch-hole camera, or the Dynamic Island.
+                  top: _android ? 14 : 11,
+                  left: (_phone.width - (_android ? 26 : 124)) / 2,
                   child: Container(
-                    width: 124,
-                    height: 36,
+                    width: _android ? 26 : 124,
+                    height: _android ? 26 : 36,
                     decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(20)),
                   ),
                 ),
@@ -827,8 +842,13 @@ Future<ui.Image> _captureApp(
   String lang, {
   Widget Function(_Env env)? home,
   bool dark = false,
+  bool beforeRamadan = false,
 }) async {
-  final env = (await tester.runAsync(() => _makeEnv(lang: lang)))!;
+  // The screen is laid out at phone size, whatever the size of the picture it goes in.
+  final (oldSize, oldRatio) = (tester.view.physicalSize, tester.view.devicePixelRatio);
+  tester.view.physicalSize = _phone * 3;
+  tester.view.devicePixelRatio = 3;
+  final env = (await tester.runAsync(() => _makeEnv(lang: lang, beforeRamadan: beforeRamadan)))!;
   final key = GlobalKey();
   await tester.pumpWidget(
     Align(
@@ -850,6 +870,8 @@ Future<ui.Image> _captureApp(
   ))!;
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 1));
+  tester.view.physicalSize = oldSize;
+  tester.view.devicePixelRatio = oldRatio;
   return image;
 }
 
@@ -1004,7 +1026,7 @@ Widget _featureGraphic(Widget app, Size canvas) {
                         Text(
                           _tr(const {
                             'ar': 'قرآن • تلاوات • أذكار • ختمة',
-                            'en': 'Quran • Recitations • Adhkar • Khatma',
+                            'en': 'Quran • Recitations\nAdhkar • Khatma',
                             'ur': 'قرآن • تلاوت • اذکار • ختم',
                           }),
                           style: TextStyle(
@@ -1018,7 +1040,7 @@ Widget _featureGraphic(Widget app, Size canvas) {
                         Text(
                           _tr(const {
                             'ar': 'صدقة جارية، مجاني وبلا إعلانات',
-                            'en': 'Sadaqah jariyah: free and ad-free',
+                            'en': 'Sadaqah jariyah,\nfree with no ads',
                             'ur': 'صدقۂ جاریہ، مفت اور بلا اشتہار',
                           }),
                           style: TextStyle(
@@ -1048,6 +1070,44 @@ Widget _featureGraphic(Widget app, Size canvas) {
   );
 }
 
+/// A 24-bit PNG: Google Play refuses images with an alpha channel.
+Uint8List _opaquePng(ByteData rgba, int width, int height) {
+  final rows = Uint8List((width * 3 + 1) * height);
+  var to = 0;
+  for (var y = 0, from = 0; y < height; y++) {
+    to++; // Row filter 0: none.
+    for (var x = 0; x < width; x++, from += 4) {
+      if (rgba.getUint8(from + 3) != 255) throw StateError('See-through pixel at $x, $y');
+      for (var c = 0; c < 3; c++) {
+        rows[to++] = rgba.getUint8(from + c);
+      }
+    }
+  }
+
+  final out = BytesBuilder()..add(const [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+  Uint8List number(int value) => (ByteData(4)..setUint32(0, value)).buffer.asUint8List();
+  void chunk(String type, List<int> data) {
+    final body = [...type.codeUnits, ...data];
+    var crc = 0xFFFFFFFF;
+    for (final byte in body) {
+      crc ^= byte;
+      for (var k = 0; k < 8; k++) {
+        crc = crc.isOdd ? 0xEDB88320 ^ (crc >> 1) : crc >> 1;
+      }
+    }
+    out
+      ..add(number(data.length))
+      ..add(body)
+      ..add(number(crc ^ 0xFFFFFFFF));
+  }
+
+  // 8 bits per channel, colour type 2 (RGB).
+  chunk('IHDR', [...number(width), ...number(height), 8, 2, 0, 0, 0]);
+  chunk('IDAT', ZLibCodec(level: 9).encode(rows));
+  chunk('IEND', const []);
+  return out.toBytes();
+}
+
 Future<void> _render(
   WidgetTester tester, {
   required Size pixels,
@@ -1070,10 +1130,12 @@ Future<void> _render(
   await tester.runAsync(() async {
     final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: ratio);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    final bytes = _android
+        ? _opaquePng((await image.toByteData())!, image.width, image.height)
+        : (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
     final file = File('${_outDir.path}/$path');
     await file.parent.create(recursive: true);
-    await file.writeAsBytes(bytes!.buffer.asUint8List());
+    await file.writeAsBytes(bytes);
   });
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 1));
@@ -1375,7 +1437,7 @@ Widget _socialAsset(_Social kind, Size canvas, {ui.Image? phone, String? caption
     _Social.soon || _Social.launch => Column(
       children: [
         SizedBox(height: w * (tall ? 0.16 : 0.07)),
-        _pillText(kind == _Social.soon ? 'قريباً على آيفون وأندرويد' : 'متاح الآن', w, filled: kind == _Social.launch),
+        _pillText(kind == _Social.soon ? 'قريباً على آيفون وأندرويد' : 'متاح الآن', w, filled: true),
         SizedBox(height: w * 0.035),
         text('رفيق رمضان', tall ? 0.13 : 0.11, Colors.white, height: 1.15),
         SizedBox(height: w * 0.015),
@@ -1395,22 +1457,25 @@ Widget _socialAsset(_Social kind, Size canvas, {ui.Image? phone, String? caption
             shaderCallback: (r) => const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              stops: [0.7, 1],
+              stops: [0.86, 1],
               colors: [Colors.white, Colors.transparent],
             ).createShader(r),
             child: ClipRect(
               child: OverflowBox(
                 alignment: Alignment.topCenter,
                 maxHeight: double.infinity,
-                child: phoneShot(w * (tall ? 0.62 : 0.52)),
+                child: phoneShot(w * (tall ? 0.58 : 0.46)),
               ),
             ),
           ),
         ),
-        if (kind == _Social.launch) ...[
-          text('حمّله مجاناً من App Store و Google Play', 0.045, Colors.white),
-          SizedBox(height: w * 0.012),
-        ],
+        SizedBox(height: w * 0.02),
+        text(
+          kind == _Social.soon ? 'انتظرونا قبل رمضان بإذن الله' : 'حمّله مجاناً من App Store و Google Play',
+          0.045,
+          Colors.white,
+        ),
+        SizedBox(height: w * 0.012),
         free,
         SizedBox(height: w * (tall ? 0.1 : 0.05)),
       ],
@@ -1477,6 +1542,8 @@ void main() {
         testWidgets('$lang ${entry.key} ${scene.file}', (tester) async {
           addTearDown(tester.view.reset);
           _lang = lang;
+          _android = android;
+          addTearDown(() => _android = false);
           await _render(
             tester,
             pixels: entry.value.pixels,
@@ -1496,6 +1563,8 @@ void main() {
       testWidgets('$lang ${entry.key} 08_languages', (tester) async {
         addTearDown(tester.view.reset);
         _lang = lang;
+        _android = android;
+        addTearDown(() => _android = false);
         tester.view.physicalSize = entry.value.pixels;
         tester.view.devicePixelRatio = 3;
         final shots = {for (final (code, _) in _slideLanguages) code: await _captureApp(tester, code)};
@@ -1536,7 +1605,7 @@ void main() {
         _lang = 'ar';
         tester.view.physicalSize = e.value.pixels;
         tester.view.devicePixelRatio = e.value.ratio;
-        final phone = kind == _Social.teaser ? null : await _captureApp(tester, 'ar');
+        final phone = kind == _Social.teaser ? null : await _captureApp(tester, 'ar', beforeRamadan: true);
         await _render(
           tester,
           pixels: e.value.pixels,
@@ -1625,6 +1694,8 @@ void main() {
     testWidgets('$lang google play feature graphic', (tester) async {
       addTearDown(tester.view.reset);
       _lang = lang;
+      _android = true;
+      addTearDown(() => _android = false);
       await _render(
         tester,
         pixels: const Size(1024, 500),

@@ -1047,5 +1047,13 @@
   "duaDelete": "Delete dua",
   "duaDeleted": "Dua deleted",
   "duaMomentIftar": "Iftar time: remember your duas",
-  "duaMomentNight": "The last third of the night: a time for your duas"
+  "duaMomentNight": "The last third of the night: a time for your duas",
+  "shareDua": "Share dua",
+  "pictureStatus": "Status",
+  "pictureSquare": "Square",
+  "shareAsText": "Share as text",
+  "pictureGreen": "Green",
+  "pictureNight": "Night",
+  "pictureLight": "Light",
+  "catAll": "All duas"
 }

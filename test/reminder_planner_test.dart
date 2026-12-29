@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rafiq_ramadan/core/services/home_widget_service.dart';
+import 'package:rafiq_ramadan/core/services/notification_service.dart';
 import 'package:rafiq_ramadan/core/services/reminder_planner.dart';
 import 'package:rafiq_ramadan/core/state/khatma_controller.dart';
 import 'package:rafiq_ramadan/core/state/prayer_controller.dart';
@@ -112,5 +115,19 @@ void main() {
     for (var i = 1; i < events.length; i++) {
       expect(events[i].at.isAfter(events[i - 1].at), isTrue);
     }
+  });
+
+  test('android plays only the adhans itself, with everything the player reads', () {
+    final list = plan(DateTime.now());
+    final adhans = list.where((r) => r.adhan).toList();
+    final sent = (jsonDecode(androidAdhanSchedule(list)) as List).cast<Map<String, dynamic>>();
+
+    expect(adhans, isNotEmpty);
+    expect(sent.map((e) => e['id']), adhans.map((r) => r.id));
+    expect(sent.first['at'], adhans.first.at.millisecondsSinceEpoch);
+    expect(sent.first.keys, containsAll(['title', 'body', 'payload', 'channel', 'stop']));
+
+    reminders.setAdhanSound(false);
+    expect(androidAdhanSchedule(plan(DateTime.now())), '[]');
   });
 }

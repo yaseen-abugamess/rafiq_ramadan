@@ -14,6 +14,7 @@ import '../../../core/utils/ramadan_night.dart';
 import '../../adhkar/data/adhkar_data.dart';
 import '../../adhkar/view/dhikr_list_view.dart';
 import '../../duas/view/dua_notebook_view.dart';
+import '../../duas/view/share_dua_view.dart';
 import '../../khatma/view/listen_wird_button.dart';
 import '../../khatma/view/plan_adjustment_card.dart';
 import '../../mushaf/view/surah_list_view.dart';
@@ -542,10 +543,13 @@ class _DuaCard extends StatelessWidget {
               children: [
                 const Icon(Icons.volunteer_activism, color: AppColors.gold),
                 const SizedBox(width: 8),
-                Text(
-                  context.l10n.duaOfTheDay,
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                Expanded(
+                  child: Text(
+                    context.l10n.duaOfTheDay,
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ),
+                ShareDuaButton(text: dua.text, source: dua.localizedSource),
               ],
             ),
             const SizedBox(height: 10),

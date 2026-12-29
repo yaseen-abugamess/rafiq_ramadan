@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/safe_bottom.dart';
 import '../../../core/data/mosque_link.dart';
 import '../../../core/state/app_scope.dart';
 import '../../../core/state/prayer_controller.dart';
@@ -85,7 +86,7 @@ class MosqueView extends StatelessWidget {
           final mosque = reminders.mosque;
           final name = mosque.name;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32).safeBottom(context),
             children: [
               Card(
                 clipBehavior: Clip.antiAlias,

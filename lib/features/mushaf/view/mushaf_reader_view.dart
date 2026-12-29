@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../../core/utils/safe_bottom.dart';
 import '../../../core/data/quran_repository.dart';
 import '../../../core/state/app_scope.dart';
 import '../../../core/state/recitation_controller.dart';
@@ -214,10 +215,12 @@ class _MushafReaderViewState extends State<MushafReaderView> {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (context) => ListenableBuilder(
         listenable: Listenable.merge([settings, _recitation]),
-        builder: (context, _) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+        builder: (context, _) => SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 32).safeBottom(context),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

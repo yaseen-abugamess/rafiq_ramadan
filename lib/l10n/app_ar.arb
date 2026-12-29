@@ -390,5 +390,13 @@
   "duaDelete": "حذف الدعاء",
   "duaDeleted": "حُذف الدعاء",
   "duaMomentIftar": "وقت الإفطار، لا تنسَ دعاءك",
-  "duaMomentNight": "الثلث الأخير من الليل، هذا وقت دعائك"
+  "duaMomentNight": "الثلث الأخير من الليل، هذا وقت دعائك",
+  "shareDua": "مشاركة الدعاء",
+  "pictureStatus": "حالة",
+  "pictureSquare": "مربعة",
+  "shareAsText": "مشاركة كنص",
+  "pictureGreen": "أخضر",
+  "pictureNight": "ليلي",
+  "pictureLight": "فاتح",
+  "catAll": "كل الأدعية"
 }

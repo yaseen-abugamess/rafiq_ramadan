@@ -1450,4 +1450,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get duaMomentNight =>
       'The last third of the night: a time for your duas';
+
+  @override
+  String get shareDua => 'Share dua';
+
+  @override
+  String get pictureStatus => 'Status';
+
+  @override
+  String get pictureSquare => 'Square';
+
+  @override
+  String get shareAsText => 'Share as text';
+
+  @override
+  String get pictureGreen => 'Green';
+
+  @override
+  String get pictureNight => 'Night';
+
+  @override
+  String get pictureLight => 'Light';
+
+  @override
+  String get catAll => 'All duas';
 }

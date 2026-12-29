@@ -1449,4 +1449,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get duaMomentNight => 'الثلث الأخير من الليل، هذا وقت دعائك';
+
+  @override
+  String get shareDua => 'مشاركة الدعاء';
+
+  @override
+  String get pictureStatus => 'حالة';
+
+  @override
+  String get pictureSquare => 'مربعة';
+
+  @override
+  String get shareAsText => 'مشاركة كنص';
+
+  @override
+  String get pictureGreen => 'أخضر';
+
+  @override
+  String get pictureNight => 'ليلي';
+
+  @override
+  String get pictureLight => 'فاتح';
+
+  @override
+  String get catAll => 'كل الأدعية';
 }

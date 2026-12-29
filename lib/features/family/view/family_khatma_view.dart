@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/safe_bottom.dart';
 import '../../../core/data/family_link.dart';
 import '../../../core/data/quran_repository.dart';
 import '../../../core/state/app_scope.dart';
@@ -70,7 +71,7 @@ class FamilyKhatmaListView extends StatelessWidget {
       body: ListenableBuilder(
         listenable: family,
         builder: (context, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32).safeBottom(context),
           children: [
             Text(t.familyIntro, style: const TextStyle(height: 1.6)),
             const SizedBox(height: 16),
@@ -248,7 +249,10 @@ class _FamilyKhatmaDetailViewState extends State<FamilyKhatmaDetailView> {
                   ),
                 ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            // The button below, when shown, already stands clear of the system bar.
+            padding: _picked.isEmpty
+                ? const EdgeInsets.fromLTRB(20, 8, 20, 32).safeBottom(context)
+                : const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
               Text(
                 _title(context, khatma),

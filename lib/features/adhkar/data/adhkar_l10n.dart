@@ -155,6 +155,7 @@ extension AdhkarCategoryL10n on AdhkarCategory {
     'protection' => t.catProtection,
     'hereafter' => t.catHereafter,
     'long' => t.catLong,
+    'all' => t.catAll,
     _ => title,
   };
 }

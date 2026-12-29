@@ -52,7 +52,7 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>نستخدم موقعك لحساب مواقيت الصلاة والإمساك والإفطار بدقة.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>لحفظ بطاقة الختمة في صورك عندما تختار ذلك.</string>
+	<string>لحفظ صور الأدعية وبطاقة الختمة في صورك عندما تختار ذلك.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

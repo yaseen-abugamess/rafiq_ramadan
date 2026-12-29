@@ -390,5 +390,13 @@
   "duaDelete": "دعا حذف کریں",
   "duaDeleted": "دعا حذف ہو گئی",
   "duaMomentIftar": "افطار کا وقت ہے، اپنی دعائیں نہ بھولیں",
-  "duaMomentNight": "رات کا آخری تہائی حصہ، دعا کا وقت ہے"
+  "duaMomentNight": "رات کا آخری تہائی حصہ، دعا کا وقت ہے",
+  "shareDua": "دعا شیئر کریں",
+  "pictureStatus": "اسٹیٹس",
+  "pictureSquare": "مربع",
+  "shareAsText": "متن کے طور پر شیئر کریں",
+  "pictureGreen": "سبز",
+  "pictureNight": "رات",
+  "pictureLight": "ہلکا",
+  "catAll": "تمام دعائیں"
 }

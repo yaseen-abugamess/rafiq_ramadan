@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
@@ -26,19 +28,13 @@ class NotificationService {
     iOS: const DarwinNotificationDetails(),
   );
 
-  // Android fixes a channel's sound once it is created: rename the channel if adhan.mp3 changes.
-  NotificationDetails get _adhanDetails => NotificationDetails(
-    android: AndroidNotificationDetails(
-      'adhan',
-      AppLang.tr.channelAdhan,
-      channelDescription: AppLang.tr.channelAdhanDesc,
-      importance: Importance.max,
-      priority: Priority.max,
-      category: AndroidNotificationCategory.reminder,
-      sound: const RawResourceAndroidNotificationSound('adhan'),
-    ),
-    iOS: const DarwinNotificationDetails(sound: 'adhan.caf'),
-  );
+  /// iOS plays the adhan as the notification's sound. On Android the app plays it
+  /// itself (AdhanService.kt), or the next notification to arrive would cut it off.
+  static const _iosAdhanDetails = NotificationDetails(iOS: DarwinNotificationDetails(sound: 'adhan.caf'));
+  static const _androidAdhan = MethodChannel('rafiq/adhan');
+
+  // The adhan's channel in 1.0, when it was a notification sound.
+  static const _oldAdhanChannels = ['adhan'];
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>
       _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
@@ -69,6 +65,9 @@ class NotificationService {
         if (payload != null) onTap(payload);
       },
     );
+    for (final id in _oldAdhanChannels) {
+      await _android?.deleteNotificationChannel(channelId: id);
+    }
   }
 
   Future<String?> launchPayload() async {
@@ -105,10 +104,16 @@ class NotificationService {
   Future<void> _apply(List<PlannedReminder> reminders, int run) async {
     if (run != _latest) return;
     await _plugin.cancelAll();
+    if (Platform.isAndroid) {
+      await _androidAdhan.invokeMethod<void>('schedule', androidAdhanSchedule(reminders));
+      reminders = [
+        for (final r in reminders)
+          if (!r.adhan) r,
+      ];
+    }
     if (reminders.isEmpty) return;
     final exact = await canScheduleExact();
     final details = _details;
-    final adhanDetails = _adhanDetails;
     for (final r in reminders) {
       if (run != _latest) return;
       await _plugin.zonedSchedule(
@@ -117,7 +122,7 @@ class NotificationService {
         body: r.body,
         payload: r.payload,
         scheduledDate: tz.TZDateTime.from(r.at, tz.local),
-        notificationDetails: r.adhan ? adhanDetails : details,
+        notificationDetails: r.adhan ? _iosAdhanDetails : details,
         androidScheduleMode: exact
             ? AndroidScheduleMode.exactAllowWhileIdle
             : AndroidScheduleMode.inexactAllowWhileIdle,
@@ -125,3 +130,19 @@ class NotificationService {
     }
   }
 }
+
+/// The adhans in [reminders], as AdhanSchedule.kt reads them.
+@visibleForTesting
+String androidAdhanSchedule(List<PlannedReminder> reminders) => jsonEncode([
+  for (final r in reminders)
+    if (r.adhan)
+      {
+        'id': r.id,
+        'at': r.at.millisecondsSinceEpoch,
+        'title': r.title,
+        'body': r.body,
+        'payload': r.payload,
+        'channel': AppLang.tr.channelAdhan,
+        'stop': AppLang.tr.stop,
+      },
+]);

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/utils/safe_bottom.dart';
 import '../../../core/data/family_link.dart';
 import '../../../core/state/app_scope.dart';
 import '../../../core/state/dua_notebook_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/arabic.dart';
+import 'share_dua_view.dart';
 
 void openDuaNotebook(BuildContext context) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DuaNotebookView()));
@@ -49,7 +51,7 @@ class DuaNotebookView extends StatelessWidget {
       body: ListenableBuilder(
         listenable: notebook,
         builder: (context, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 100).safeBottom(context),
           children: [
             if (notebook.duas.isEmpty)
               Padding(
@@ -73,10 +75,17 @@ class DuaNotebookView extends StatelessWidget {
                     subtitle: dua.person.isEmpty
                         ? null
                         : Text(t.duaFor(dua.person), style: const TextStyle(color: AppColors.gold)),
-                    trailing: IconButton(
-                      tooltip: t.duaDelete,
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () => _delete(context, notebook, dua),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Without the person's name, which stays in the notebook.
+                        ShareDuaButton(text: dua.text),
+                        IconButton(
+                          tooltip: t.duaDelete,
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _delete(context, notebook, dua),
+                        ),
+                      ],
                     ),
                     onTap: () => _edit(context, notebook, dua),
                   ),

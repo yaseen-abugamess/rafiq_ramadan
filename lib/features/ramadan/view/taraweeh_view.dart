@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/utils/safe_bottom.dart';
 import '../../../core/data/quran_meanings.dart';
 import '../../../core/data/quran_repository.dart';
 import '../../../core/state/app_scope.dart';
@@ -64,7 +65,7 @@ class _TaraweehViewState extends State<TaraweehView> {
                   for (final (page, s) in segments) ..._segmentRows(page, s, data[s.surah]),
               ];
               return ListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32).safeBottom(context),
                 itemCount: rows.length,
                 itemBuilder: (context, i) => rows[i](context),
               );

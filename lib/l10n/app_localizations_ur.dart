@@ -1435,4 +1435,28 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get duaMomentNight => 'رات کا آخری تہائی حصہ، دعا کا وقت ہے';
+
+  @override
+  String get shareDua => 'دعا شیئر کریں';
+
+  @override
+  String get pictureStatus => 'اسٹیٹس';
+
+  @override
+  String get pictureSquare => 'مربع';
+
+  @override
+  String get shareAsText => 'متن کے طور پر شیئر کریں';
+
+  @override
+  String get pictureGreen => 'سبز';
+
+  @override
+  String get pictureNight => 'رات';
+
+  @override
+  String get pictureLight => 'ہلکا';
+
+  @override
+  String get catAll => 'تمام دعائیں';
 }
