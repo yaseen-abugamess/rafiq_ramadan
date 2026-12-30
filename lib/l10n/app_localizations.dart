@@ -826,6 +826,18 @@ abstract class AppLocalizations {
   /// **'Stop downloading ({n} queued)'**
   String stopDownloads(String n);
 
+  /// No description provided for @gigabytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} GB'**
+  String gigabytes(String n);
+
+  /// No description provided for @downloadAllBodySize.
+  ///
+  /// In en, this message translates to:
+  /// **'The remaining surahs by {reciter} will be downloaded, about {size}. Wi-Fi is best, and make sure there is enough free space.'**
+  String downloadAllBodySize(String reciter, String size);
+
   /// No description provided for @downloadAllQuestion.
   ///
   /// In en, this message translates to:

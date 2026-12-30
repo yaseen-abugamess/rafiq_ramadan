@@ -9,6 +9,7 @@ import 'core/data/mosque_link.dart';
 import 'core/services/app_sync.dart';
 import 'core/services/home_widget_service.dart';
 import 'core/services/notification_service.dart';
+import 'core/data/verse_ranges.dart';
 import 'core/state/app_scope.dart';
 import 'core/state/audio_download_manager.dart';
 import 'core/state/dua_notebook_controller.dart';
@@ -57,6 +58,7 @@ Future<void> main() async {
   );
   final downloads = AudioDownloadManager(prefs);
   await downloads.init();
+  await VerseRanges.load();
 
   final khatma = KhatmaController(prefs);
   final family = FamilyKhatmaController(prefs);

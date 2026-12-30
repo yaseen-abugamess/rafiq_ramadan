@@ -121,6 +121,8 @@
   "surahsDownloaded": "{done} من {total} سورة",
   "megabytes": "{n} م.ب",
   "stopDownloads": "إيقاف التحميل ({n} في الانتظار)",
+  "gigabytes": "{n} غ.ب",
+  "downloadAllBodySize": "سيتم تحميل تلاوة {reciter} للسور الباقية، والحجم نحو {size}. يُفضّل الاتصال بشبكة Wi-Fi، والتأكد من وجود مساحة كافية.",
   "downloadAllQuestion": "تحميل المصحف كاملاً؟",
   "downloadAllBody": "سيتم تحميل تلاوة {reciter} لجميع السور، وقد يصل الحجم إلى عدة مئات من الميغابايت. يُفضّل الاتصال بشبكة Wi-Fi.",
   "download": "تحميل",

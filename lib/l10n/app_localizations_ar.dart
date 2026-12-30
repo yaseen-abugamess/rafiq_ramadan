@@ -433,6 +433,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String gigabytes(String n) {
+    return '$n غ.ب';
+  }
+
+  @override
+  String downloadAllBodySize(String reciter, String size) {
+    return 'سيتم تحميل تلاوة $reciter للسور الباقية، والحجم نحو $size. يُفضّل الاتصال بشبكة Wi-Fi، والتأكد من وجود مساحة كافية.';
+  }
+
+  @override
   String get downloadAllQuestion => 'تحميل المصحف كاملاً؟';
 
   @override

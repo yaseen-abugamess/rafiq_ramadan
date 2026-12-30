@@ -7,6 +7,12 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/arabic.dart';
 import '../../mushaf/view/recitation_widgets.dart';
 
+String _sizeText(BuildContext context, int bytes) {
+  final mb = bytes / 1048576;
+  if (mb >= 1000) return context.l10n.gigabytes(arNum((mb / 1024).toStringAsFixed(1)));
+  return context.l10n.megabytes(arNum(mb.toStringAsFixed(mb < 10 ? 1 : 0)));
+}
+
 void openDownloads(BuildContext context) {
   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DownloadsView()));
 }
@@ -39,9 +45,11 @@ class DownloadsView extends StatelessWidget {
                 separatorBuilder: (_, _) => const Divider(indent: 16, endIndent: 16),
                 itemBuilder: (context, i) {
                   final surah = QuranRepository.surahs[i];
+                  final size = reciter.surahSize(surah.number);
+                  final verses = context.l10n.versesCount(arNum(surah.versesCount));
                   return ListTile(
                     title: Text(context.l10n.surahName(surah.name)),
-                    subtitle: Text(context.l10n.versesCount(arNum(surah.versesCount))),
+                    subtitle: Text(size == null ? verses : '$verses • ${_sizeText(context, size)}'),
                     trailing: _SurahAction(
                       downloads: downloads,
                       reciterId: reciter.id,
@@ -119,7 +127,7 @@ class _Summary extends StatelessWidget {
                   key: ValueKey('${reciter.id}:$downloaded'),
                   future: downloads.sizeOf(reciter.id),
                   builder: (context, snap) => Text(
-                    snap.hasData ? t.megabytes(arNum((snap.data! / 1048576).toStringAsFixed(1))) : '',
+                    snap.hasData ? _sizeText(context, snap.data!) : '',
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ),
@@ -145,10 +153,13 @@ class _Summary extends StatelessWidget {
             else if (downloaded < total)
               FilledButton.icon(
                 onPressed: () async {
+                  final size = downloads.remainingSize(reciter);
                   final ok = await _confirm(
                     context,
                     t.downloadAllQuestion,
-                    t.downloadAllBody(reciter.name),
+                    size == null
+                        ? t.downloadAllBody(reciter.name)
+                        : t.downloadAllBodySize(reciter.name, _sizeText(context, size)),
                     t.download,
                   );
                   if (ok) downloads.downloadAll(reciter);

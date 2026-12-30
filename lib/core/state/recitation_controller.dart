@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +12,7 @@ import '../data/reciters.dart';
 import '../utils/arabic.dart';
 import 'audio_download_manager.dart';
 import 'khatma_controller.dart';
+import 'verse_part_source.dart';
 import 'wird_listening.dart';
 
 class _Track {
@@ -37,6 +39,7 @@ class RecitationController extends ChangeNotifier {
   final SharedPreferences _prefs;
   final AudioDownloadManager _downloads;
   final AudioPlayer _player = AudioPlayer();
+  final http.Client _client = http.Client();
   late final List<StreamSubscription<dynamic>> _subs;
 
   late Reciter _reciter;
@@ -123,10 +126,8 @@ class RecitationController extends ChangeNotifier {
         ? _downloads.basmalaFile(_reciter.id)
         : _downloads.localFile(_reciter.id, t.ayah.surah, t.ayah.verse);
     if (local != null) return AudioSource.file(local.path, tag: tag);
-    final url = t.basmala
-        ? _reciter.url(1, 1)
-        : _reciter.url(t.ayah.surah, t.ayah.verse);
-    return AudioSource.uri(Uri.parse(url), tag: tag);
+    final audio = t.basmala ? _reciter.basmala : _reciter.audio(t.ayah.surah, t.ayah.verse);
+    return audio.isPart ? VersePartSource(_client, audio, tag: tag) : AudioSource.uri(audio.uri, tag: tag);
   }
 
   void _onIndex(int? index) {
@@ -273,6 +274,7 @@ class RecitationController extends ChangeNotifier {
       s.cancel();
     }
     _player.dispose();
+    _client.close();
     super.dispose();
   }
 }

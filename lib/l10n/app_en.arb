@@ -299,6 +299,10 @@
       }
     }
   },
+  "gigabytes": "{n} GB",
+  "@gigabytes": {"placeholders": {"n": {"type": "String"}}},
+  "downloadAllBodySize": "The remaining surahs by {reciter} will be downloaded, about {size}. Wi-Fi is best, and make sure there is enough free space.",
+  "@downloadAllBodySize": {"placeholders": {"reciter": {"type": "String"}, "size": {"type": "String"}}},
   "downloadAllQuestion": "Download the whole Quran?",
   "downloadAllBody": "{reciter} will be downloaded for every surah. This can take several hundred megabytes, so Wi-Fi is recommended.",
   "@downloadAllBody": {

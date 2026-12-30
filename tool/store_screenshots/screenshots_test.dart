@@ -1,5 +1,6 @@
 // ignore_for_file: invalid_use_of_visible_for_testing_member
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data' show BytesBuilder;
@@ -30,7 +31,9 @@ import 'package:rafiq_ramadan/core/theme/app_theme.dart';
 import 'package:rafiq_ramadan/core/utils/arabic.dart';
 import 'package:rafiq_ramadan/core/utils/hijri_date.dart';
 import 'package:rafiq_ramadan/features/adhkar/data/adhkar_data.dart';
+import 'package:rafiq_ramadan/features/adhkar/data/themed_duas.dart';
 import 'package:rafiq_ramadan/features/adhkar/view/dhikr_list_view.dart';
+import 'package:rafiq_ramadan/features/duas/view/share_dua_view.dart';
 import 'package:rafiq_ramadan/features/downloads/view/downloads_view.dart';
 import 'package:rafiq_ramadan/features/family/view/family_khatma_view.dart';
 import 'package:rafiq_ramadan/features/mushaf/view/mushaf_reader_view.dart';
@@ -73,13 +76,13 @@ const _copy = <String, Map<String, (String, String, String)>>{
     'ur': ('خاندانی ختم', 'مل کر ختم کریں', 'تیس پارے لنک یا QR کوڈ سے بانٹیں، بغیر اکاؤنٹ'),
   },
   '03_mushaf': {
-    'ar': ('المصحف والتلاوة', 'تلاوة تتبعها عيناك', '١٢ قارئاً مع تظليل الآية وتقليب الصفحة تلقائياً'),
+    'ar': ('المصحف والتلاوة', 'تلاوة تتبعها عيناك', '١٤ قارئاً مع تظليل الآية وتقليب الصفحة تلقائياً'),
     'en': (
       'Quran & recitation',
       'Follow every verse',
-      '12 reciters, with the verse highlighted and pages turning by themselves',
+      '14 reciters, with the verse highlighted and pages turning by themselves',
     ),
-    'ur': ('قرآن اور تلاوت', 'ہر آیت کے ساتھ ساتھ', '12 قاری، آیت نمایاں اور صفحہ خود بخود پلٹتا ہے'),
+    'ur': ('قرآن اور تلاوت', 'ہر آیت کے ساتھ ساتھ', '14 قاری، آیت نمایاں اور صفحہ خود بخود پلٹتا ہے'),
   },
   '04_khatma': {
     'ar': ('ختمتي', 'ختمتك بخطة ذكية', 'إن فاتك يوم، نعيد توزيع الورد تلقائياً'),
@@ -1485,14 +1488,14 @@ Widget _socialAsset(_Social kind, Size canvas, {ui.Image? phone, String? caption
         SizedBox(height: w * (tall ? 0.12 : 0.05)),
         text('رفيق رمضان', 0.1, Colors.white, height: 1.15),
         SizedBox(height: w * 0.02),
-        _pillText('قريباً على آيفون وأندرويد', w),
+        _pillText('متاح الآن على آيفون وأندرويد', w),
         if (caption != null) ...[SizedBox(height: w * 0.035), text(caption, 0.06, AppColors.gold, height: 1.2)],
       ],
     ),
     _Social.videoEnd => Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        glow(tall ? 0.4 : 0.28),
+        glow(tall ? 0.4 : 0.2),
         SizedBox(height: w * 0.07),
         text('رفيق رمضان', 0.13, Colors.white, height: 1.15),
         SizedBox(height: w * 0.02),
@@ -1503,14 +1506,206 @@ Widget _socialAsset(_Social kind, Size canvas, {ui.Image? phone, String? caption
           child: features,
         ),
         SizedBox(height: w * 0.08),
-        _pillText('قريباً على آيفون وأندرويد', w, filled: true),
-        SizedBox(height: w * 0.05),
+        _pillText('متاح الآن', w, filled: true),
+        SizedBox(height: w * 0.045),
+        text('حمّله مجاناً من App Store و Google Play', 0.047, Colors.white),
+        SizedBox(height: w * 0.015),
         free,
       ],
     ),
   };
 
   return _creativeRoot('ar', canvas, body);
+}
+
+// ---------------------------------------------------------------------------
+// Short videos, one for each feature: tool/promo_video/episodes/*.json holds the
+// words and the timing, tool/promo_video/feature.swift puts the video together.
+
+Widget _duaPicture(double width, DuaPictureStyle style, Dhikr dua) => Container(
+  width: width,
+  height: width * 16 / 9,
+  clipBehavior: Clip.antiAlias,
+  decoration: BoxDecoration(
+    borderRadius: BorderRadius.circular(width * 0.06),
+    boxShadow: [BoxShadow(color: Colors.black54, blurRadius: width * 0.12, offset: Offset(0, width * 0.04))],
+  ),
+  child: FittedBox(
+    child: DuaPicture(text: dua.text, source: dua.source, shape: DuaPictureShape.status, style: style),
+  ),
+);
+
+/// A place of the recording, given in the simulator's 721 x 1568 points.
+Widget _shotCard(ui.Image shot, List<num> rect, double width) {
+  final k = width / rect[2];
+  final shadow = BoxShadow(color: Colors.black45, blurRadius: width * 0.08, offset: Offset(0, width * 0.03));
+  return Container(
+    width: width,
+    height: rect[3] * k,
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(46 * k), boxShadow: [shadow]),
+    child: Stack(
+      textDirection: TextDirection.ltr,
+      children: [
+        Positioned(
+          left: -rect[0] * k,
+          top: -rect[1] * k,
+          width: 721 * k,
+          height: 1568 * k,
+          child: RawImage(image: shot, fit: BoxFit.fill, filterQuality: FilterQuality.high),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _shotPhone(ui.Image shot, double width) => Container(
+  padding: EdgeInsets.all(width * 0.024),
+  decoration: BoxDecoration(
+    color: const Color(0xFF121212),
+    borderRadius: BorderRadius.circular(width * 0.163),
+    boxShadow: [BoxShadow(color: Colors.black45, blurRadius: width * 0.12, offset: Offset(0, width * 0.04))],
+  ),
+  child: ClipRRect(
+    borderRadius: BorderRadius.circular(width * 0.139),
+    child: RawImage(image: shot, width: width, height: width * 1568 / 721, fit: BoxFit.fill),
+  ),
+);
+
+/// [part] is hook, result, end, or the number of a step.
+Widget _episodeAsset(Map<String, dynamic> episode, String part, Size canvas, Map<String, ui.Image> shots) {
+  final w = canvas.width;
+  final tall = canvas.height / canvas.width > 1.6;
+  Text text(String t, double size, Color color, {FontWeight weight = FontWeight.w700, double height = 1.3}) => Text(
+    t,
+    textAlign: TextAlign.center,
+    style: TextStyle(fontFamily: _font, color: color, fontSize: w * size, fontWeight: weight, height: height),
+  );
+  final top = SizedBox(height: w * (tall ? 0.13 : 0.05));
+  final series = _pillText('تعرّف على رفيقك  •  ${episode['number']}', w * 0.8);
+  final duas = forgivenessDuas;
+
+  final Widget body;
+  switch (part) {
+    case 'hook':
+      final lines = (episode['hook'] as List).cast<String>();
+      final width = w * (tall ? 0.5 : 0.33);
+      Widget tilted(double x, double angle, double scale, DuaPictureStyle style, int i) => Align(
+        alignment: Alignment(x, 0.1),
+        child: Transform.rotate(angle: angle, child: _duaPicture(width * scale, style, duas[i])),
+      );
+      body = Column(
+        children: [
+          top,
+          series,
+          SizedBox(height: w * 0.045),
+          text(lines[0], tall ? 0.13 : 0.1, Colors.white, height: 1.2),
+          text(lines[1], tall ? 0.13 : 0.1, AppColors.gold, height: 1.2),
+          SizedBox(height: w * 0.02),
+          text(episode['hookSub'] as String, 0.048, Colors.white70, weight: FontWeight.w500),
+          if (shots['hook'] case final shot?)
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: w * (tall ? 0.08 : 0.05)),
+                child: FittedBox(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: w * 0.08),
+                    child: Column(
+                      children: [
+                        for (final (i, rect) in ((episode['hookShot'] as Map)['rects'] as List).indexed) ...[
+                          if (i > 0) SizedBox(height: w * 0.05),
+                          _shotCard(shot, (rect as List).cast<num>(), w * 0.84),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            )
+          else
+            Expanded(
+              child: Stack(
+                children: [
+                  tilted(-0.85, -0.12, 0.86, DuaPictureStyle.night, 1),
+                  tilted(0.85, 0.12, 0.86, DuaPictureStyle.light, 2),
+                  tilted(0, 0, 1, DuaPictureStyle.green, 0),
+                ],
+              ),
+            ),
+        ],
+      );
+    case 'result':
+      body = Column(
+        children: [
+          top,
+          series,
+          SizedBox(height: w * 0.045),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: w * 0.05),
+            child: text(episode['result'] as String, 0.07, Colors.white),
+          ),
+          Expanded(
+            child: Center(
+              child: switch (shots['result']) {
+                final shot? => _shotPhone(shot, w * (tall ? 0.56 : 0.375)),
+                null => _duaPicture(w * (tall ? 0.72 : 0.44), DuaPictureStyle.light, duas[0]),
+              },
+            ),
+          ),
+        ],
+      );
+    case 'end':
+      body = Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SizedBox.square(
+            dimension: w * (tall ? 0.36 : 0.26),
+            child: const CustomPaint(painter: _LogoPainter()),
+          ),
+          SizedBox(height: w * 0.05),
+          text('رفيق رمضان', 0.13, Colors.white, height: 1.15),
+          SizedBox(height: w * 0.02),
+          text('رفيقك إلى القرآن والذكر في الشهر الكريم', 0.048, AppColors.gold, weight: FontWeight.w600),
+          SizedBox(height: w * 0.09),
+          _pillText('حمّله مجاناً', w * 1.15, filled: true),
+          SizedBox(height: w * 0.035),
+          text('App Store  •  Google Play', 0.047, Colors.white),
+          SizedBox(height: w * 0.015),
+          text('بلا إعلانات • صدقة جارية', 0.04, Colors.white70, weight: FontWeight.w500),
+        ],
+      );
+    default:
+      final step = (episode['steps'] as List)[int.parse(part) - 1] as Map<String, dynamic>;
+      body = Column(
+        children: [
+          top,
+          series,
+          SizedBox(height: w * 0.035),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: w * 0.04),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: w * 0.095,
+                  height: w * 0.095,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(color: AppColors.gold, shape: BoxShape.circle),
+                  child: text(arNum(part), 0.055, AppColors.primary, height: 1.1),
+                ),
+                SizedBox(width: w * 0.025),
+                Flexible(child: text(step['text'] as String, 0.054, Colors.white, height: 1.25)),
+              ],
+            ),
+          ),
+        ],
+      );
+  }
+  return _creativeRoot(
+    'ar',
+    canvas,
+    Localizations(locale: const Locale('ar'), delegates: AppLocalizations.localizationsDelegates, child: body),
+  );
 }
 
 void main() {
@@ -1617,7 +1812,7 @@ void main() {
       });
     }
   }
-  const captions = ['مواقيت وعدّاد للإفطار', 'المصحف مع التلاوة', 'خطة ختمة ذكية', 'السبحة والأذكار'];
+  const captions = ['المواقيت وعدّاد رمضان', 'المصحف مع التلاوة', 'ختمتك وختمة العائلة', 'شارك الدعاء كصورة'];
   // 9:16 for statuses and reels, 4:5 for the Facebook feed.
   for (final (suffix, size) in [('', const Size(1080, 1920)), ('_4x5', const Size(1080, 1350))]) {
     Future<void> render(WidgetTester tester, String name, _Social kind, {String? caption}) async {
@@ -1638,6 +1833,40 @@ void main() {
       });
     }
     testWidgets('social video end$suffix', (tester) => render(tester, 'end', _Social.videoEnd));
+  }
+
+  for (final file in Directory('tool/promo_video/episodes').listSync().whereType<File>()) {
+    final name = file.uri.pathSegments.last;
+    if (!name.endsWith('.json')) continue;
+    final episode = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    final id = name.substring(0, name.length - 5);
+    final parts = ['hook', for (var i = 1; i <= (episode['steps'] as List).length; i++) '$i', 'result', 'end'];
+    for (final (suffix, size) in [('', const Size(1080, 1920)), ('_4x5', const Size(1080, 1350))]) {
+      testWidgets('episode $id$suffix', (tester) async {
+        addTearDown(tester.view.reset);
+        _lang = 'ar';
+        // Tests draw shadows as solid blocks unless told otherwise.
+        debugDisableShadows = false;
+        final shots = <String, ui.Image>{};
+        await tester.runAsync(() async {
+          for (final name in ['hook', 'result']) {
+            if (episode['${name}Shot'] == null) continue;
+            final bytes = await File('${_outDir.path}/social/features/parts/${id}_${name}Shot.png').readAsBytes();
+            shots[name] = (await (await ui.instantiateImageCodec(bytes)).getNextFrame()).image;
+          }
+        });
+        for (final part in parts) {
+          await _render(
+            tester,
+            pixels: size,
+            ratio: 3,
+            path: 'social/features/parts/${id}_$part$suffix.png',
+            build: (_) => _episodeAsset(episode, part, size / 3, shots),
+          );
+        }
+        debugDisableShadows = true;
+      });
+    }
   }
 
   const creative = 'app_store_creative';

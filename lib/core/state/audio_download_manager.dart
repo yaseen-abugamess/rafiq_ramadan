@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/quran_repository.dart';
 import '../data/reciters.dart';
+import '../data/verse_ranges.dart';
+import 'verse_part_source.dart';
 
 class _Job {
   _Job(this.reciter, this.surah);
@@ -170,9 +172,9 @@ class AudioDownloadManager extends ChangeNotifier {
     await Directory(_dir(id)).create(recursive: true);
 
     final count = QuranRepository.surahs[job.surah - 1].versesCount;
-    final items = <(String url, String path)>[
-      for (var v = 1; v <= count; v++) (job.reciter.url(job.surah, v), _path(id, job.surah, v)),
-      if (QuranRepository.showBasmala(job.surah)) (job.reciter.url(1, 1), _basmalaPath(id)),
+    final items = <(VerseAudio audio, String path)>[
+      for (var v = 1; v <= count; v++) (job.reciter.audio(job.surah, v), _path(id, job.surah, v)),
+      if (QuranRepository.showBasmala(job.surah)) (job.reciter.basmala, _basmalaPath(id)),
     ];
 
     _done[job.key] = 0;
@@ -207,19 +209,41 @@ class AudioDownloadManager extends ChangeNotifier {
     _done.remove(job.key);
   }
 
-  Future<bool> _fetch(String url, String path) async {
+  Future<bool> _fetch(VerseAudio audio, String path) async {
     if (File(path).existsSync()) return true;
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
-        final res = await _client.get(Uri.parse(url)).timeout(const Duration(seconds: 30));
-        if (res.statusCode != 200 || res.bodyBytes.isEmpty) continue;
+        final bytes = await _bytes(audio);
+        if (bytes == null) continue;
         final tmp = File('$path.part');
-        await tmp.writeAsBytes(res.bodyBytes, flush: true);
+        await tmp.writeAsBytes(bytes, flush: true);
         await tmp.rename(path);
         return true;
       } catch (_) {}
     }
     return false;
+  }
+
+  Future<List<int>?> _bytes(VerseAudio audio) async {
+    if (!audio.isPart) {
+      final res = await _client.get(audio.uri).timeout(const Duration(seconds: 30));
+      return res.statusCode == 200 && res.bodyBytes.isNotEmpty ? res.bodyBytes : null;
+    }
+    // The long verses of these reciters take several megabytes: allow for a slow connection.
+    final limit = Duration(seconds: 30 + audio.length! ~/ 25000);
+    final bytes = await (() async => (await requestVersePart(_client, audio)).stream.toBytes())().timeout(limit);
+    return bytes.length == audio.length ? bytes : null;
+  }
+
+  /// Bytes still to download for the whole Quran, when the reciter's sizes are known.
+  int? remainingSize(Reciter reciter) {
+    var total = 0;
+    for (var s = 1; s <= QuranRepository.surahs.length; s++) {
+      final size = reciter.surahSize(s);
+      if (size == null) return null;
+      if (!isDownloaded(reciter.id, s)) total += size;
+    }
+    return total;
   }
 
   Future<void> _saveCompleted() async {

@@ -435,6 +435,16 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String gigabytes(String n) {
+    return '$n GB';
+  }
+
+  @override
+  String downloadAllBodySize(String reciter, String size) {
+    return '$reciter کی باقی سورتیں ڈاؤن لوڈ ہوں گی، حجم تقریباً $size ہے۔ Wi-Fi بہتر ہے، اور یقینی بنائیں کہ کافی جگہ خالی ہو۔';
+  }
+
+  @override
   String get downloadAllQuestion => 'پورا قرآن ڈاؤن لوڈ کریں؟';
 
   @override

@@ -1,18 +1,44 @@
 import '../utils/arabic.dart';
+import 'verse_ranges.dart';
 
 class Reciter {
-  const Reciter(this.id, this.arabicName, this.englishName);
+  const Reciter(this.id, this.arabicName, this.englishName, {this.surahFolder});
 
   final String id;
   final String arabicName;
   final String englishName;
 
+  /// Folder on mp3quran.net, which has one file per surah. Null for everyayah.com, with one per verse.
+  final String? surahFolder;
+
   String get name => AppLang.isEnglish ? englishName : arabicName;
 
-  String url(int surah, int verse) {
-    final s = surah.toString().padLeft(3, '0');
-    final v = verse.toString().padLeft(3, '0');
-    return 'https://everyayah.com/data/$id/$s$v.mp3';
+  VerseAudio audio(int surah, int verse) {
+    final folder = surahFolder;
+    if (folder == null) {
+      return VerseAudio(Uri.parse('https://everyayah.com/data/$id/${_pad(surah)}${_pad(verse)}.mp3'));
+    }
+    return _part(folder, surah, VerseRanges.of(folder).verse(surah, verse));
+  }
+
+  /// The basmala recited before a surah.
+  VerseAudio get basmala {
+    final folder = surahFolder;
+    if (folder == null) return audio(1, 1);
+    return _part(folder, VerseRanges.basmalaSurah, VerseRanges.of(folder).basmala);
+  }
+
+  static VerseAudio _part(String folder, int surah, (int, int) range) {
+    final uri = Uri.parse('https://cdn.mp3quran.net/audio/$folder/r1/${_pad(surah)}.mp3');
+    return VerseAudio.part(uri, range.$1, range.$2, VerseRanges.of(folder).fileSize(surah));
+  }
+
+  static String _pad(int n) => n.toString().padLeft(3, '0');
+
+  /// Download size of a surah in bytes, when it is known in advance.
+  int? surahSize(int surah) {
+    final folder = surahFolder;
+    return folder == null ? null : VerseRanges.of(folder).surahSize(surah);
   }
 }
 
@@ -29,6 +55,8 @@ const reciters = [
   Reciter('Nasser_Alqatami_128kbps', 'ناصر القطامي', 'Nasser Al-Qatami'),
   Reciter('Fares_Abbad_64kbps', 'فارس عباد', 'Fares Abbad'),
   Reciter('Muhammad_Ayyoub_128kbps', 'محمد أيوب', 'Muhammad Ayyub'),
+  Reciter('zain-ahmad', 'الزين محمد أحمد', 'Al-Zain Mohamed Ahmed', surahFolder: 'zain-ahmad'),
+  Reciter('khalid-jalil', 'خالد الجليل', 'Khalid Al-Jalil', surahFolder: 'khalid-jalil'),
 ];
 
 Reciter reciterById(String? id) {
